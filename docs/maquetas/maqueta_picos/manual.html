@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual de análisis · KPI Conveyor</title>
+<style>
+:root{--tx:#1b1b1a;--tx2:#52514e;--tx3:#7a7974;--borde:#e4e3df;--fondo:#f4f4f2;--az:#2a78d6;--suave:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx);background:#fff}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+nav{background:var(--fondo);border-right:1px solid var(--borde);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto;font-size:13px}
+nav h1{font-size:15px;margin:0 0 2px}nav .s{color:var(--tx3);font-size:12px;margin-bottom:12px}
+nav input{width:100%;border:1px solid #cfcdc7;border-radius:6px;padding:6px 9px;font:inherit;margin-bottom:10px;background:#fff}
+nav ol{margin:0;padding-left:20px}nav li{margin:3px 0}nav a{color:var(--tx);text-decoration:none}nav a.on{color:var(--az);font-weight:600}
+nav ol{counter-reset:c}nav li{counter-increment:c}nav ol ol{padding-left:16px;font-size:12.5px;list-style:none}nav ol ol li::before{content:counters(c,".") " ";color:#7a7974}nav ol ol a{color:var(--tx2)}
+nav .btns{margin-top:14px;display:flex;gap:6px}nav .btns span{border:1px solid #cfcdc7;border-radius:6px;padding:5px 9px;background:#fff;font-size:12px}
+main{padding:26px 42px 40px;max-width:920px}
+h2{font-size:21px;margin:0 0 4px}h3{font-size:15.5px;margin:22px 0 4px}.cap{color:var(--tx3);font-size:12.5px;margin:0 0 14px}
+p{margin:6px 0 10px}
+.f{font-family:Cambria,"Cambria Math",Georgia,serif;font-size:16px;background:var(--suave);border:1px solid var(--borde);border-radius:8px;padding:10px 16px;margin:8px 0 12px;display:block}
+.f small{font-family:"Segoe UI",Arial,sans-serif;font-size:12px;color:var(--tx2);display:block;margin-top:4px}
+.var{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:6px 0 12px}.var b{font-family:Cambria,Georgia,serif;font-size:15px}
+.ej{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13.2px}
+.ej b.t{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#1d5aa6;margin-bottom:2px}
+.ojo{border-left:3px solid #c9a227;background:#fffbea;padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13.2px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 12px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:12px;border-bottom:1px solid var(--borde);padding:5px 8px}td{border-bottom:1px solid #ebeae6;padding:5px 8px;vertical-align:top}
+.donde{font-size:12px;color:var(--tx3);margin:-8px 0 14px}
+@media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}}
+body.embebido .layout{display:block}body.embebido nav{display:none}body.embebido main{padding:18px 22px}
+</style></head><body>
+<div class="layout">
+<nav>
+  <h1>Manual de análisis</h1><div class="s">La teoría detrás de cada número de la página y del reporte</div>
+  <input placeholder="Buscar: p, ruido, Welch…">
+  <ol>
+    <li><a href="#base">Los datos</a><ol><li><a href="#base">Día de producción</a></li><li><a href="#base">Promedio en marcha (ponderado por tiempo)</a></li><li><a href="#base">Días que cuentan</a></li></ol></li>
+    <li><a href="#tendencia" class="on">Tendencia y señal ÷ ruido</a><ol><li><a href="#tendencia">La recta</a></li><li><a href="#tendencia">Ruido</a></li><li><a href="#tendencia">Señal ÷ ruido y 95 %</a></li><li><a href="#tendencia">Días atípicos</a></li><li><a href="#tendencia">Derivación y supuestos</a></li><li><a href="#tendencia">Referencias</a></li></ol></li>
+    <li><a href="#prediccion">Predicción a amarillo y rojo</a><ol><li><a href="#prediccion">Cruce con el umbral</a></li><li><a href="#prediccion">Rango</a></li><li><a href="#prediccion">Intervalo de predicción completo</a></li><li><a href="#prediccion">Reinicio por bitácora</a></li></ol></li>
+    <li><a href="#reporte">Pruebas del reporte</a><ol><li><a href="#reporte">Valor p</a></li><li><a href="#reporte">Intervalo de 95 %</a></li><li><a href="#reporte">R²</a></li><li><a href="#reporte">Primeros contra últimos 7 días</a></li></ol></li>
+    <li><a href="#picos">Picos y variabilidad</a><ol><li><a href="#picos">Desviación ponderada por tiempo</a></li><li><a href="#picos">Picos y arranques</a></li><li><a href="#picos">«Avisó antes»</a></li></ol></li>
+    <li><a href="#efecto">Efecto de los cambios de la bitácora</a><ol><li><a href="#efecto">Antes contra después (Welch)</a></li><li><a href="#efecto">Salto en la recta</a></li><li><a href="#efecto">Cómo se decide el resultado</a></li><li><a href="#efecto">Supuestos y detalles</a></li><li><a href="#efecto">Referencias</a></li></ol></li>
+    <li><a href="#descartados">Modelos probados y descartados</a><ol><li><a href="#descartados">Regresión con voltaje</a></li><li><a href="#descartados">Regresión con carga</a></li></ol></li>
+    <li><a href="#limites">Supuestos generales y límites</a></li>
+    <li><a href="#refs">Referencias</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+  </ol>
+</nav>
+<main>
+
+<section id="tendencia">
+  <h2>2. Tendencia y señal ÷ ruido</h2>
+  <p class="cap">Dónde se usa: Mantenimiento › Phoenix › Tendencias (tarjetas, tabla de motores) y Reporte de motores.</p>
+  <p>Para saber si un indicador «viene subiendo», no basta con ver el primero y el último día: un día malo puede engañar. Por eso se traza la <b>recta que mejor pasa por todos los días</b> y luego se revisa si su inclinación es más grande que el ruido normal de ese indicador.</p>
+
+  <h3>2.1 La recta (mínimos cuadrados)</h3>
+  <span class="f">y = a + m · t</span>
+  <div class="var"><b>y</b><span>valor del indicador ese día (por ejemplo, la corriente promedio en marcha)</span><b>t</b><span>número de día (0, 1, 2…); los días sin datos no cuentan</span><b>m</b><span>pendiente: cuánto sube (o baja) por día</span><b>a</b><span>valor de la recta en el día 0</span></div>
+  <p>La pendiente es la que hace mínima la suma de las distancias al cuadrado entre cada día y la recta:</p>
+  <span class="f">m = Σ (t − t̄)(y − ȳ) ⁄ Σ (t − t̄)²<small>t̄ y ȳ son los promedios de t y de y.</small></span>
+
+  <h3>2.2 Ruido</h3>
+  <p>El ruido es cuánto se separan los días de la recta, en promedio. Es la «banda» azul de las gráficas.</p>
+  <span class="f">σ = √( Σ e² ⁄ (n − 2) )<small>e = valor del día − valor de la recta ese día · n = días con datos · se divide entre n − 2 porque la recta ya usó dos números (a y m).</small></span>
+
+  <h3>2.3 Señal ÷ ruido y el 95 %</h3>
+  <p>La pendiente también tiene su propio error: con pocos días o mucho ruido, la recta podría salir inclinada solo por azar.</p>
+  <span class="f">ee(m) = σ ⁄ √Σ (t − t̄)²  &nbsp;&nbsp;&nbsp;  señal ÷ ruido = m ⁄ ee(m)</span>
+  <table><thead><tr><th>Señal ÷ ruido</th><th>Qué dice la página</th><th>Qué significa</th></tr></thead><tbody>
+    <tr><td>2× o más</td><td>«Sube» o «Baja»</td><td>Tendencia real: hay menos de 5 % de probabilidad de ver esa inclinación si en realidad no hubiera tendencia (95 % de confianza).</td></tr>
+    <tr><td>menos de 2×</td><td>«Estable»</td><td>Puede ser solo ruido. No quiere decir que no cambie: quiere decir que <i>todavía</i> no se puede afirmar.</td></tr>
+    <tr><td>menos de 7 días</td><td>«Pocos días»</td><td>No se calcula: con tan pocos puntos cualquier recta engaña.</td></tr>
+  </tbody></table>
+  <div class="ej"><b class="t">Ejemplo con tus datos</b>Motor 2, 1–29 oct: m = +0.60 mA/día, ee = 0.097 mA/día → señal ÷ ruido = 6.2×. La subida es pequeña (alrededor de 1.8 % al mes) pero muy clara, porque la corriente de ese motor es muy estable (ruido ±4 mA).</div>
+
+  <h3>2.4 Días atípicos</h3>
+  <p>En los motores, un día que se separa de la recta más de 3 ruidos (3σ) se deja fuera y se vuelve a calcular la recta. Así un solo día raro (un atoramiento, un arranque largo) no inclina toda la tendencia. La página dice qué días quitó.</p>
+  <div class="ojo"><b>Ojo:</b> «Último día fuera de lo normal» usa la misma regla, pero solo avisa: el día sí se muestra.</div>
+
+  <h3>2.5 Derivación y supuestos</h3>
+  <p>Los coeficientes salen de minimizar S(a, m) = Σ (yᵢ − a − m·tᵢ)². Igualando a cero las derivadas parciales se obtienen las ecuaciones normales:</p>
+  <span class="f">∂S/∂a = 0 → Σ y = n·a + m·Σ t &nbsp;&nbsp;&nbsp; ∂S/∂m = 0 → Σ t·y = a·Σ t + m·Σ t²<small>De ahí m = S<sub>ty</sub> ⁄ S<sub>tt</sub> y a = ȳ − m·t̄, con S<sub>ty</sub> = Σ(t − t̄)(y − ȳ) y S<sub>tt</sub> = Σ(t − t̄)².</small></span>
+  <p>Bajo el modelo y = α + β·t + ε, la pendiente estimada cumple Var(m) = σ²/S<sub>tt</sub>, y el cociente (m − β)/ee(m) sigue una distribución <b>t de Student con n − 2 grados de libertad</b>. «Señal ÷ ruido» es ese cociente con β = 0 (hipótesis «no hay tendencia»).</p>
+  <table><thead><tr><th>Supuesto</th><th>Qué pide</th><th>Qué pasa si no se cumple aquí</th></tr></thead><tbody>
+    <tr><td>Linealidad</td><td>que el cambio sea más o menos parejo en el periodo</td><td>un desgaste que se acelera queda subestimado al final; por eso se recomienda periodos de 30–60 días</td></tr>
+    <tr><td>Independencia</td><td>que los errores de un día no dependan del anterior</td><td>los días seguidos se parecen (autocorrelación positiva): ee(m) sale chico y el 95 % es optimista</td></tr>
+    <tr><td>Varianza constante</td><td>que el ruido sea parecido en todo el periodo</td><td>si un motor se vuelve irregular (como el 4 en octubre), la recta sigue siendo correcta pero su error es menos confiable</td></tr>
+    <tr><td>Normalidad</td><td>errores con forma de campana</td><td>con 20 días o más la prueba t aguanta bien; los atípicos se quitan con la regla de 3σ</td></tr>
+  </tbody></table>
+  <div class="ojo"><b>Detalle técnico:</b> la página usa el corte fijo de 2× (que es el valor de t al 95 % con muchos días). Con pocos días el valor exacto es mayor, así que la confianza real de «2×» es algo menor: 10 días → 92 %; 15 días → 93 %; 22 días → 94 %; 60 días → 95 %. El <b>reporte</b> sí usa el valor exacto t<sub>0.975, n−2</sub> (por ejemplo 2.31 con 10 días, 2.09 con 22).</div>
+
+  <h3>2.6 Referencias</h3>
+  <ul style="font-size:13px;margin:4px 0 0 18px;padding:0">
+    <li>Montgomery, D. C., Runger, G. C. <i>Applied Statistics and Probability for Engineers</i>. Wiley. Cap. 11 (regresión lineal simple).</li>
+    <li>Draper, N. R., Smith, H. (1998). <i>Applied Regression Analysis</i>, 3.ª ed. Wiley. Caps. 1–3.</li>
+    <li>NIST/SEMATECH. <i>e-Handbook of Statistical Methods</i>, sección 4.1 y 4.4 (ajuste por mínimos cuadrados y validación del modelo).</li>
+  </ul>
+</section>
+
+<section id="efecto" style="margin-top:34px">
+  <h2>6. Efecto de los cambios de la bitácora</h2>
+  <p class="cap">Dónde se usa: «¿El cambio tuvo efecto?» en el detalle de cada motor, página «Efecto de los cambios» del reporte.</p>
+  <p>Para cada cambio registrado (reinicie o no la tendencia) se comparan los días de antes y de después, en tres medidas: corriente promedio en marcha, variabilidad y pico en marcha.</p>
+  <table><thead><tr><th>Días que se comparan</th><th></th></tr></thead><tbody>
+    <tr><td>Antes</td><td>hasta 14 días de producción previos al cambio</td></tr>
+    <tr><td>Después</td><td>hasta 14 días desde el día siguiente al cambio (el día del cambio no cuenta: una parte es de antes y otra de después)</td></tr>
+    <tr><td>Límites</td><td>no se cruza el cambio anterior ni el siguiente del mismo motor; los días con menos de 3 h en marcha no cuentan</td></tr>
+  </tbody></table>
+
+  <h3>6.1 Antes contra después (prueba de Welch)</h3>
+  <span class="f">Δ = x̄<sub>después</sub> − x̄<sub>antes</sub>  &nbsp;&nbsp;&nbsp;  t = Δ ⁄ √( s²<sub>a</sub>⁄n<sub>a</sub> + s²<sub>d</sub>⁄n<sub>d</sub> )<small>s² = qué tanto varían los días de cada lado · n = número de días de cada lado. El valor p sale de t con los grados de libertad de Welch.</small></span>
+  <p>Se usa Welch (y no la prueba t de siempre) porque no supone que antes y después varíen igual, y un mantenimiento puede cambiar justo eso.</p>
+  <div class="ojo"><b>Su punto débil:</b> si la corriente ya venía subiendo, el promedio de después sale más alto aunque el cambio no haya hecho nada. Por eso hay una segunda prueba.</div>
+
+  <h3>6.2 Salto en la recta (serie de tiempo interrumpida)</h3>
+  <span class="f">y = β₀ + β₁·(t − t₀) + β₂·D + β₃·(t − t₀)·D<small>t₀ = momento del cambio · D = 0 antes y 1 después.</small></span>
+  <div class="var"><b>β₁</b><span>la tendencia que ya traía el motor</span><b>β₂</b><span><b>el salto en el momento del cambio, ya sin la tendencia</b> — es el «salto en la recta», con su propio p</span><b>β₃</b><span>cuánto cambió la pendiente (si dejó de subir o empezó a bajar)</span></div>
+  <p>Con menos de 5 días después no se calcula β₃ (no hay con qué estimar una pendiente nueva) y se usa la misma pendiente para los dos lados.</p>
+
+  <h3>6.3 Cómo se decide el resultado</h3>
+  <table><thead><tr><th>Resultado</th><th>Cuándo</th></tr></thead><tbody>
+    <tr><td><b>Tuvo efecto · bajó / subió</b></td><td>el salto β₂ es real (p &lt; 0.05) y va en la misma dirección que la diferencia de promedios</td></tr>
+    <tr><td><b>Preliminar</b></td><td>hay menos de 7 días después del cambio: se muestra, pero no se concluye</td></tr>
+    <tr><td><b>Se debe a la tendencia, no al cambio</b></td><td>el promedio cambió (Welch real) pero el salto no es real</td></tr>
+    <tr><td><b>Sin efecto claro</b></td><td>ninguna de las dos es real</td></tr>
+  </tbody></table>
+  <div class="ej"><b class="t">Ejemplo</b>Una lubricación el 13/10 en el motor 4: el promedio pasó de 2.76 a 3.15 A (p &lt; 0.001), pero el salto en la recta fue de solo +0.08 A (p = 0.58). Resultado: <b>se debe a la tendencia</b> — la corriente ya venía subiendo y la lubricación no la frenó.</div>
+  <div class="ojo"><b>Lo que no puede decir:</b> que el cambio sea la causa. Si ese mismo día hubo cambio de producto, un paro largo u otro mantenimiento, se mezclan. Por eso conviene registrar también los cambios de operación.</div>
+
+  <h3>6.4 Supuestos y detalles</h3>
+  <ul style="font-size:13.2px;margin:4px 0 8px 18px;padding:0">
+    <li><b>Grados de libertad de Welch–Satterthwaite:</b> ν = (s²ₐ/nₐ + s²_d/n_d)² ⁄ [ (s²ₐ/nₐ)²/(nₐ−1) + (s²_d/n_d)²/(n_d−1) ]. Con pocos días y varianzas distintas, ν puede ser bastante menor que nₐ + n_d − 2.</li>
+    <li><b>Salto con su p:</b> β₂ y su error salen del ajuste por mínimos cuadrados del modelo completo; t = β₂ ⁄ ee(β₂) con n − k grados de libertad (k = 4 con cambio de pendiente, 3 sin él).</li>
+    <li><b>Autocorrelación:</b> igual que en la tendencia, los días seguidos se parecen y los p salen algo optimistas. Por eso no se concluye con menos de 7 días después y se pide que el salto y el promedio coincidan.</li>
+    <li><b>Varias pruebas a la vez:</b> se prueban 3 medidas por cambio. Con p &lt; 0.05 cada una, la probabilidad de al menos un falso «real» llega a ~14 % (1 − 0.95³). No se corrige (por ejemplo, con Bonferroni) para no esconder efectos reales; en cambio, se da más peso cuando corriente y variabilidad coinciden.</li>
+    <li><b>Ventana de 14 días:</b> es un balance entre tener suficientes días y no mezclar otros cambios. Si hay otro cambio más cerca, la ventana se recorta en ese punto.</li>
+  </ul>
+
+  <h3>6.5 Referencias</h3>
+  <ul style="font-size:13px;margin:4px 0 0 18px;padding:0">
+    <li>Welch, B. L. (1947). The generalization of «Student's» problem when several different population variances are involved. <i>Biometrika</i>, 34(1–2), 28–35.</li>
+    <li>Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. <i>Biometrics Bulletin</i>, 2(6), 110–114.</li>
+    <li>Wagner, A. K., Soumerai, S. B., Zhang, F., Ross-Degnan, D. (2002). Segmented regression analysis of interrupted time series studies in medication use research. <i>Journal of Clinical Pharmacy and Therapeutics</i>, 27(4), 299–309.</li>
+  </ul>
+</section>
+</main></div>
+<script>if (location.search.includes("embebido")) document.body.classList.add("embebido");</script>
+</body></html>

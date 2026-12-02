@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor DJ — Estado y errores</title>
+<style>
+  :root {
+    --fondo: #14161a; --panel: #1c1f24; --borde: #2c3138; --texto: #e8e8e8;
+    --tenue: #7a848f; --ok: #3fb950; --mal: #f85149; --ambar: #d29922; --azul: #58a6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto);
+         padding: 20px 24px 40px; }
+  a { color: var(--azul); }
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 20px; font-weight: 600; }
+  h2 { font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: var(--tenue);
+       font-weight: 600; margin: 26px 0 10px; }
+  .liga { font-size: 13px; color: var(--tenue); }
+  .liga a { margin-left: 10px; }
+  #actualizado { margin-left: auto; font-size: 12px; color: var(--tenue); }
+
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 14px 16px; }
+  .tarjeta .et { font-size: 11px; color: var(--tenue); text-transform: uppercase; letter-spacing: .5px; }
+  .tarjeta .val { font-size: 26px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tarjeta .sub { font-size: 12px; color: var(--tenue); margin-top: 4px; }
+  .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .punto.ok { background: var(--ok); } .punto.mal { background: var(--mal); } .punto.nd { background: var(--tenue); }
+
+  .cat { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+         background: #30363d; color: var(--texto); white-space: nowrap; }
+  .cat.DJ_UNRELEASED { background: #13294a; color: #79b8ff; }
+  .cat.DJ_CERRADA { background: #12301c; color: #56d37a; }
+  .cat.DJ_CANCELADA { background: #3a1c12; color: #e8805f; }
+  .cat.DJ_FAILED_CLOSE { background: #2a1f45; color: #b392f0; }
+  .cat.OTRA { background: #30363d; color: #c9d1d9; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--tenue); font-size: 11px; text-transform: uppercase;
+       letter-spacing: .4px; padding: 8px 10px; border-bottom: 1px solid var(--borde); position: sticky; top: 0;
+       background: var(--panel); }
+  td { padding: 8px 10px; border-bottom: 1px solid #23272d; vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child { white-space: nowrap; }
+  tr.clic { cursor: pointer; } tr.clic:hover td { background: #22262c; }
+  tr.sel td { background: #1f2a37; }
+  .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; overflow: auto; }
+  .caja.alta { max-height: 520px; }
+  .largo { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vacio { padding: 22px; color: var(--tenue); text-align: center; }
+
+  .controles { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  select, button.filtro { background: var(--panel); color: var(--texto); border: 1px solid var(--borde);
+       border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; }
+  button.filtro { cursor: pointer; } button.filtro.activo { border-color: var(--azul); color: var(--azul); }
+  .dos { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 14px; }
+  .dos > div { min-width: 0; }
+  @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } .largo { max-width: 200px; } }
+  @media (max-width: 600px) { body { padding: 16px 16px 32px; } .tarjeta .val { font-size: 22px; } #actualizado { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Monitor DJ — Estado y errores</h1>
+  <span class="liga">Tableros: <a href="tablero.html?estacion=1">Estación 1</a><a href="tablero.html?estacion=2">Estación 2</a></span>
+  <span id="actualizado">cargando…</span>
+</header>
+
+<h2>Sistema</h2>
+<div class="rejilla" id="sistema"></div>
+
+<h2>Errores de hoy</h2>
+<div class="rejilla" id="hoy"></div>
+
+<div class="dos">
+  <div>
+    <h2>Por día</h2>
+    <div class="caja alta"><table id="dias"></table></div>
+  </div>
+  <div>
+    <h2 id="tituloDetalle">Detalle</h2>
+    <div class="controles">
+      <select id="fecha"></select>
+      <span id="filtros"></span>
+    </div>
+    <div class="caja alta"><table id="detalle"></table></div>
+  </div>
+</div>
+
+<script>
+let categorias = [];
+let fechaSel = null;
+let filtroCat = '';
+let filasDia = [];
+
+function esc(t) { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+function tarjeta(et, val, sub, punto) {
+  return '<div class="tarjeta"><div class="et">' + esc(et) + '</div><div class="val">' +
+    (punto ? '<span class="punto ' + punto + '"></span>' : '') + esc(val) + '</div>' +
+    (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+}
+function hoyTxt() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+async function json(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+async function cargarSistema() {
+  const e = await json('api/estado');
+  let h = '';
+  if (e.plc) {
+    // origen: "PLC ip/slot" o "Base servidor/conveyor" (FuenteCarritos en appsettings.json)
+    h += tarjeta(e.plc.origen || ('PLC ' + e.plc.ip), e.plc.conectado ? 'Conectado' : 'Sin conexión',
+                 'última lectura ' + esc(e.plc.ultima_lectura || '—') +
+                 (e.plc.desde_base ? ' · último cambio en carriers_conveyor ' + esc(e.plc.ultimo_cambio_base || '—') : ''),
+                 e.plc.conectado ? 'ok' : 'mal');
+    h += tarjeta('Carritos vigilados', e.plc.vigilados, esc(e.plc.en_camino) + ' en camino');
+    h += tarjeta('Hacia estación 1 / 2', e.plc.hacia_estacion_1 + ' / ' + e.plc.hacia_estacion_2,
+                 esc(e.plc.buscando) + ' buscando · ' + esc(e.plc.por_publicar) + ' por publicar');
+  } else {
+    h += tarjeta('Modo', e.modo, 'sin PLC', 'nd');
+  }
+  h += tarjeta('HICH (Edge)', e.hich.navegador_vivo ? 'Activo' : 'Cerrado',
+               'última búsqueda ' + esc(e.hich.ultima_busqueda || '—') +
+               (e.hich.cache_dj != null ? ' · caché ' + esc(e.hich.cache_dj) + ' DJ, ' + esc(e.hich.cache_usos) + ' usos' : ''), e.hich.navegador_vivo ? 'ok' : 'mal');
+  for (const t of e.tableros)
+    h += tarjeta(t.nombre, t.dj || '—', 'carrier ' + esc(t.carrier || '—') +
+                 ' · <a href="tablero.html?estacion=' + t.estacion + '">abrir</a>');
+  document.getElementById('sistema').innerHTML = h;
+}
+
+async function cargarConteo() {
+  const c = await json('api/errores/conteo');
+  categorias = c.categorias;
+  const total = Object.values(c.hoy).reduce((a, b) => a + b, 0);
+  let h = tarjeta('Total', total, 'DJ sin plano hoy');
+  for (const cat of categorias)
+    h += tarjeta(cat, c.hoy[cat] || 0, '<span class="cat ' + esc(cat) + '">' + esc(cat) + '</span>');
+  document.getElementById('hoy').innerHTML = h;
+
+  const cols = categorias.concat(['total']);
+  let t = '<tr><th>Fecha</th>' + cols.map(x => '<th class="num">' + esc(x.replace('DJ_', '')) + '</th>').join('') + '</tr>';
+  if (!c.dias.length) t += '<tr><td colspan="' + (cols.length + 1) + '" class="vacio">Sin errores registrados</td></tr>';
+  for (const d of c.dias)
+    t += '<tr class="clic' + (d.fecha === fechaSel ? ' sel' : '') + '" data-fecha="' + esc(d.fecha) + '"><td>' + esc(d.fecha) + '</td>' +
+         cols.map(x => '<td class="num">' + esc(d[x] || 0) + '</td>').join('') + '</tr>';
+  const tabla = document.getElementById('dias');
+  tabla.innerHTML = t;
+  tabla.querySelectorAll('tr.clic').forEach(r => r.addEventListener('click', () => elegirFecha(r.dataset.fecha)));
+}
+
+async function cargarFechas() {
+  const f = await json('api/errores/fechas');
+  if (!f.includes(hoyTxt())) f.unshift(hoyTxt());
+  const s = document.getElementById('fecha');
+  s.innerHTML = f.map(x => '<option' + (x === fechaSel ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+}
+
+function pintarFiltros() {
+  const opciones = [''].concat(categorias);
+  document.getElementById('filtros').innerHTML = opciones.map(o =>
+    '<button class="filtro' + (o === filtroCat ? ' activo' : '') + '" data-cat="' + esc(o) + '">' +
+    esc(o || 'Todas') + '</button>').join(' ');
+  document.querySelectorAll('button.filtro').forEach(b => b.addEventListener('click', () => {
+    filtroCat = b.dataset.cat; pintarFiltros(); pintarDetalle();
+  }));
+}
+
+function pintarDetalle() {
+  const filas = filasDia.filter(f => !filtroCat || f.categoria === filtroCat);
+  document.getElementById('tituloDetalle').textContent = 'Detalle — ' + fechaSel + ' (' + filas.length + ')';
+  let t = '<tr><th>Hora</th><th>Categoría</th><th>DJ</th><th>Carrier</th><th>Mensaje del portal</th></tr>';
+  if (!filas.length) t += '<tr><td colspan="5" class="vacio">Sin errores</td></tr>';
+  for (const f of filas) {
+    t += '<tr><td>' + esc(f.hora) + '</td>' +
+         '<td><span class="cat ' + esc(f.categoria) + '">' + esc(f.categoria) + '</span></td>' +
+         '<td>' + esc(f.dj) + '</td><td>' + esc(f.carrier) + '</td>' +
+         '<td class="largo" title="' + esc(f.mensaje_portal || f.texto_pagina) + '">' + esc(f.mensaje_portal || (f.fuente === 'pagina' ? f.texto_pagina : '') || '—') + '</td></tr>';
+  }
+  document.getElementById('detalle').innerHTML = t;
+}
+
+async function elegirFecha(f) {
+  fechaSel = f;
+  const r = await json('api/errores?fecha=' + encodeURIComponent(f));
+  filasDia = r.filas;
+  document.getElementById('fecha').value = f;
+  document.querySelectorAll('#dias tr.clic').forEach(x => x.classList.toggle('sel', x.dataset.fecha === f));
+  pintarDetalle();
+}
+
+document.getElementById('fecha').addEventListener('change', e => elegirFecha(e.target.value));
+
+async function refrescar() {
+  try {
+    await Promise.all([cargarSistema(), cargarConteo()]);
+    if (!fechaSel) { fechaSel = hoyTxt(); pintarFiltros(); }
+    await cargarFechas();
+    await elegirFecha(fechaSel);
+    document.getElementById('actualizado').textContent = 'actualizado ' + new Date().toLocaleTimeString('es-MX');
+  } catch (e) {
+    document.getElementById('actualizado').textContent = 'monitor desconectado';
+  }
+}
+refrescar();
+setInterval(refrescar, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Pestaña Motores (corriente): lo propio de esta pestaña. El resto viene de app.css. */
+/* colores de zona del velocímetro (claro y oscuro) */
+:root { --g-verde: #2e9e5b; --g-amar: #e8a800; --g-rojo: #d0312d; --g-gris: #d6d5d1; --aguja: #2a2a28;
+        --z-peligro-bg: #fdeaea; --z-peligro: #b3141a; --z-obs-bg: #fff3d4; --z-obs: #7a5600;
+        --z-normal-bg: #e6f4ea; --z-normal: #1e6b3a; --z-parado-bg: #eeedea; --z-parado: #55544f;
+        --z-arr-bg: #e7eff9; --z-arr: #245b94; --z-sin-bg: #efeeeb; --z-sin: #66655f;
+        --glos-fondo: #edf3fb; --glos-borde: #b9d0ee; --aviso-am-fondo: #fff8e1; --aviso-am-borde: #f0d27a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+        --g-verde: #3fb26b; --g-amar: #d9a000; --g-rojo: #e5534b; --g-gris: #3a3a37; --aguja: #f2f2ee;
+        --z-peligro-bg: #3a1d1b; --z-peligro: #ff8a84; --z-obs-bg: #3a3014; --z-obs: #f1c95a;
+        --z-normal-bg: #16301f; --z-normal: #6fd58f; --z-parado-bg: #262624; --z-parado: #b5b4ad;
+        --z-arr-bg: #172a40; --z-arr: #8ab8ef; --z-sin-bg: #262624; --z-sin: #a3a29b;
+        --glos-fondo: #15202d; --glos-borde: #2b4565; --aviso-am-fondo: #33290f; --aviso-am-borde: #6b5413; } }
+
+.cm-res { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.cm-res .tile { border-left: 4px solid var(--borde); }
+.cm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cm-g { cursor: pointer; transition: box-shadow .15s; }
+.cm-g:hover { box-shadow: 0 1px 6px rgba(0,0,0,.10); }
+.cm-g.sel { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+.cm-g-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cm-g-cab .tag { color: var(--texto-3); font-size: 12px; font-family: Consolas, monospace; }
+.cm-g svg { display: block; width: 100%; max-width: 280px; margin: 0 auto; }
+.cm-g-pie { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.z { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 12px; font-size: 12.5px; font-weight: 600; }
+.z-peligro { background: var(--z-peligro-bg); color: var(--z-peligro); } .z-obs { background: var(--z-obs-bg); color: var(--z-obs); }
+.z-normal { background: var(--z-normal-bg); color: var(--z-normal); } .z-parado { background: var(--z-parado-bg); color: var(--z-parado); }
+.z-arr { background: var(--z-arr-bg); color: var(--z-arr); } .z-sin { background: var(--z-sin-bg); color: var(--z-sin); }
+.borde-peligro { border-left-color: var(--g-rojo) !important; } .borde-obs { border-left-color: var(--g-amar) !important; }
+.borde-normal { border-left-color: var(--g-verde) !important; } .borde-parado, .borde-sin { border-left-color: var(--texto-3) !important; }
+.cm-umb { display: flex; justify-content: center; gap: 14px; font-size: 12px; color: var(--texto-2); margin-top: 8px; flex-wrap: wrap; }
+.cm-umb i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.cm-fase { margin-top: 8px; font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--fondo); color: var(--texto-2); text-align: center; }
+.cm-btns { display: flex; gap: 6px; }
+.cm-btns .on { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); font-weight: 600; }
+.aviso-amarillo { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: var(--aviso-am-fondo); border: 1px solid var(--aviso-am-borde); }
+.glosario { margin-top: 12px; background: var(--glos-fondo); border: 1px solid var(--glos-borde); border-left: 4px solid var(--acento); border-radius: 10px; padding: 12px 16px; font-size: 13px; }
+.glosario ul { margin: 6px 0 0; padding-left: 18px; } .glosario li { margin: 3px 0; color: var(--texto-2); } .glosario b { color: var(--texto); }
+.cm-motores { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.cm-motores button { font: inherit; font-size: 12.5px; height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--borde);
+                     background: transparent; color: var(--texto); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.cm-motores button .d { width: 8px; height: 8px; border-radius: 50%; }
+.cm-motores button.on { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); font-weight: 600; }
+.d-peligro { background: var(--g-rojo); } .d-obs { background: var(--g-amar); } .d-normal, .d-arr { background: var(--g-verde); }
+.d-parado, .d-sin { background: var(--texto-3); }
+.cm-vacio { padding: 30px; text-align: center; color: var(--texto-3); }
+@media (max-width: 1100px) { .cm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cm-res { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cm-grid, .cm-res { grid-template-columns: minmax(0, 1fr); } }

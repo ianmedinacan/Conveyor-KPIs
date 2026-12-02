@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetas</title>
+<style>
+  :root {
+    --fondo: #14161a; --panel: #1c1f24; --borde: #2c3138; --texto: #e8e8e8; --tenue: #8a939d;
+    --ok: #3fb950; --ok-fondo: #12301b; --mal: #f85149; --mal-fondo: #3a1515;
+    --ambar: #d29922; --ambar-fondo: #3a2c0c; --azul: #58a6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto);
+         display: flex; flex-direction: column; overflow: hidden; }
+
+  header { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 14px 24px;
+           background: var(--panel); border-bottom: 1px solid var(--borde); }
+  header h1 { font-size: 18px; font-weight: 600; }
+  .chip { font-size: 12px; font-weight: 700; letter-spacing: .5px; padding: 4px 10px; border-radius: 12px;
+          background: #2a2f36; color: var(--tenue); }
+  .chip.fila { margin-left: auto; color: var(--texto); }
+  .chip.sim { background: var(--ambar-fondo); color: #f2cc60; }
+  #latido { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+  #latido.muerto { background: var(--mal); }
+
+  main { flex: 1; display: flex; flex-direction: column; padding: 24px; gap: 18px; min-height: 0; overflow: auto; }
+
+  .carrito { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end;
+             background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 24px 28px; }
+  .et { font-size: 13px; color: var(--tenue); text-transform: uppercase; letter-spacing: .6px; }
+  .dj { font-size: 64px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .meta { display: flex; gap: 36px; margin-top: 14px; }
+  .meta .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .piezas { text-align: right; }
+  .piezas .v { font-size: 96px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  /* piezas editables ("PermitirCambiarPiezas") */
+  #piezasCarro { width: 200px; font: inherit; font-size: 72px; font-weight: 700; line-height: 1; text-align: right;
+                 font-variant-numeric: tabular-nums; padding: 6px 14px; border-radius: 10px;
+                 background: var(--fondo, #0d1117); color: inherit; border: 2px solid var(--borde); }
+  #piezasCarro:focus { outline: none; border-color: var(--azul); }
+  #piezasCarro.cambiada { border-color: var(--ambar); color: #f2cc60; }
+  .piezas .plc { font-size: 14px; color: var(--tenue); margin-top: 6px; min-height: 20px; }
+  .piezas .plc.cambiada { color: #f2cc60; font-weight: 600; }
+  .cons { display: inline-block; margin-left: 12px; font-size: 13px; font-weight: 700; padding: 4px 10px;
+          border-radius: 10px; background: #1f2a37; color: var(--azul); vertical-align: middle; }
+
+  .djs { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 8px 28px 18px; }
+  .djs h2 { font-size: 15px; font-weight: 600; margin: 14px 0 8px; }
+  .fila-dj { display: flex; align-items: center; gap: 18px; padding: 10px 0; border-bottom: 1px solid #262a30; }
+  .fila-dj:last-of-type { border-bottom: none; }
+  .fila-dj .n { font-size: 28px; font-weight: 600; flex: 1; font-variant-numeric: tabular-nums; }
+  .fila-dj input { width: 140px; font: inherit; font-size: 30px; font-weight: 600; text-align: center;
+                   padding: 8px; border-radius: 8px; border: 2px solid var(--borde); background: #0f1114; color: var(--texto); }
+  .fila-dj input:focus { outline: none; border-color: var(--azul); }
+  .fila-dj .estado { width: 120px; font-size: 14px; font-weight: 600; color: var(--tenue); }
+  .fila-dj .estado.IMPRESO { color: var(--ok); } .fila-dj .estado.ERROR { color: var(--mal); }
+  .suma { margin-top: 12px; font-size: 18px; font-weight: 600; }
+  .suma.mal { color: var(--mal); } .suma.ok { color: var(--ok); } .suma.ambar { color: #f2cc60; }
+
+  .aviso { border-radius: 10px; padding: 14px 20px; font-size: 18px; font-weight: 600; }
+  .aviso.ambar { background: var(--ambar-fondo); color: #f2cc60; }
+  .aviso.mal { background: var(--mal-fondo); color: #ffb4ae; }
+  .aviso.ok { background: var(--ok-fondo); color: #8be59a; }
+
+  .accion { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: stretch;
+            background: var(--panel); border: 2px solid var(--azul); border-radius: 12px; padding: 20px 24px; }
+  .accion label { grid-column: 1 / -1; font-size: 22px; font-weight: 600; }
+  #eid { font: inherit; font-size: 34px; font-weight: 600; letter-spacing: 2px; padding: 12px 16px;
+         border-radius: 8px; border: 2px solid var(--borde); background: #0f1114; color: var(--texto); min-width: 0; }
+  #eid:focus { outline: none; border-color: var(--azul); }
+  button { font: inherit; font-size: 20px; font-weight: 700; padding: 0 28px; border-radius: 8px; cursor: pointer;
+           border: 2px solid transparent; min-height: 64px; }
+  #imprimir { background: var(--azul); color: #0b1220; }
+  #noImprimir { background: transparent; border-color: var(--borde); color: var(--texto); }
+  #noImprimir.confirmar { border-color: var(--ambar); color: #f2cc60; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .siguientes { font-size: 15px; color: var(--tenue); }
+  .chip.prueba { background: #1f2a37; color: var(--azul); }
+  .enviado { background: #0f1114; border: 1px dashed var(--borde); border-radius: 10px; padding: 12px 16px; }
+  .enviado .et { margin-bottom: 6px; }
+  .enviado pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; color: #c9d1d9;
+                 white-space: pre-wrap; word-break: break-all; margin: 4px 0; }
+  #recargar { background: transparent; border-color: var(--azul); color: var(--azul); }
+
+  /* ---- modo prueba: buscar una DJ tecleada ---- */
+  #panelPrueba { flex-shrink: 0; display: none; background: #161d27; border-bottom: 1px solid #263445;
+                 padding: 12px 24px; }
+  #panelPrueba form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #panelPrueba .t { font-size: 14px; font-weight: 600; color: var(--azul); margin-right: 6px; }
+  #panelPrueba input { font: inherit; font-size: 18px; padding: 8px 12px; border-radius: 8px;
+                       border: 1px solid #2c3a4b; background: #0f1114; color: var(--texto); }
+  #pDjs { width: 300px; } #pPiezas { width: 110px; }
+  #panelPrueba button { min-height: 44px; font-size: 16px; padding: 0 18px; background: var(--azul); color: #0b1220; }
+  #panelPrueba a { color: var(--azul); font-size: 14px; }
+  #pEstado { margin-top: 8px; font-size: 14px; color: var(--tenue); min-height: 18px; }
+  #pEstado.ok { color: #8be59a; } #pEstado.mal { color: #ffb4ae; } #pEstado.ambar { color: #f2cc60; }
+  @media (max-width: 900px) { #pDjs { width: 100%; } #panelPrueba { padding: 12px 16px; } }
+  .siguientes b { color: var(--texto); font-weight: 600; }
+
+  .vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+           color: var(--tenue); text-align: center; }
+  .vacio .grande { font-size: 34px; font-weight: 600; color: var(--texto); }
+
+  @media (max-width: 900px) {
+    .dj { font-size: 44px; } .piezas .v { font-size: 64px; }
+    .carrito { grid-template-columns: 1fr; } .piezas { text-align: left; }
+    .accion { grid-template-columns: 1fr; } main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span id="latido"></span>
+  <h1 id="titulo">Etiquetas</h1>
+  <span class="chip prueba" id="chipPrueba" style="display:none">MODO PRUEBA</span>
+  <span class="chip sim" id="sim" style="display:none">SIMULADO · no imprime</span>
+  <span class="chip fila" id="fila">—</span>
+</header>
+<section id="panelPrueba">
+  <form id="formPrueba" autocomplete="off">
+    <span class="t">Prueba sin PLC:</span>
+    <input id="pDjs" placeholder="DJ (coma = consolidado)" spellcheck="false">
+    <input id="pPiezas" inputmode="numeric" placeholder="Piezas">
+    <button type="submit">Buscar en HICH</button>
+    <a id="pPlano" target="_blank">Ver plano de esta estación</a>
+  </form>
+  <div id="pEstado"></div>
+</section>
+<main id="main"><div class="vacio"><div class="grande">Conectando…</div></div></main>
+
+<script>
+const ESTACION = (function () {
+  const n = parseInt(new URLSearchParams(location.search).get('estacion'), 10);
+  return (n === 1 || n === 2) ? n : 1;
+})();
+document.title = 'Etiquetas — Estación ' + ESTACION;
+document.getElementById('titulo').textContent = 'Etiquetas · Estación ' + ESTACION;
+document.getElementById('pPlano').href = 'tablero.html?estacion=' + ESTACION;
+
+// ---- modo prueba: teclear una DJ y buscarla en HICH ----
+let avisoPrueba = null;   // {tipo, texto} del último pedido hecho desde esta pantalla
+document.getElementById('formPrueba').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const djs = document.getElementById('pDjs').value.trim();
+  const piezas = document.getElementById('pPiezas').value.trim();
+  try {
+    const r = await fetch('api/prueba/buscar', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ djs: djs, piezas: piezas, estacion: ESTACION }),
+    });
+    const j = await r.json();
+    avisoPrueba = { tipo: j.ok ? 'ambar' : 'mal', texto: j.mensaje };
+    if (j.ok) { document.getElementById('pDjs').value = ''; document.getElementById('pPiezas').value = ''; }
+  } catch (err) {
+    avisoPrueba = { tipo: 'mal', texto: 'No pude comunicarme con el monitor (' + err.message + ')' };
+  }
+  revisarPrueba();
+});
+
+async function revisarPrueba() {
+  const caja = document.getElementById('pEstado');
+  try {
+    const r = await fetch('api/prueba/estado?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const p = await r.json();
+    let tipo = '', texto = 'HICH: ' + p.hich;
+    if (p.buscando) {
+      tipo = 'ambar'; texto = 'Buscando ' + p.buscando + ' en HICH…' + (p.pendientes > 1 ? ' (' + (p.pendientes - 1) + ' más en espera)' : '');
+    } else if (p.ultimo) {
+      tipo = p.ultimo.ok ? 'ok' : 'mal';
+      texto = p.ultimo.texto + (p.ultimo.estacion !== ESTACION ? ' (estación ' + p.ultimo.estacion + ')' : '') +
+        (p.ultimo.planos || []).map(x => ' · DJ ' + x.dj + ': ' + (x.plano ? 'plano' : 'sin plano') +
+          (x.ral ? ', ' + x.ral : '') + (x.color ? ' ' + x.color : '')).join('');
+    } else if (avisoPrueba) {
+      tipo = avisoPrueba.tipo; texto = avisoPrueba.texto;
+    }
+    if (avisoPrueba && avisoPrueba.tipo === 'mal' && !p.buscando) { tipo = 'mal'; texto = avisoPrueba.texto; }
+    caja.className = tipo; caja.textContent = texto;
+  } catch (err) { /* el monitor de prueba se cerró */ }
+}
+document.getElementById('pDjs').addEventListener('input', () => { if (avisoPrueba && avisoPrueba.tipo === 'mal') avisoPrueba = null; });
+
+let estado = null;          // última respuesta de /api/etiquetas/N
+let idPintado = '';         // id del carrito que está dibujado (para no borrar lo capturado)
+let piezasCapturadas = {};  // dj -> texto capturado, del carrito en pantalla
+let timerEid = null;        // impresión automática al completar el EID
+let mensaje = null;         // {tipo:'ok'|'mal'|'ambar', texto, hasta}
+let enviando = false;
+let confirmarHasta = 0;
+
+function esc(t) { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+
+function necesitaCaptura(a) {
+  return a.consolidado || a.piezas_num == null;
+}
+
+// carrito normal con piezas del PLC que el operador puede cambiar
+function piezasEditables(a) {
+  return !!(estado && estado.cambiar_piezas) && !a.consolidado && a.piezas_num != null;
+}
+
+function pintarPiezasCarro(a) {
+  const inp = document.getElementById('piezasCarro');
+  const nota = document.getElementById('plcNota');
+  if (!inp || !nota) return;
+  const v = parseInt(inp.value, 10);
+  const cambiada = !isNaN(v) && v !== a.piezas_num;
+  inp.classList.toggle('cambiada', cambiada);
+  nota.className = 'plc' + (cambiada ? ' cambiada' : '');
+  nota.textContent = cambiada ? 'Cambiada · el PLC dice ' + a.piezas_num : 'Puedes cambiarlas antes de escanear';
+}
+
+function sumaCapturada(a) {
+  return a.djs.reduce((s, d) => s + (parseInt(piezasCapturadas[d.dj], 10) || 0), 0);
+}
+
+function pintarMensaje() {
+  const caja = document.getElementById('mensaje');
+  if (!caja) return;
+  if (mensaje && (!mensaje.hasta || Date.now() < mensaje.hasta)) {
+    caja.className = 'aviso ' + mensaje.tipo;
+    caja.textContent = mensaje.texto;
+    caja.style.display = '';
+  } else {
+    caja.style.display = 'none';
+  }
+}
+
+function pintarSuma(a) {
+  const s = document.getElementById('suma');
+  if (!s) return;
+  const suma = sumaCapturada(a);
+  if (a.piezas_num != null && a.consolidado && estado && estado.cambiar_piezas) {
+    // se permite cambiar: la suma no tiene que dar lo del PLC, solo se avisa
+    s.textContent = 'Total a imprimir: ' + suma + (suma === a.piezas_num ? ' piezas' : ' piezas · el PLC dice ' + a.piezas_num);
+    s.className = 'suma ' + (suma === a.piezas_num ? 'ok' : 'ambar');
+  } else if (a.piezas_num != null && a.consolidado) {
+    s.textContent = 'Suma: ' + suma + ' de ' + a.piezas_num + ' piezas';
+    s.className = 'suma ' + (suma === a.piezas_num ? 'ok' : 'mal');
+  } else {
+    s.textContent = 'Total a imprimir: ' + suma + ' etiqueta' + (suma === 1 ? '' : 's');
+    s.className = 'suma';
+  }
+}
+
+function pintar() {
+  const e = estado;
+  const main = document.getElementById('main');
+  document.getElementById('sim').style.display = e && e.simulado ? '' : 'none';
+  document.getElementById('chipPrueba').style.display = e && e.prueba ? '' : 'none';
+  document.getElementById('panelPrueba').style.display = e && e.prueba ? 'block' : 'none';
+  document.getElementById('fila').textContent = e && e.actual
+    ? (e.en_espera ? e.en_espera + ' más en fila' : 'sin más en fila')
+    : 'fila vacía';
+
+  if (!e || e.habilitado === false) {
+    idPintado = '';
+    main.innerHTML = '<div class="vacio"><div class="grande">Impresión de etiquetas deshabilitada</div></div>';
+    return;
+  }
+
+  const a = e.actual;
+  if (!a) {
+    idPintado = '';
+    const ult = e.ultima;
+    main.innerHTML =
+      '<div class="vacio"><div class="grande">Sin carritos pendientes</div>' +
+      '<div>Cuando un carrito llegue a esta estación aparecerá aquí.</div>' +
+      (e.prueba ? '<button id="recargar">Cargar carritos inventados (sin HICH)</button>' : '') + '</div>' +
+      '<div id="mensaje" class="aviso" style="display:none"></div>' +
+      '<div id="enviado"></div>';
+    if (ult && !mensaje) mensaje = { tipo: ult.ok ? 'ok' : 'mal', texto: ult.texto, hasta: Date.now() + 8000 };
+    const rec = document.getElementById('recargar');
+    if (rec) rec.addEventListener('click', async () => {
+      await fetch('api/etiquetas/' + ESTACION + '/prueba', { method: 'POST' });
+      mensaje = null; revisar();
+    });
+    pintarMensaje();
+    pintarEnviado();
+    return;
+  }
+
+  if (a.id !== idPintado) {
+    idPintado = a.id;
+    // el carrito anterior salió sin imprimir porque llegó este: se avisa
+    if (e.ultima && e.ultima.reemplazo && e.ultima.id === a.id)
+      mensaje = { tipo: 'ambar', texto: e.ultima.texto, hasta: Date.now() + 8000 };
+    piezasCapturadas = {};
+    a.djs.forEach(d => { if (d.piezas != null) piezasCapturadas[d.dj] = String(d.piezas); });
+    confirmarHasta = 0;
+
+    const captura = necesitaCaptura(a);
+    let djsHtml = '';
+    if (captura) {
+      djsHtml = '<section class="djs"><h2>' +
+        (a.consolidado ? 'Carrito consolidado: captura cuántas piezas son de cada DJ'
+                       : 'El PLC no trae las piezas: captúralas') + '</h2>' +
+        a.djs.map((d, i) =>
+          '<div class="fila-dj"><span class="n">DJ ' + esc(d.dj) + '</span>' +
+          '<input inputmode="numeric" autocomplete="off" data-dj="' + esc(d.dj) + '" data-i="' + i + '" value="' +
+          esc(piezasCapturadas[d.dj] || '') + '" aria-label="Piezas de la DJ ' + esc(d.dj) + '">' +
+          '<span class="estado ' + esc(d.estado) + '" data-estado="' + esc(d.dj) + '">' +
+          esc(d.estado === 'IMPRESO' ? 'Impresa' : d.estado === 'ERROR' ? 'Falló' : '') + '</span></div>'
+        ).join('') + '<div class="suma" id="suma"></div></section>';
+    }
+
+    main.innerHTML =
+      '<section class="carrito"><div>' +
+        '<div class="et">DJ</div><div class="dj">' + esc(a.djs.map(d => d.dj).join(' · ')) +
+        (a.consolidado ? '<span class="cons">CONSOLIDADO · ' + a.djs.length + ' DJ</span>' : '') + '</div>' +
+        '<div class="meta"><div><div class="et">Carrier</div><div class="v">' + esc(a.carrier || '—') + '</div></div>' +
+        '<div><div class="et">Impresora</div><div class="v">' + esc(e.impresora) + '</div></div></div>' +
+      '</div><div class="piezas"><div class="et">Piezas</div>' +
+        (piezasEditables(a)
+          ? '<input id="piezasCarro" inputmode="numeric" autocomplete="off" aria-label="Piezas a imprimir" value="' +
+            esc(piezasCapturadas[a.djs[0].dj] != null ? piezasCapturadas[a.djs[0].dj] : String(a.piezas_num)) + '">' +
+            '<div class="plc" id="plcNota"></div>'
+          : '<div class="v">' + esc(a.piezas || '—') + '</div>') +
+      '</div></section>' +
+      (a.ya_impreso ? '<div class="aviso ambar">' + esc(a.ya_impreso) + '</div>' : '') +
+      djsHtml +
+      '<div id="mensaje" class="aviso" style="display:none"></div>' +
+      '<div id="enviado"></div>' +
+      '<section class="accion">' +
+        '<label for="eid">Escanea tu EID para imprimir</label>' +
+        '<input id="eid" autocomplete="off" spellcheck="false" placeholder="H000000">' +
+        '<button id="imprimir">Imprimir</button>' +
+        '<button id="noImprimir">No imprimir</button>' +
+      '</section>' +
+      '<div class="siguientes" id="siguientes"></div>';
+
+    const pc = document.getElementById('piezasCarro');
+    if (pc) {
+      pintarPiezasCarro(a);
+      pc.addEventListener('focus', () => pc.select());
+      pc.addEventListener('input', () => {
+        pc.value = pc.value.replace(/\D/g, '');
+        piezasCapturadas[a.djs[0].dj] = pc.value;
+        pintarPiezasCarro(a);
+      });
+      pc.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); document.getElementById('eid').focus(); }
+      });
+    }
+    main.querySelectorAll('.fila-dj input').forEach(inp => {
+      inp.addEventListener('input', () => { piezasCapturadas[inp.dataset.dj] = inp.value.replace(/\D/g, ''); inp.value = piezasCapturadas[inp.dataset.dj]; pintarSuma(a); });
+      inp.addEventListener('keydown', ev => {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        const sig = main.querySelector('.fila-dj input[data-i="' + (Number(inp.dataset.i) + 1) + '"]');
+        (sig || document.getElementById('eid')).focus();
+      });
+    });
+    // Al escanear se imprime solo: con el Enter o Tab que manda el lector,
+    // o, si el lector no manda ninguno, en cuanto el EID tiene el formato
+    // correcto (H + 6 dígitos) y deja de llegar texto. Si el EID no está
+    // autorizado, el monitor lo rechaza y no se imprime nada.
+    const campoEid = document.getElementById('eid');
+    campoEid.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || (ev.key === 'Tab' && campoEid.value.trim())) {
+        ev.preventDefault();
+        clearTimeout(timerEid);
+        imprimir();
+      }
+    });
+    campoEid.addEventListener('input', () => {
+      clearTimeout(timerEid);
+      if (eidCompleto(campoEid.value)) timerEid = setTimeout(imprimir, 400);
+    });
+    document.getElementById('imprimir').addEventListener('click', imprimir);
+    document.getElementById('noImprimir').addEventListener('click', noImprimir);
+
+    const escribiendoPrueba = document.activeElement && document.activeElement.closest('#panelPrueba');
+    if (escribiendoPrueba) {
+      // no se le quita el cursor a quien está tecleando una DJ de prueba
+    } else if (captura) {
+      const primero = main.querySelector('.fila-dj input');
+      const vacio = [...main.querySelectorAll('.fila-dj input')].find(i => !i.value);
+      (vacio || primero).focus();
+    } else {
+      document.getElementById('eid').focus();
+    }
+  }
+
+  // lo que cambia sin redibujar: estados por DJ, siguientes, botones
+  a.djs.forEach(d => {
+    const s = main.querySelector('[data-estado="' + CSS.escape(d.dj) + '"]');
+    if (s) { s.className = 'estado ' + d.estado; s.textContent = d.estado === 'IMPRESO' ? 'Impresa' : d.estado === 'ERROR' ? 'Falló' : ''; }
+    const inp = main.querySelector('.fila-dj input[data-dj="' + CSS.escape(d.dj) + '"]');
+    if (inp) inp.disabled = d.estado === 'IMPRESO' || enviando;
+  });
+  if (necesitaCaptura(a)) pintarSuma(a);
+  const sig = document.getElementById('siguientes');
+  sig.innerHTML = e.siguientes && e.siguientes.length
+    ? 'Siguen: ' + e.siguientes.map(s => '<b>' + esc(s.carrier) + '</b> (' + esc(s.djs) + ', ' + esc(s.piezas || '?') + ' pzs)').join(' · ')
+    : '';
+  const ocupado = enviando || a.enviando;
+  document.getElementById('imprimir').disabled = ocupado;
+  document.getElementById('noImprimir').disabled = ocupado;
+  document.getElementById('eid').disabled = ocupado;
+  if (ocupado && !mensaje) mensaje = { tipo: 'ambar', texto: 'Mandando a imprimir…' };
+  const no = document.getElementById('noImprimir');
+  const confirmando = Date.now() < confirmarHasta;
+  no.classList.toggle('confirmar', confirmando);
+  no.textContent = confirmando ? '¿Seguro? Toca otra vez' : 'No imprimir';
+  pintarMensaje();
+  pintarEnviado();
+}
+
+// En prueba o simulado: muestra las órdenes tal cual se mandaron (o se
+// mandarían) al sistema de etiquetas, para revisar que se llenen bien.
+function pintarEnviado() {
+  const caja = document.getElementById('enviado');
+  if (!caja) return;
+  const u = estado && estado.ultima;
+  if (!(estado && (estado.prueba || estado.simulado)) || !u || !u.enviado || !u.enviado.length) {
+    caja.innerHTML = ''; caja.className = ''; return;
+  }
+  caja.className = 'enviado';
+  caja.innerHTML = '<div class="et">Lo que se ' + (estado.simulado ? 'mandaría' : 'mandó') +
+    ' al sistema de etiquetas (' + esc(u.hora.slice(11)) + ')</div>' +
+    u.enviado.map(j => '<pre>' + esc(bonito(j)) + '</pre>').join('');
+}
+
+// {"a":1} -> un campo por renglón con 4 espacios, como lo escribe tu compañero
+function bonito(j) {
+  try { return JSON.stringify(JSON.parse(j), null, 4); } catch (e) { return j; }
+}
+
+async function llamar(ruta, cuerpo) {
+  const r = await fetch('api/etiquetas/' + ESTACION + '/' + ruta, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ¿el texto ya es un EID completo? (formato de appsettings: "FormatoEid")
+function eidCompleto(t) {
+  const v = (t || '').trim();
+  if (!v) return false;
+  try { return new RegExp((estado && estado.formato_eid) || '^H\\d{6}$', 'i').test(v); }
+  catch (e) { return /^H\d{6}$/i.test(v); }
+}
+
+async function imprimir() {
+  clearTimeout(timerEid);
+  const a = estado && estado.actual;
+  if (!a || enviando) return;
+  const campo = document.getElementById('eid');
+  const eid = campo.value.trim().toUpperCase();
+  if (!eid) { mensaje = { tipo: 'mal', texto: 'Escanea tu EID' }; pintar(); campo.focus(); return; }
+
+  const cuerpo = { id: a.id, eid: eid };
+  if (piezasEditables(a)) {
+    const pc = document.getElementById('piezasCarro');
+    const v = parseInt(pc ? pc.value : '', 10);
+    if (isNaN(v) || v <= 0) {
+      mensaje = { tipo: 'mal', texto: 'Escribe cuántas piezas son' };
+      campo.value = ''; pintar();
+      if (pc) pc.focus();
+      return;
+    }
+    cuerpo.piezas = { [a.djs[0].dj]: v };
+  } else if (necesitaCaptura(a)) {
+    cuerpo.piezas = {};
+    for (const d of a.djs) {
+      const v = parseInt(piezasCapturadas[d.dj], 10);
+      if (isNaN(v)) {
+        mensaje = { tipo: 'mal', texto: 'Falta capturar las piezas de la DJ ' + d.dj };
+        campo.value = ''; pintar();
+        const inp = document.querySelector('.fila-dj input[data-dj="' + CSS.escape(d.dj) + '"]');
+        if (inp) inp.focus();
+        return;
+      }
+      cuerpo.piezas[d.dj] = v;
+    }
+  }
+
+  enviando = true; mensaje = { tipo: 'ambar', texto: 'Mandando a imprimir…' }; pintar();
+  try {
+    const r = await llamar('imprimir', cuerpo);
+    mensaje = { tipo: r.ok ? 'ok' : 'mal', texto: r.mensaje, hasta: r.ok ? Date.now() + 6000 : 0 };
+  } catch (err) {
+    mensaje = { tipo: 'mal', texto: 'No pude comunicarme con el monitor (' + err.message + '). Vuelve a escanear.' };
+  }
+  enviando = false;
+  const c = document.getElementById('eid'); if (c) c.value = '';
+  await revisar();
+  const c2 = document.getElementById('eid'); if (c2 && !c2.disabled && !necesitaCaptura(estado.actual || {})) c2.focus();
+}
+
+async function noImprimir() {
+  const a = estado && estado.actual;
+  if (!a || enviando) return;
+  if (Date.now() >= confirmarHasta) {          // primer toque: pide confirmar
+    confirmarHasta = Date.now() + 4000;
+    pintar();
+    setTimeout(pintar, 4100);
+    return;
+  }
+  confirmarHasta = 0;
+  const campo = document.getElementById('eid');
+  const eid = campo.value.trim().toUpperCase();
+  if (estado.eid_para_no_imprimir && !eid) {
+    mensaje = { tipo: 'mal', texto: 'Escanea tu EID y luego toca "No imprimir"' }; pintar(); campo.focus(); return;
+  }
+  try {
+    const r = await llamar('no-imprimir', { id: a.id, eid: eid });
+    mensaje = { tipo: r.ok ? 'ok' : 'mal', texto: r.ok ? 'Carrito ' + (a.carrier || '') + ' sin imprimir' : r.mensaje, hasta: r.ok ? Date.now() + 5000 : 0 };
+  } catch (err) {
+    mensaje = { tipo: 'mal', texto: 'No pude comunicarme con el monitor (' + err.message + ').' };
+  }
+  campo.value = '';
+  await revisar();
+}
+
+// el cursor siempre regresa al campo del EID (el lector escribe donde esté el cursor),
+// salvo que se esté capturando piezas
+document.addEventListener('click', ev => {
+  if (ev.target.closest('input, button, #panelPrueba')) return;
+  const c = document.getElementById('eid');
+  if (c && !c.disabled) c.focus();
+});
+
+async function revisar() {
+  try {
+    const r = await fetch('api/etiquetas/' + ESTACION + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    estado = await r.json();
+    document.getElementById('latido').className = '';
+    if (estado.prueba) revisarPrueba();
+  } catch (err) {
+    document.getElementById('latido').className = 'muerto';
+    if (!estado) { document.getElementById('main').innerHTML = '<div class="vacio"><div class="grande">Monitor desconectado</div><div>Revisa que PlanosHich esté corriendo.</div></div>'; return; }
+  }
+  pintar();
+}
+
+revisar();
+setInterval(() => { if (!enviando) revisar(); }, 2000);
+
+// Aviso al instante cuando cambia la fila de etiquetas (llega un carrito,
+// se imprime, etc.); si no llega, la consulta de cada 2 segundos sigue
+try {
+  const avisos = new EventSource('api/avisos');
+  avisos.onmessage = ev => { if (ev.data === 'etiquetas' && !enviando) revisar(); };
+} catch (e) { /* navegador sin EventSource: queda la consulta periódica */ }
+</script>
+</body>
+</html>

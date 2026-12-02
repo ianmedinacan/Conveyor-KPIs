@@ -1,0 +1,866 @@
+{
+ "RAL 1000": {
+  "hex": "#CDBA88",
+  "nombre": "Green beige"
+ },
+ "RAL 1001": {
+  "hex": "#D0B084",
+  "nombre": "Beige"
+ },
+ "RAL 1002": {
+  "hex": "#D2AA6D",
+  "nombre": "Sand yellow"
+ },
+ "RAL 1003": {
+  "hex": "#F9A900",
+  "nombre": "Signal yellow"
+ },
+ "RAL 1004": {
+  "hex": "#E49E00",
+  "nombre": "Golden yellow"
+ },
+ "RAL 1005": {
+  "hex": "#CB8F00",
+  "nombre": "Honey yellow"
+ },
+ "RAL 1006": {
+  "hex": "#E19000",
+  "nombre": "Maize yellow"
+ },
+ "RAL 1007": {
+  "hex": "#E88C00",
+  "nombre": "Daffodil yellow"
+ },
+ "RAL 1011": {
+  "hex": "#AF8050",
+  "nombre": "Brown beige"
+ },
+ "RAL 1012": {
+  "hex": "#DDAF28",
+  "nombre": "Lemon yellow"
+ },
+ "RAL 1013": {
+  "hex": "#E3D9C7",
+  "nombre": "Oyster white"
+ },
+ "RAL 1014": {
+  "hex": "#DDC49B",
+  "nombre": "Ivory"
+ },
+ "RAL 1015": {
+  "hex": "#E6D2B5",
+  "nombre": "Light ivory"
+ },
+ "RAL 1016": {
+  "hex": "#F1DD39",
+  "nombre": "Sulfur yellow"
+ },
+ "RAL 1017": {
+  "hex": "#F6A951",
+  "nombre": "Saffron yellow"
+ },
+ "RAL 1018": {
+  "hex": "#FACA31",
+  "nombre": "Zinc yellow"
+ },
+ "RAL 1019": {
+  "hex": "#A48F7A",
+  "nombre": "Grey beige"
+ },
+ "RAL 1020": {
+  "hex": "#A08F65",
+  "nombre": "Olive yellow"
+ },
+ "RAL 1021": {
+  "hex": "#F6B600",
+  "nombre": "Colza yellow"
+ },
+ "RAL 1023": {
+  "hex": "#F7B500",
+  "nombre": "Traffic yellow"
+ },
+ "RAL 1024": {
+  "hex": "#BA8F4C",
+  "nombre": "Ochre yellow"
+ },
+ "RAL 1026": {
+  "hex": "#FFFF00",
+  "nombre": "Luminous yellow"
+ },
+ "RAL 1027": {
+  "hex": "#A77F0F",
+  "nombre": "Curry"
+ },
+ "RAL 1028": {
+  "hex": "#FF9C00",
+  "nombre": "Melon yellow"
+ },
+ "RAL 1032": {
+  "hex": "#E2A300",
+  "nombre": "Broom yellow"
+ },
+ "RAL 1033": {
+  "hex": "#F99A1D",
+  "nombre": "Dahlia yellow"
+ },
+ "RAL 1034": {
+  "hex": "#EB9C52",
+  "nombre": "Pastel yellow"
+ },
+ "RAL 1035": {
+  "hex": "#8F8370",
+  "nombre": "Pearl beige"
+ },
+ "RAL 1036": {
+  "hex": "#806440",
+  "nombre": "Pearl gold"
+ },
+ "RAL 1037": {
+  "hex": "#F09200",
+  "nombre": "Sun yellow"
+ },
+ "RAL 2000": {
+  "hex": "#DA6E00",
+  "nombre": "Yellow orange"
+ },
+ "RAL 2001": {
+  "hex": "#BA481C",
+  "nombre": "Red orange"
+ },
+ "RAL 2002": {
+  "hex": "#BF3922",
+  "nombre": "Vermilion"
+ },
+ "RAL 2003": {
+  "hex": "#F67829",
+  "nombre": "Pastel orange"
+ },
+ "RAL 2004": {
+  "hex": "#E25304",
+  "nombre": "Pure orange"
+ },
+ "RAL 2005": {
+  "hex": "#FF4D08",
+  "nombre": "Luminous orange"
+ },
+ "RAL 2007": {
+  "hex": "#FFB200",
+  "nombre": "Luminous bright orange"
+ },
+ "RAL 2008": {
+  "hex": "#EC6B22",
+  "nombre": "Bright red orange"
+ },
+ "RAL 2009": {
+  "hex": "#DE5308",
+  "nombre": "Traffic orange"
+ },
+ "RAL 2010": {
+  "hex": "#D05D29",
+  "nombre": "Signal orange"
+ },
+ "RAL 2011": {
+  "hex": "#E26E0F",
+  "nombre": "Deep orange"
+ },
+ "RAL 2012": {
+  "hex": "#D5654E",
+  "nombre": "Salmon orange"
+ },
+ "RAL 2013": {
+  "hex": "#923E25",
+  "nombre": "Pearl orange"
+ },
+ "RAL 2017": {
+  "hex": "#FC5500",
+  "nombre": "RAL orange"
+ },
+ "RAL 3000": {
+  "hex": "#A72920",
+  "nombre": "Flame red"
+ },
+ "RAL 3001": {
+  "hex": "#9B2423",
+  "nombre": "Signal red"
+ },
+ "RAL 3002": {
+  "hex": "#9B2321",
+  "nombre": "Carmine red"
+ },
+ "RAL 3003": {
+  "hex": "#861A22",
+  "nombre": "Ruby red"
+ },
+ "RAL 3004": {
+  "hex": "#6B1C23",
+  "nombre": "Purple red"
+ },
+ "RAL 3005": {
+  "hex": "#59191F",
+  "nombre": "Wine red"
+ },
+ "RAL 3007": {
+  "hex": "#3E2022",
+  "nombre": "Black red"
+ },
+ "RAL 3009": {
+  "hex": "#6D342D",
+  "nombre": "Oxide red"
+ },
+ "RAL 3011": {
+  "hex": "#782423",
+  "nombre": "Brown red"
+ },
+ "RAL 3012": {
+  "hex": "#C5856D",
+  "nombre": "Beige red"
+ },
+ "RAL 3013": {
+  "hex": "#972E25",
+  "nombre": "Tomato red"
+ },
+ "RAL 3014": {
+  "hex": "#CB7375",
+  "nombre": "Antique pink"
+ },
+ "RAL 3015": {
+  "hex": "#D8A0A6",
+  "nombre": "Light pink"
+ },
+ "RAL 3016": {
+  "hex": "#A63D30",
+  "nombre": "Coral red"
+ },
+ "RAL 3017": {
+  "hex": "#CA555D",
+  "nombre": "Rose"
+ },
+ "RAL 3018": {
+  "hex": "#C63F4A",
+  "nombre": "Strawberry red"
+ },
+ "RAL 3020": {
+  "hex": "#BB1F11",
+  "nombre": "Traffic red"
+ },
+ "RAL 3022": {
+  "hex": "#CF6955",
+  "nombre": "Salmon pink"
+ },
+ "RAL 3024": {
+  "hex": "#FF2D21",
+  "nombre": "Luminous red"
+ },
+ "RAL 3026": {
+  "hex": "#FF2A1C",
+  "nombre": "Luminous bright red"
+ },
+ "RAL 3027": {
+  "hex": "#AB273C",
+  "nombre": "Raspberry red"
+ },
+ "RAL 3028": {
+  "hex": "#CC2C24",
+  "nombre": "Pure red"
+ },
+ "RAL 3031": {
+  "hex": "#A63437",
+  "nombre": "Orient red"
+ },
+ "RAL 3032": {
+  "hex": "#701D24",
+  "nombre": "Pearl ruby red"
+ },
+ "RAL 3033": {
+  "hex": "#A53A2E",
+  "nombre": "Pearl pink"
+ },
+ "RAL 4001": {
+  "hex": "#816183",
+  "nombre": "Red lilac"
+ },
+ "RAL 4002": {
+  "hex": "#8D3C4B",
+  "nombre": "Red violet"
+ },
+ "RAL 4003": {
+  "hex": "#C4618C",
+  "nombre": "Heather violet"
+ },
+ "RAL 4004": {
+  "hex": "#651E38",
+  "nombre": "Claret violet"
+ },
+ "RAL 4005": {
+  "hex": "#76689A",
+  "nombre": "Blue lilac"
+ },
+ "RAL 4006": {
+  "hex": "#903373",
+  "nombre": "Traffic purple"
+ },
+ "RAL 4007": {
+  "hex": "#47243C",
+  "nombre": "Purple violet"
+ },
+ "RAL 4008": {
+  "hex": "#844C82",
+  "nombre": "Signal violet"
+ },
+ "RAL 4009": {
+  "hex": "#9D8692",
+  "nombre": "Pastel violet"
+ },
+ "RAL 4010": {
+  "hex": "#BB4077",
+  "nombre": "Telemagenta"
+ },
+ "RAL 4011": {
+  "hex": "#6E6387",
+  "nombre": "Pearl violet"
+ },
+ "RAL 4012": {
+  "hex": "#6A6B7F",
+  "nombre": "Pearl blackberry"
+ },
+ "RAL 5000": {
+  "hex": "#304F6E",
+  "nombre": "Violet blue"
+ },
+ "RAL 5001": {
+  "hex": "#0E4C64",
+  "nombre": "Green blue"
+ },
+ "RAL 5002": {
+  "hex": "#00387A",
+  "nombre": "Ultramarine blue"
+ },
+ "RAL 5003": {
+  "hex": "#1F3855",
+  "nombre": "Sapphire blue"
+ },
+ "RAL 5004": {
+  "hex": "#191E28",
+  "nombre": "Black blue"
+ },
+ "RAL 5005": {
+  "hex": "#005387",
+  "nombre": "Signal blue"
+ },
+ "RAL 5007": {
+  "hex": "#376B8C",
+  "nombre": "Brilliant blue"
+ },
+ "RAL 5008": {
+  "hex": "#2B3A44",
+  "nombre": "Grey blue"
+ },
+ "RAL 5009": {
+  "hex": "#215F78",
+  "nombre": "Azure blue"
+ },
+ "RAL 5010": {
+  "hex": "#004F7C",
+  "nombre": "Gentian blue"
+ },
+ "RAL 5011": {
+  "hex": "#1A2B3C",
+  "nombre": "Steel blue"
+ },
+ "RAL 5012": {
+  "hex": "#0089B6",
+  "nombre": "Light blue"
+ },
+ "RAL 5013": {
+  "hex": "#193153",
+  "nombre": "Cobalt blue"
+ },
+ "RAL 5014": {
+  "hex": "#637D96",
+  "nombre": "Pigeon blue"
+ },
+ "RAL 5015": {
+  "hex": "#007CAF",
+  "nombre": "Sky blue"
+ },
+ "RAL 5017": {
+  "hex": "#005B8C",
+  "nombre": "Traffic blue"
+ },
+ "RAL 5018": {
+  "hex": "#048B8C",
+  "nombre": "Turquoise blue"
+ },
+ "RAL 5019": {
+  "hex": "#005E83",
+  "nombre": "Capri blue"
+ },
+ "RAL 5020": {
+  "hex": "#00414B",
+  "nombre": "Ocean blue"
+ },
+ "RAL 5021": {
+  "hex": "#007577",
+  "nombre": "Water blue"
+ },
+ "RAL 5022": {
+  "hex": "#222D5A",
+  "nombre": "Night blue"
+ },
+ "RAL 5023": {
+  "hex": "#41698C",
+  "nombre": "Distant blue"
+ },
+ "RAL 5024": {
+  "hex": "#6093AC",
+  "nombre": "Pastel blue"
+ },
+ "RAL 5025": {
+  "hex": "#20697C",
+  "nombre": "Pearl gentian blue"
+ },
+ "RAL 5026": {
+  "hex": "#0F3052",
+  "nombre": "Pearl night blue"
+ },
+ "RAL 6000": {
+  "hex": "#3C7460",
+  "nombre": "Patina green"
+ },
+ "RAL 6001": {
+  "hex": "#366735",
+  "nombre": "Emerald green"
+ },
+ "RAL 6002": {
+  "hex": "#325928",
+  "nombre": "Leaf green"
+ },
+ "RAL 6003": {
+  "hex": "#50533C",
+  "nombre": "Olive green"
+ },
+ "RAL 6004": {
+  "hex": "#024442",
+  "nombre": "Blue green"
+ },
+ "RAL 6005": {
+  "hex": "#114232",
+  "nombre": "Moss green"
+ },
+ "RAL 6006": {
+  "hex": "#3C392E",
+  "nombre": "Grey olive"
+ },
+ "RAL 6007": {
+  "hex": "#2C3222",
+  "nombre": "Bottle green"
+ },
+ "RAL 6008": {
+  "hex": "#36342A",
+  "nombre": "Brown green"
+ },
+ "RAL 6009": {
+  "hex": "#27352A",
+  "nombre": "Fir green"
+ },
+ "RAL 6010": {
+  "hex": "#4D6F39",
+  "nombre": "Grass green"
+ },
+ "RAL 6011": {
+  "hex": "#6B7C59",
+  "nombre": "Reseda green"
+ },
+ "RAL 6012": {
+  "hex": "#2F3D3A",
+  "nombre": "Black green"
+ },
+ "RAL 6013": {
+  "hex": "#7C765A",
+  "nombre": "Reed green"
+ },
+ "RAL 6014": {
+  "hex": "#474135",
+  "nombre": "Yellow olive"
+ },
+ "RAL 6015": {
+  "hex": "#3D3D36",
+  "nombre": "Black olive"
+ },
+ "RAL 6016": {
+  "hex": "#00694C",
+  "nombre": "Turquoise green"
+ },
+ "RAL 6017": {
+  "hex": "#587F40",
+  "nombre": "May green"
+ },
+ "RAL 6018": {
+  "hex": "#60993B",
+  "nombre": "Yellow green"
+ },
+ "RAL 6019": {
+  "hex": "#B9CEAC",
+  "nombre": "Pastel green"
+ },
+ "RAL 6020": {
+  "hex": "#37422F",
+  "nombre": "Chrome green"
+ },
+ "RAL 6021": {
+  "hex": "#8A9977",
+  "nombre": "Pale green"
+ },
+ "RAL 6022": {
+  "hex": "#3A3327",
+  "nombre": "Olive drab"
+ },
+ "RAL 6024": {
+  "hex": "#008351",
+  "nombre": "Traffic green"
+ },
+ "RAL 6025": {
+  "hex": "#5E6E3B",
+  "nombre": "Fern green"
+ },
+ "RAL 6026": {
+  "hex": "#005F4E",
+  "nombre": "Opal green"
+ },
+ "RAL 6027": {
+  "hex": "#7EBAB5",
+  "nombre": "Light green"
+ },
+ "RAL 6028": {
+  "hex": "#315442",
+  "nombre": "Pine green"
+ },
+ "RAL 6029": {
+  "hex": "#006F3D",
+  "nombre": "Mint green"
+ },
+ "RAL 6032": {
+  "hex": "#237F52",
+  "nombre": "Signal green"
+ },
+ "RAL 6033": {
+  "hex": "#45877F",
+  "nombre": "Mint turquoise"
+ },
+ "RAL 6034": {
+  "hex": "#7AADAC",
+  "nombre": "Pastel turquoise"
+ },
+ "RAL 6035": {
+  "hex": "#194D25",
+  "nombre": "Pearl green"
+ },
+ "RAL 6036": {
+  "hex": "#04574B",
+  "nombre": "Pearl opal green"
+ },
+ "RAL 6037": {
+  "hex": "#008B29",
+  "nombre": "Pure green"
+ },
+ "RAL 6038": {
+  "hex": "#00B51B",
+  "nombre": "Luminous green"
+ },
+ "RAL 6039": {
+  "hex": "#B3C43E",
+  "nombre": "Fibrous green"
+ },
+ "RAL 7000": {
+  "hex": "#7A888E",
+  "nombre": "Squirrel grey"
+ },
+ "RAL 7001": {
+  "hex": "#8C979C",
+  "nombre": "Silver grey"
+ },
+ "RAL 7002": {
+  "hex": "#817863",
+  "nombre": "Olive grey"
+ },
+ "RAL 7003": {
+  "hex": "#797669",
+  "nombre": "Moss grey"
+ },
+ "RAL 7004": {
+  "hex": "#9A9B9B",
+  "nombre": "Signal grey"
+ },
+ "RAL 7005": {
+  "hex": "#6B6E6B",
+  "nombre": "Mouse grey"
+ },
+ "RAL 7006": {
+  "hex": "#766A5E",
+  "nombre": "Beige grey"
+ },
+ "RAL 7008": {
+  "hex": "#745F3D",
+  "nombre": "Khaki grey"
+ },
+ "RAL 7009": {
+  "hex": "#5D6058",
+  "nombre": "Green grey"
+ },
+ "RAL 7010": {
+  "hex": "#585C56",
+  "nombre": "Tarpaulin grey"
+ },
+ "RAL 7011": {
+  "hex": "#52595D",
+  "nombre": "Iron grey"
+ },
+ "RAL 7012": {
+  "hex": "#575D5E",
+  "nombre": "Basalt grey"
+ },
+ "RAL 7013": {
+  "hex": "#575044",
+  "nombre": "Brown grey"
+ },
+ "RAL 7015": {
+  "hex": "#4F5358",
+  "nombre": "Slate grey"
+ },
+ "RAL 7016": {
+  "hex": "#383E42",
+  "nombre": "Anthracite grey"
+ },
+ "RAL 7021": {
+  "hex": "#2F3234",
+  "nombre": "Black grey"
+ },
+ "RAL 7022": {
+  "hex": "#4C4A44",
+  "nombre": "Umbra grey"
+ },
+ "RAL 7023": {
+  "hex": "#808076",
+  "nombre": "Concrete grey"
+ },
+ "RAL 7024": {
+  "hex": "#45494E",
+  "nombre": "Graphite grey"
+ },
+ "RAL 7026": {
+  "hex": "#374345",
+  "nombre": "Granite grey"
+ },
+ "RAL 7030": {
+  "hex": "#928E85",
+  "nombre": "Stone grey"
+ },
+ "RAL 7031": {
+  "hex": "#5B686D",
+  "nombre": "Blue grey"
+ },
+ "RAL 7032": {
+  "hex": "#B5B0A1",
+  "nombre": "Pebble grey"
+ },
+ "RAL 7033": {
+  "hex": "#7F8274",
+  "nombre": "Cement grey"
+ },
+ "RAL 7034": {
+  "hex": "#92886F",
+  "nombre": "Yellow grey"
+ },
+ "RAL 7035": {
+  "hex": "#C5C7C4",
+  "nombre": "Light grey"
+ },
+ "RAL 7036": {
+  "hex": "#979392",
+  "nombre": "Platinum grey"
+ },
+ "RAL 7037": {
+  "hex": "#7A7B7A",
+  "nombre": "Dusty grey"
+ },
+ "RAL 7038": {
+  "hex": "#B0B0A9",
+  "nombre": "Agate grey"
+ },
+ "RAL 7039": {
+  "hex": "#6B665E",
+  "nombre": "Quartz grey"
+ },
+ "RAL 7040": {
+  "hex": "#989EA1",
+  "nombre": "Window grey"
+ },
+ "RAL 7042": {
+  "hex": "#8E9291",
+  "nombre": "Traffic grey A"
+ },
+ "RAL 7043": {
+  "hex": "#4F5250",
+  "nombre": "Traffic grey B"
+ },
+ "RAL 7044": {
+  "hex": "#B7B3A8",
+  "nombre": "Silk grey"
+ },
+ "RAL 7045": {
+  "hex": "#8D9295",
+  "nombre": "Telegrey 1"
+ },
+ "RAL 7046": {
+  "hex": "#7E868A",
+  "nombre": "Telegrey 2"
+ },
+ "RAL 7047": {
+  "hex": "#C8C8C7",
+  "nombre": "Telegrey 4"
+ },
+ "RAL 7048": {
+  "hex": "#817B73",
+  "nombre": "Pearl mouse grey"
+ },
+ "RAL 8000": {
+  "hex": "#89693F",
+  "nombre": "Green brown"
+ },
+ "RAL 8001": {
+  "hex": "#9D622B",
+  "nombre": "Ochre brown"
+ },
+ "RAL 8002": {
+  "hex": "#794D3E",
+  "nombre": "Signal brown"
+ },
+ "RAL 8003": {
+  "hex": "#7E4B27",
+  "nombre": "Clay brown"
+ },
+ "RAL 8004": {
+  "hex": "#8D4931",
+  "nombre": "Copper brown"
+ },
+ "RAL 8007": {
+  "hex": "#70462B",
+  "nombre": "Fawn brown"
+ },
+ "RAL 8008": {
+  "hex": "#724A25",
+  "nombre": "Olive brown"
+ },
+ "RAL 8011": {
+  "hex": "#5A3827",
+  "nombre": "Nut brown"
+ },
+ "RAL 8012": {
+  "hex": "#66332B",
+  "nombre": "Red brown"
+ },
+ "RAL 8014": {
+  "hex": "#4A3526",
+  "nombre": "Sepia brown"
+ },
+ "RAL 8015": {
+  "hex": "#5E2F26",
+  "nombre": "Chestnut brown"
+ },
+ "RAL 8016": {
+  "hex": "#4C2B20",
+  "nombre": "Mahogany brown"
+ },
+ "RAL 8017": {
+  "hex": "#442F29",
+  "nombre": "Chocolate brown"
+ },
+ "RAL 8019": {
+  "hex": "#3D3635",
+  "nombre": "Grey brown"
+ },
+ "RAL 8022": {
+  "hex": "#1A1719",
+  "nombre": "Black brown"
+ },
+ "RAL 8023": {
+  "hex": "#A45729",
+  "nombre": "Orange brown"
+ },
+ "RAL 8024": {
+  "hex": "#795038",
+  "nombre": "Beige brown"
+ },
+ "RAL 8025": {
+  "hex": "#755847",
+  "nombre": "Pale brown"
+ },
+ "RAL 8028": {
+  "hex": "#513A2A",
+  "nombre": "Terra brown"
+ },
+ "RAL 8029": {
+  "hex": "#7F4031",
+  "nombre": "Pearl copper"
+ },
+ "RAL 9001": {
+  "hex": "#E9E0D2",
+  "nombre": "Cream"
+ },
+ "RAL 9002": {
+  "hex": "#D6D5CB",
+  "nombre": "Grey white"
+ },
+ "RAL 9003": {
+  "hex": "#ECECE7",
+  "nombre": "Signal white"
+ },
+ "RAL 9004": {
+  "hex": "#2B2B2C",
+  "nombre": "Signal black"
+ },
+ "RAL 9005": {
+  "hex": "#0E0E10",
+  "nombre": "Jet black"
+ },
+ "RAL 9006": {
+  "hex": "#A1A1A0",
+  "nombre": "White aluminium"
+ },
+ "RAL 9007": {
+  "hex": "#868581",
+  "nombre": "Grey aluminium"
+ },
+ "RAL 9010": {
+  "hex": "#F1EDE1",
+  "nombre": "Pure white"
+ },
+ "RAL 9011": {
+  "hex": "#27292B",
+  "nombre": "Graphite black"
+ },
+ "RAL 9012": {
+  "hex": "#F8F2E1",
+  "nombre": "Cleanroom white"
+ },
+ "RAL 9016": {
+  "hex": "#F1F1EA",
+  "nombre": "Traffic white"
+ },
+ "RAL 9017": {
+  "hex": "#29292A",
+  "nombre": "Traffic black"
+ },
+ "RAL 9018": {
+  "hex": "#C8CBC4",
+  "nombre": "Papyrus white"
+ },
+ "RAL 9022": {
+  "hex": "#858583",
+  "nombre": "Pearl light grey"
+ },
+ "RAL 9023": {
+  "hex": "#787B7A",
+  "nombre": "Pearl dark grey"
+ }
+}

@@ -1,0 +1,26 @@
+/* DJs sin plano (Tablero) — planos.js */
+.sp-panel { margin-top: 14px; }
+.sp-est { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sp-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+@media (max-width: 760px) { .sp-res { grid-template-columns: 1fr; } }
+.sp-res .tile { padding: 10px 12px; }
+.sp-cats { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.sp-cat { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; background: var(--superficie); }
+.sp-cat b { font-variant-numeric: tabular-nums; }
+.sp-cat.cero { opacity: .55; }
+.sp-p { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.sp-p.DJ_UNRELEASED { background: #d97706; }
+.sp-p.DJ_CANCELADA { background: #dc2626; }
+.sp-p.DJ_FAILED_CLOSE { background: #7c3aed; }
+.sp-p.DJ_CERRADA { background: #2563eb; }
+.sp-p.OTRA { background: #6b7280; }
+.sp-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+#sp-tabla tbody tr.sp-fila { cursor: pointer; }
+#sp-tabla tbody tr.sp-fila:hover td { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+#sp-tabla tbody tr.sp-fila td:first-child::before { content: "▸ "; color: var(--texto-3); }
+#sp-tabla tbody tr.sp-fila.abierta td:first-child::before { content: "▾ "; }
+#sp-tabla td.txt { color: var(--texto-2); max-width: 380px; overflow-wrap: anywhere; }
+#sp-tabla tr.sp-det > td { background: color-mix(in srgb, var(--texto) 3%, transparent); padding: 6px 10px 10px; }
+.sp-det table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.sp-det th, .sp-det td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.sp-det td.txt { white-space: pre-wrap; }

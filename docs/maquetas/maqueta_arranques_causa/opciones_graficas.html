@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones · gráficas de las causas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--b:#e4e3df;--f:#f3f2ee;--sup:#fff;--mor:#6b4fd8;--c-frio:#2a78d6;--c-falla:#d0312d;--c-sin:#8a8984}
+*{box-sizing:border-box}body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#f7f6f3;margin:0;padding:18px;max-width:1100px}
+.m{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mor);margin:0 0 6px}.m span{font-weight:400;text-transform:none;color:var(--t2);letter-spacing:0}
+.panel{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:22px}
+h3{margin:0 0 8px;font-size:15px}.nota{color:var(--t2);font-size:12.5px;margin:8px 0 0}
+.dona{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}.lzd{position:relative;height:240px}
+.ley{display:grid;gap:10px}.ley div{border-left:5px solid var(--k);padding:2px 0 2px 10px}.ley b{font-size:15px}.ley .p{font-size:20px;font-weight:700;margin-right:6px}.ley span{display:block;color:var(--t2);font-size:12.5px}
+.lz{position:relative;height:280px}
+@media (max-width:800px){.dona{grid-template-columns:1fr}}
+</style></head><body>
+<p class="m">Tres gráficas para las causas <span>· mismos datos inventados · escoge una</span></p>
+
+<p class="m">Opción 1 · dona: de qué se reparten</p>
+<div class="panel">
+  <h3>¿Por qué arrancó fuerte? <span class="nota" style="font-weight:400">· 124 arranques fuertes · 05/10 a 29/10</span></h3>
+  <div class="dona">
+    <div class="lzd"><canvas id="g1"></canvas></div>
+    <div class="ley">
+      <div style="--k:var(--c-frio)"><span class="p" style="display:inline">56 %</span><b>En frío</b><span>parado 2 h o más · revisar lubricación y rampa del variador</span></div>
+      <div style="--k:var(--c-falla)"><span class="p" style="display:inline">27 %</span><b>Después de falla o atorón</b><span>falla en los 10 min antes · revisar dónde se atora la cadena</span></div>
+      <div style="--k:var(--c-sin)"><span class="p" style="display:inline">17 %</span><b>Sin causa clara</b><span>si van subiendo: freno, reductor, baleros o variador</span></div>
+    </div>
+  </div>
+  <p class="nota">Se ve qué causa pesa más. No dice si va empeorando.</p>
+</div>
+
+<p class="m">Opción 2 · líneas por semana: cuál va empeorando</p>
+<div class="panel">
+  <h3>Arranques fuertes por día, cada semana</h3>
+  <div class="lz"><canvas id="g2"></canvas></div>
+  <p class="nota">Una línea por causa. La que sube es la que hay que atender (aquí: en frío, de 2.1 a 3.3 por día). La etiqueta al final dice cómo va.</p>
+</div>
+
+<p class="m">Opción 3 · barras apiladas por semana: cuántos y de qué</p>
+<div class="panel">
+  <h3>Arranques fuertes por día, cada semana</h3>
+  <div class="lz"><canvas id="g3"></canvas></div>
+  <p class="nota">La altura total dice si hay más arranques fuertes; los colores, de qué causa vienen. Junta lo de las opciones 1 y 2 en una sola gráfica.</p>
+</div>
+
+<script>
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const az = css("--c-frio"), rj = css("--c-falla"), gr = css("--c-sin");
+const sem = ["05–11 oct", "12–18 oct", "19–25 oct", "26–29 oct"];
+const frio = [2.1, 2.3, 3.0, 3.3], falla = [1.3, 1.4, 1.3, 1.3], sin = [0.9, 0.8, 0.9, 0.7];
+const f1 = (v) => v.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// 1 · dona con el total en medio
+new Chart(document.getElementById("g1"), { type: "doughnut",
+  data: { labels: ["En frío", "Después de falla", "Sin causa clara"], datasets: [{ data: [70, 33, 21], backgroundColor: [az, rj, gr], borderWidth: 2, borderColor: "#fff" }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: "62%", plugins: { legend: { display: false },
+    tooltip: { callbacks: { label: (it) => `${it.label}: ${it.raw} (${Math.round((100 * it.raw) / 124)} %)` } } } },
+  plugins: [{ id: "centro", afterDraw(ch) { const { ctx, chartArea: a } = ch, x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+    ctx.save(); ctx.textAlign = "center"; ctx.fillStyle = "#1d1d1b"; ctx.font = "700 30px Segoe UI, system-ui"; ctx.fillText("124", x, y + 4);
+    ctx.font = "12px Segoe UI, system-ui"; ctx.fillStyle = "#5f5e5a"; ctx.fillText("arranques fuertes", x, y + 24); ctx.restore(); } }] });
+// 2 · líneas con etiqueta al final
+const finales = { id: "finales", afterDatasetsDraw(ch) { const { ctx } = ch;
+  ch.data.datasets.forEach((d, i) => { const m = ch.getDatasetMeta(i), p = m.data[m.data.length - 1]; if (!p) return;
+    ctx.save(); ctx.font = "600 12.5px Segoe UI, system-ui"; ctx.fillStyle = d.borderColor; ctx.textBaseline = "middle"; ctx.fillText(d.fin, p.x + 10, p.y); ctx.restore(); }); } };
+new Chart(document.getElementById("g2"), { type: "line",
+  data: { labels: sem, datasets: [
+    { label: "En frío", data: frio, borderColor: az, backgroundColor: az, borderWidth: 3, pointRadius: 4, fin: "En frío ▲ " + f1(3.3) + "/día" },
+    { label: "Después de falla", data: falla, borderColor: rj, backgroundColor: rj, borderWidth: 2.5, pointRadius: 4, fin: "Después de falla ● igual" },
+    { label: "Sin causa clara", data: sin, borderColor: gr, backgroundColor: gr, borderWidth: 2.5, pointRadius: 4, fin: "Sin causa clara ▼ baja" }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { right: 170 } }, plugins: { legend: { display: false },
+    tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${f1(it.raw)} por día` } } },
+    scales: { x: { grid: { display: false } }, y: { min: 0, title: { display: true, text: "arranques fuertes por día" }, ticks: { callback: (v) => f1(v) } } } },
+  plugins: [finales] });
+// 3 · barras apiladas con el total arriba
+const total = { id: "total", afterDatasetsDraw(ch) { const { ctx } = ch, m = ch.getDatasetMeta(ch.data.datasets.length - 1);
+  m.data.forEach((b, i) => { const t = ch.data.datasets.reduce((s, d) => s + d.data[i], 0);
+    ctx.save(); ctx.font = "700 13px Segoe UI, system-ui"; ctx.fillStyle = "#1d1d1b"; ctx.textAlign = "center"; ctx.fillText(f1(t) + "/día", b.x, b.y - 8); ctx.restore(); }); } };
+new Chart(document.getElementById("g3"), { type: "bar",
+  data: { labels: sem, datasets: [
+    { label: "En frío", data: frio, backgroundColor: az }, { label: "Después de falla", data: falla, backgroundColor: rj }, { label: "Sin causa clara", data: sin, backgroundColor: gr }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
+    tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${f1(it.raw)} por día` } } },
+    scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: 6.5, title: { display: true, text: "arranques fuertes por día" }, ticks: { callback: (v) => f1(v) } } } },
+  plugins: [total] });
+</script>
+</body></html>

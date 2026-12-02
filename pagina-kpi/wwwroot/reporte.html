@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reporte de motores · Conveyor</title>
+  <!-- Reporte que arma reportes.js (pestaña Mantenimiento > Phoenix > Reportes). Se guarda como PDF con el botón. -->
+  <style>
+    @page { size: Letter landscape; margin: 12mm 12mm 14mm;
+            @bottom-left { content: "KPI Conveyor · Reporte de motores"; font: 8px "Segoe UI", Arial, sans-serif; color: #777; }
+            @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8px "Segoe UI", Arial, sans-serif; color: #777; } }
+    :root { --tinta: #1f1f1f; --gris: #5f5f5f; --gris2: #8a8a8a; --linea: #cfcfcf; --suave: #f3f3f3; --acento: #1f3a5f;
+             /* color SOLO en lo estadísticamente significativo (95 %) */
+             --c-sig: #b3261e; --c-umb: #9a6400; }
+    * { box-sizing: border-box; }
+    html { background: #e9e9e9; }
+    body { font-family: "Segoe UI", Arial, sans-serif; color: var(--tinta); font-size: 10px; line-height: 1.4; margin: 0; background: #e9e9e9; }
+    .barra { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--linea); font-size: 13px; }
+    .barra button { font: inherit; font-weight: 600; height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--tinta); background: var(--tinta); color: #fff; cursor: pointer; }
+    .barra button.sec { background: #fff; color: var(--tinta); }
+    .barra .nota { flex: 1; }
+    .barra button:disabled { opacity: .55; cursor: default; }
+    .hoja { width: 10.2in; min-height: 7.6in; margin: 16px auto; background: #fff; padding: 0.42in 0.45in; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+    .espera { width: 10.2in; margin: 40px auto; background: #fff; padding: 30px; font-size: 14px; text-align: center; }
+    .espera.error { color: #8b1a1a; }
+    @media print {
+      html, body { background: #fff; }
+      .barra, .espera { display: none !important; }
+      .hoja { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; page-break-after: always; }
+      .hoja:last-of-type { page-break-after: auto; }
+    }
+    .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; border-bottom: 1.5px solid var(--tinta); padding-bottom: 6px; margin-bottom: 10px; }
+    .cab h1 { font-size: 18px; font-weight: 600; margin: 0; color: var(--tinta); }
+    .cab h1.ch { font-size: 14.5px; }
+    .cab .s { color: var(--gris); font-size: 10.5px; margin-top: 2px; }
+    .cab .der { text-align: right; color: var(--gris); font-size: 9.5px; line-height: 1.45; white-space: nowrap; }
+    .cab .der b { color: var(--tinta); font-size: 11px; }
+    h2 { font-size: 11.5px; font-weight: 600; margin: 12px 0 5px; color: var(--tinta); text-transform: uppercase; letter-spacing: .04em; }
+    .resumen { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linea); }
+    .resumen > div { padding: 7px 10px; border-left: 1px solid var(--linea); }
+    .resumen > div:first-child { border-left: 0; }
+    .resumen .l { font-weight: 600; font-size: 10px; }
+    .resumen .d { color: var(--gris); font-size: 8.8px; }
+    .resumen .v { font-size: 19px; font-weight: 600; margin: 2px 0 0; color: var(--tinta); }
+    .resumen .n { font-size: 9.2px; color: var(--gris); }
+    table { width: 100%; border-collapse: collapse; font-size: 9.4px; }
+    th { text-align: left; font-weight: 600; padding: 4px 5px; border-top: 1.2px solid var(--tinta); border-bottom: 1px solid var(--tinta); background: var(--suave); vertical-align: bottom; }
+    td { padding: 4px 5px; border-bottom: 1px solid #e2e2e2; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 1.2px solid var(--tinta); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    td:first-child b, td:first-child .sub { white-space: nowrap; }
+    .sub { display: block; color: var(--gris); font-size: 8.4px; }
+    .gris { color: var(--gris); }
+    .res { font-weight: 600; } .res.ins, .res.no { color: var(--gris); font-weight: 500; }
+    .res.sig, .c-sig { color: var(--c-sig); font-weight: 600; } .res.umb, .c-umb { color: var(--c-umb); font-weight: 600; }
+    th .sub { font-weight: 400; }
+    td.res { white-space: nowrap; } td.c-sig, td.num { white-space: nowrap; }
+    td.c-sig .sub, td.c-leve .sub, td.c-umb .sub { color: inherit; opacity: .85; }
+    tr.f-sig td:first-child { box-shadow: inset 3px 0 0 var(--c-sig); } tr.f-umb td:first-child { box-shadow: inset 3px 0 0 var(--c-umb); }
+    .t-no .v, .t-ins .v { color: var(--gris2); } .fuerte { font-weight: 600; }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 8.8px; color: var(--gris); }
+    .leyenda i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .texto { border-left: 3px solid var(--gris2); padding: 4px 0 4px 10px; margin-top: 9px; line-height: 1.55; }
+    .caja { border: 1px solid var(--linea); padding: 7px 10px; line-height: 1.55; }
+    ul.concl { margin: 3px 0 0 14px; padding: 0; font-size: 9.4px; line-height: 1.45; } ul.concl li { margin-bottom: 1px; }
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; }
+    .ficha h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-top: 6px; font-size: 9.8px; }
+    .kv dt { color: var(--gris); } .kv dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    ol.ev { margin: 4px 0 0 16px; padding: 0; line-height: 1.5; } ol.ev li { margin-bottom: 3px; }
+    .lienzo { height: 230px; position: relative; min-width: 0; }
+    .lienzo2 { height: 175px; position: relative; min-width: 0; }
+    .lienzo3 { height: 420px; position: relative; min-width: 0; margin-top: 6px; }
+    .lienzo4 { height: 112px; position: relative; min-width: 0; }
+    .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .res.leve { color: var(--tinta); font-weight: 600; }
+    .ficha.fp { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+    .nota { color: var(--gris); font-size: 8.8px; line-height: 1.45; }
+    .barrita { height: 6px; background: #8a8a8a; }
+  </style>
+  <script src="lib/chart.umd.min.js"></script>
+  <!-- Para descargar el PDF tal como se ve (horizontal), sin la ventana de impresión: jsPDF y html2canvas (MIT, locales) -->
+  <script src="lib/html2canvas.min.js"></script>
+  <script src="lib/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="barra" id="barra" hidden>
+    <button type="button" id="b-pdf">Descargar PDF</button>
+    <button type="button" class="sec" id="b-imprimir">Imprimir</button>
+    <button type="button" class="sec" id="b-cerrar">Cerrar</button>
+    <span class="nota" id="b-msg">«Descargar PDF» lo guarda tal como se ve, en hojas horizontales, en tu carpeta de Descargas.</span>
+  </div>
+  <div class="espera" id="espera">Preparando el reporte…</div>
+  <div id="reporte"></div>
+  <script src="reporte.js"></script>
+</body>
+</html>

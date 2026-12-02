@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Tendencias, vista simple</title>
+<script src="lib/chart.umd.min.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--rojo:#c0392b;--amb:#9a6400;--ver:#178a6e}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1300px;margin:0 auto;padding:22px 26px 26px}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h2{font-size:16px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 4px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.nuevo{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.subnav{display:flex;gap:22px;border-bottom:1px solid var(--borde);margin:-4px 0 14px;padding:0 4px;font-size:13.5px;color:var(--tx2)}
+.subnav span{padding:8px 2px}.subnav .on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--az)}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:5px 12px;font-size:12.5px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+.btn{display:inline-block;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--az);color:#fff}
+.btn2{display:inline-block;border:1px solid var(--borde);border-radius:6px;padding:5px 11px;font-size:12.5px;background:#fff}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--az);color:var(--az);font-weight:700;font-size:12px;vertical-align:1px;margin-left:6px}
+.aviso{background:#fdecea;border:1px solid #f3c7c1;color:#7d2219;border-radius:8px;padding:9px 13px;margin:12px 0;font-size:12.8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.mt{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.mt .l{font-size:12px;color:var(--tx2)}.mt .v{font-size:17px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:12.8px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:bottom}
+td{padding:7px 8px;border-bottom:1px solid var(--rej);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+tr.sel td{background:#eef4fc}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--az)}
+.sem{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.sem.r{background:var(--rojo)}.sem.a{background:#d29a00}.sem.v{background:#3aa57f}.sem.g{background:#b9b7b1}
+.est{display:inline-block;font-size:11.5px;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.est.sube{background:#fdecea;color:#9b2a1f}.est.estable{background:#f0efec;color:#52514e}.est.baja{background:#e6f4ee;color:#11684f}.est.int{background:#e8f0fb;color:#1d5aa6}
+.conf{font-size:11px;color:var(--tx3);margin-left:6px}
+.rojo{color:var(--rojo);font-weight:600}.amb{color:var(--amb);font-weight:600}
+canvas.sp{width:110px;height:28px;display:block}
+.cola{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 12px;border:1px dashed var(--borde);border-radius:8px;font-size:12.5px;color:var(--tx2)}
+/* ficha */
+.fcab{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.kpis{display:flex;gap:0;margin-top:10px;border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.kpis div{flex:1;padding:8px 12px;border-left:1px solid var(--rej)}.kpis div:first-child{border-left:0}
+.kpis .l{font-size:11.5px;color:var(--tx2)}.kpis .v{font-size:16px;font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--borde);margin:14px 0 12px}
+.tabs span{padding:7px 14px;font-size:13px;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .on{color:var(--tx);font-weight:600;border-bottom-color:var(--az)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#f5f9fe;border:1px solid #d9e6f7;border-radius:8px;padding:9px 12px}
+.sel-f{border:1px solid #9cbfe9;background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;min-width:360px;display:inline-flex;justify-content:space-between;gap:8px}
+.chip{font-size:11.5px;border:1px solid var(--borde);background:#fff;border-radius:12px;padding:2px 9px;color:var(--tx2)}
+.lienzo{position:relative;height:290px;margin-top:10px}.lienzo.m{height:210px}.lienzo.s{height:170px}
+.dos{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:12px}.dos2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.comp td:first-child{color:var(--tx2)}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:10px 13px;border-radius:0 6px 6px 0;font-size:12.8px;line-height:1.55}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.8px;color:var(--tx2);margin-top:6px}.ley i{display:inline-block;width:16px;height:3px;vertical-align:3px;margin-right:5px}
+.lista-c{font-size:12px;color:var(--tx2);margin:6px 0 0;padding-left:18px}
+.evb{display:inline-block;border:1px solid var(--borde);background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;margin-right:6px}.evb.on{border-color:var(--az);box-shadow:0 0 0 2px #cfe0f6;font-weight:600}
+/* celular */
+.tel{width:390px;margin:0 auto;background:var(--fondo);border:10px solid #222;border-radius:30px;padding:14px 12px;height:760px;overflow:hidden}
+.tc{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:9px;border-left:4px solid var(--borde)}
+.tc.r{border-left-color:var(--rojo)}.tc.a{border-left-color:#d29a00}.tc.v{border-left-color:#3aa57f}.tc.g{border-left-color:#b9b7b1}
+.tc .f{display:flex;justify-content:space-between;align-items:baseline}.tc b{font-size:14px}.tc .v2{font-size:18px;font-weight:600}
+/* reporte */
+.hoja{background:#fff;border:1px solid var(--borde);width:1120px;margin:14px auto 0;padding:34px 44px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hoja h2{font-size:21px}.hoja .lin{border-bottom:1.5px solid #222;padding-bottom:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end}
+.hoja .kv{display:grid;grid-template-columns:200px 1fr;gap:5px 10px;font-size:13.5px}.hoja .kv span:nth-child(odd){color:var(--tx2)}.hoja .kv span:nth-child(even){font-weight:600}
+.hoja h4{font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 8px;font-weight:600}
+.hoja .ref{border-left:4px solid #888;padding:6px 14px;font-size:13.5px;line-height:1.55;margin-top:14px}
+.opc label{display:block;margin:7px 0;font-size:14px}.opc .sub2{margin:2px 0 6px 26px;color:var(--tx3);font-size:12.5px}
+.rad{margin:6px 0 4px 26px;font-size:13.5px;display:flex;gap:18px}
+.marcob{border:2px dashed var(--az);border-radius:10px;padding:6px 10px;margin:6px -10px}
+</style></head><body>
+
+<!-- ============================================== V1. VISTA SIMPLE: RESUMEN -->
+<section class="pant" id="v1">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Tendencias · vista simple (la que se ve siempre) · datos de ejemplo</span>
+  <div class="subnav"><span>Paros</span><span>Motores</span><span class="on">Tendencias</span><span>Reportes</span></div>
+  <div class="panel">
+    <div class="cab">
+      <div><h2>Tendencias de mantenimiento · Paint Line <span class="q">?</span></h2>
+        <p class="nota">¿Qué motor necesita atención y cuándo? Ordenados del más urgente al menos urgente. Clic en un motor para ver su ficha.</p></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="seg"><span>15 días</span><span class="on">30 días</span><span>60 días</span><span>90 días</span><span>Rango</span></div>
+        <span class="btn2">Bitácora (4)</span><span class="btn">+ Registrar cambio</span>
+      </div>
+    </div>
+    <div class="aviso"><b>2 motores llegan a rojo en menos de 30 días:</b> Motor 5 (~17 días, ≈ 18 nov) · Motor 3 (~21 días, ≈ 21 nov). Los dos ya están en amarillo.</div>
+    <div class="mini">
+      <div class="mt"><span class="l">Disponibilidad</span><span><span class="v">96.3 %</span> <span class="est estable">Estable</span></span></div>
+      <div class="mt"><span class="l">Minutos en falla por día</span><span><span class="v">27</span> <span class="est estable">Estable</span></span></div>
+      <div class="mt"><span class="l">Fallas por día</span><span><span class="v">5</span> <span class="est estable">Estable</span></span></div>
+      <div class="mt"><span class="l">Motor 4 (horno) parado</span><span><span class="v">3.6 min</span> <span class="est estable">Estable</span></span></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:130px">Motor</th><th class="n" style="width:90px">Hoy<span class="sub">promedio en marcha</span></th><th style="width:130px">Últimos 30 días</th><th>¿Cómo va la corriente?</th><th>Llega a amarillo</th><th>Llega a rojo</th><th>Variabilidad</th><th>Último cambio</th></tr></thead>
+      <tbody id="t1"></tbody>
+    </table>
+    <p class="n3" style="margin-top:8px"><span class="sem r"></span>llega a rojo en menos de 30 días · <span class="sem a"></span>ya en amarillo, o la corriente sube · <span class="sem v"></span>sin tendencia en contra · <span class="sem g"></span>recién intervenido o pocos días.
+      «Seguro» = la subida es real · «No claro» = podría ser casualidad. Los números exactos están en la ficha y en el botón «?».</p>
+    <div class="cola"><span>La ficha del motor escogido aparece aquí abajo ↓ · la bitácora completa se abre con el botón «Bitácora».</span><span class="n3">Vista completa (la de antes) ›</span></div>
+  </div>
+</section>
+
+<!-- ============================================== V2. FICHA · CORRIENTE Y PREDICCIÓN -->
+<section class="pant" id="v2">
+  <span class="marca">Maqueta · ficha del motor · pestaña «Corriente y predicción» con «Desde un cambio»</span>
+  <div class="panel" id="ficha">
+    <div class="fcab"><div><h2>Motor 3</h2><p class="nota">amarillo 6.10 A · rojo 6.90 A · 03/10 a 01/11 · 25 días con datos</p></div><span class="est sube">▲ Sube · atención</span></div>
+    <div class="kpis">
+      <div><div class="l">Hoy</div><div class="v">6.36 A</div></div>
+      <div><div class="l">Sube</div><div class="v">+0.16 A/sem</div></div>
+      <div><div class="l">Llega a rojo</div><div class="v rojo">~21 días</div></div>
+      <div><div class="l">Variabilidad</div><div class="v">18 mA <span class="est sube">Sube</span></div></div>
+      <div><div class="l">Último cambio</div><div class="v" style="font-size:14px">17/10 baleros curvas</div></div>
+    </div>
+    <div class="tabs"><span class="on">Corriente y predicción</span><span>Picos y variabilidad</span><span>Cambios (2)</span></div>
+    <div class="ctl">
+      <b style="font-size:12.5px">Calcular la tendencia con:</b>
+      <div class="seg"><span>Todo el periodo (oficial)</span><span class="on">Desde un cambio</span></div>
+      <span class="sel-f"><span>17/10 · Cambio de baleros en curvas · solo anotado</span><span>▾</span></span>
+      <span class="chip">hasta el siguiente cambio o hoy</span>
+      <span class="n3" style="flex-basis:100%">Vista para analizar: no cambia la predicción oficial ni la bitácora. En el reporte se puede agregar (Reportes › «Tendencia desde un cambio»).</span>
+    </div>
+    <div class="lienzo"><canvas id="g"></canvas></div>
+    <div class="ley"><span><i style="background:#b9b7b1"></i>Antes del cambio</span><span><i style="background:#2a78d6"></i>Desde el cambio</span><span><i style="height:0;border-top:2px dashed #2a78d6"></i>Tendencia desde el cambio y su proyección</span><span><i style="height:0;border-top:2px dashed #9a9993"></i>Tendencia de antes</span><span><i style="background:#d29a00"></i>Amarillo</span><span><i style="background:#c0392b"></i>Rojo</span></div>
+    <div class="dos">
+      <div><h3>Antes y después del cambio</h3>
+        <table class="comp"><thead><tr><th></th><th class="n">Antes<span class="sub" id="na"></span></th><th class="n">Desde el cambio<span class="sub" id="nd"></span></th></tr></thead><tbody id="tc"></tbody></table></div>
+      <div><h3>Lectura</h3><div class="caja-r" id="lect"></div>
+        <ul class="lista-c"><li>Con «Todo el periodo» se ve la gráfica de hoy: la recta oficial, su banda y la proyección.</li>
+          <li>Con menos de 7 días después del cambio sale «Preliminar».</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================== V3. FICHA · PICOS -->
+<section class="pant" id="v3">
+  <span class="marca">Maqueta · ficha del motor · pestaña «Picos y variabilidad» (lo mismo de hoy, solo de este motor)</span>
+  <div class="panel">
+    <div class="tabs" style="margin-top:0"><span>Corriente y predicción</span><span class="on">Picos y variabilidad</span><span>Cambios (2)</span></div>
+    <p class="nota">Variabilidad 14.9 → 18.0 mA (+21 %) · señal ÷ ruido 2.8× (Seguro) · pico en marcha máx. 1.05 A · pico de arranque máx. 1.07 A (1.1 × el promedio) · 7.8 arranques por hora · ¿avisó antes que el promedio? No.</p>
+    <div class="dos2" style="margin-top:10px">
+      <div><h3>Variabilidad por día</h3><div class="lienzo m"><canvas id="gv"></canvas></div></div>
+      <div><h3>Picos por día</h3><div class="lienzo m"><canvas id="gp"></canvas></div>
+        <div class="ley"><span><i style="background:#0b0b0b"></i>Pico en marcha</span><span><i style="background:#2a78d6"></i>Pico de arranque</span><span><i style="background:#9a9993"></i>Promedio</span><span><i style="height:0;border-top:2px dotted #d29a00"></i>Amarillo</span></div></div>
+    </div>
+    <h3 style="margin-top:12px">Días con eventos</h3>
+    <table><thead><tr><th>Día</th><th class="n">Promedio</th><th class="n">Pico en marcha</th><th class="n">Pico de arranque</th><th class="n">Min. arriba del amarillo</th><th>Qué pasó</th></tr></thead>
+      <tbody><tr><td>mar 27/10</td><td class="n">6.31 A</td><td class="n">6.58 A</td><td class="n">6.71 A</td><td class="n">4.2</td><td>4.2 min arriba del amarillo</td></tr></tbody></table>
+  </div>
+</section>
+
+<!-- ============================================== V4. FICHA · CAMBIOS -->
+<section class="pant" id="v4">
+  <span class="marca">Maqueta · ficha del motor · pestaña «Cambios»: su bitácora y el efecto de cada cambio</span>
+  <div class="panel">
+    <div class="tabs" style="margin-top:0"><span>Corriente y predicción</span><span>Picos y variabilidad</span><span class="on">Cambios (2)</span></div>
+    <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Qué se hizo</th><th>Quién</th><th>Tendencia</th><th>Corriente antes → después</th><th>Efecto</th><th></th></tr></thead>
+      <tbody>
+        <tr class="sel"><td>sáb 17/10 08:15</td><td><b>Cambio de baleros en curvas</b></td><td>Curvas 1 y 2</td><td>J. Pérez</td><td class="n3">Solo anotado</td><td>5.95 → <b>6.27 A</b> (+5.4 %)</td><td>Se debe a la tendencia · <b>ritmo: 4 veces más lento</b> <span class="nuevo">NUEVO</span></td><td><span class="btn2">Ver tendencia desde aquí</span></td></tr>
+        <tr><td>mar 13/10 09:00</td><td><b>Lubricación de cadena</b> · toda la línea</td><td>Lubricación de toda la cadena</td><td>M. Ruiz</td><td class="n3">Solo anotado</td><td>6.02 → 6.08 A</td><td>Sin efecto claro</td><td><span class="btn2">Ver tendencia desde aquí</span></td></tr>
+      </tbody></table>
+    <h3 style="margin-top:14px">¿El cambio del 17/10 tuvo efecto? <span class="n3" style="font-weight:400">14 días antes y 14 después, alineados en el día del cambio (lo mismo de hoy)</span></h3>
+    <div class="tres" style="margin-top:6px">
+      <div><h3 style="font-size:12.5px">Corriente</h3><div class="lienzo s"><canvas id="e0"></canvas></div></div>
+      <div><h3 style="font-size:12.5px">Variabilidad</h3><div class="lienzo s"><canvas id="e1"></canvas></div></div>
+      <div><h3 style="font-size:12.5px">Pico en marcha</h3><div class="lienzo s"><canvas id="e2"></canvas></div></div>
+    </div>
+    <div class="caja-r" style="margin-top:10px">El promedio de después es más alto (5.95 → 6.27 A), pero eso es por la subida que ya traía: «Se debe a la tendencia, no al cambio» (igual que hoy). Lo que sí cambió es el <b>ritmo</b>: de +0.32 a +0.08 A por semana (p &lt; 0.001). Ese renglón «ritmo» es nuevo y usa un número que el análisis ya calcula. «Ver tendencia desde aquí» abre la primera pestaña con este cambio y su predicción.</div>
+  </div>
+</section>
+
+<!-- ============================================== V5. CELULAR -->
+<section class="pant" id="v5" style="width:500px">
+  <span class="marca">Maqueta · en el celular: la tabla se vuelve tarjetas</span>
+  <div class="tel" id="tel"></div>
+</section>
+
+<!-- ============================================== V6. REPORTES: OPCIÓN NUEVA -->
+<section class="pant" id="v6">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Reportes · opción nueva</span>
+  <div class="panel opc">
+    <h2>Reporte de motores · Conveyor</h2>
+    <p class="nota" style="margin-bottom:10px">Periodo y motores: igual que hoy.</p>
+    <h3>Incluir</h3>
+    <label>☑ Una página de evidencia por cada motor con tendencia significativa (gráfica y promedios por semana)</label>
+    <label>☑ Picos y variabilidad de la corriente</label>
+    <label>☑ Efecto de cada cambio de la bitácora</label>
+    <div class="marcob">
+      <label style="margin-top:2px">☑ <b>Tendencia desde un cambio</b> <span class="nuevo">NUEVO</span></label>
+      <div class="sub2">En la página de cada motor, debajo de su predicción oficial (que no cambia): la tendencia y la predicción contadas desde un cambio de la bitácora.</div>
+      <div class="rad"><span>◉ El último cambio de cada motor</span><span>○ Escoger por motor</span></div>
+      <div class="sub2">Con «Escoger por motor» sale un renglón por motor con su lista de cambios (o «ninguno»).</div>
+    </div>
+    <label>☑ Método (última página)</label>
+    <div style="margin-top:10px"><span class="btn" style="font-size:14px;padding:9px 18px">Generar reporte</span></div>
+  </div>
+</section>
+
+<!-- ============================================== V7. REPORTE: PÁGINA DEL MOTOR -->
+<section class="pant" id="v7" style="width:1220px">
+  <span class="marca">Maqueta · reporte PDF · página del motor: lo nuevo va abajo de lo que ya trae</span>
+  <div class="hoja">
+    <div class="lin"><div><h2>Motor 3 · tendencia desde un cambio</h2><span class="nota" style="font-size:13.5px">Se agrega después de su gráfica de corriente con la predicción oficial (sin cambios)</span></div><span style="font-size:13.5px">Datos del <b>03/10/2026 al 01/11/2026</b></span></div>
+    <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:28px">
+      <div>
+        <div class="kv">
+          <span>Cambio</span><span>17/10 · Cambio de baleros en curvas</span>
+          <span>Reinicia la tendencia</span><span>No (solo anotado)</span>
+          <span>Antes (12 días)</span><span>+0.046 ± 0.004 A/día · p &lt; 0.001</span>
+          <span>Desde el cambio (12 días)</span><span>+0.011 ± 0.004 A/día · p &lt; 0.001</span>
+          <span>Rojo con la oficial</span><span>≈ 21/11 (~21 días)</span>
+          <span>Rojo desde el cambio</span><span>≈ 19/12 (~49 días)</span>
+        </div>
+        <div class="ref">Desde el cambio de baleros en curvas la corriente sube 4.1 veces más lento. La predicción oficial (≈ 21/11) mezcla los dos ritmos porque el cambio quedó «solo anotado»; contando desde el cambio llegaría a rojo ≈ 19/12. Si el ritmo nuevo se mantiene, conviene marcar el cambio como «reinicia la tendencia».</div>
+      </div>
+      <div><h4 style="margin-top:0">Corriente por día y las dos tendencias</h4><div class="lienzo" style="height:270px;margin:0"><canvas id="gr"></canvas></div>
+        <p class="n3" style="font-size:12.5px">Gris = antes del cambio · negro = desde el cambio · línea roja = tendencia desde el cambio y su proyección · punteado = amarillo y rojo.</p></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid #ccc;margin-top:18px;padding-top:6px;font-size:12px;color:var(--tx3)"><span>KPI Conveyor · Reporte de motores</span><span>Página 5 de 11</span></div>
+  </div>
+</section>
+
+<script>
+function rnd(s) { let x = Math.sin(s) * 10000; return x - Math.floor(x); }
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const D0 = new Date(2026, 9, 3);
+const fecha = (k) => { const f = new Date(D0); f.setDate(f.getDate() + Math.round(k)); return f.getDate() + " " + MES[f.getMonth()]; };
+const nf = (x, d = 2) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+const diasK = []; for (let k = 0; k < 30; k++) { const f = new Date(D0); f.setDate(f.getDate() + k); if (f.getDay() !== 0) diasK.push(k); }
+
+// ---------- V1: tabla
+const M = [
+  // sem, motor, hoy, estado, conf, amarillo, rojo, fecha rojo, variab, cambio, serie(k)
+  ["r","Motor 5","4.89","sube","Seguro","Ya está en amarillo","~17 días","≈ 18 nov","Sube","—", (k) => 4.22 + 0.023 * k],
+  ["r","Motor 3","6.36","sube","Seguro","Ya está en amarillo","~21 días","≈ 21 nov","Sube","17/10 baleros curvas", (k) => (k < 14 ? 5.65 + 0.045 * k : 6.20 + 0.010 * (k - 14))],
+  ["a","Motor 8","3.70","sube","Seguro","~224 días","más de 1 año","","Sube","—", (k) => 3.58 + 0.0039 * k],
+  ["a","Motor 6","2.63","sube","Seguro","sin umbrales (aprendiendo)","","","Estable","—", (k) => 2.42 + 0.007 * k],
+  ["a","Motor 7","6.57","sube","Seguro","más de 1 año","más de 1 año","","Estable","—", (k) => 6.50 + 0.0027 * k],
+  ["g","Motor 4","2.12","int","","Recién intervenido: 6 de 7 días","","","Sube","24/10 baleros curvas", (k) => (k < 21 ? 2.25 + 0.002 * k : 2.16 - 0.005 * (k - 21))],
+  ["v","Motor 1","3.52","estable","No claro","No se acerca","No se acerca","","Estable","21/10 baleros motor", (k) => 3.53],
+  ["v","Motor 2","3.94","estable","No claro","No se acerca","No se acerca","","Sube","—", (k) => 3.92],
+  ["v","Motor 9","4.16","estable","No claro","No se acerca","No se acerca","","Estable","—", (k) => 4.2],
+];
+const EST = { sube: ["sube", "▲ Sube"], estable: ["estable", "— Estable"], baja: ["baja", "▼ Baja"], int: ["int", "🔧 Recién intervenido"] };
+document.getElementById("t1").innerHTML = M.map(([s, m, hoy, e, c, am, ro, fr, va, ca], i) => `<tr${m === "Motor 3" ? ' class="sel"' : ""}>
+  <td><span class="sem ${s}"></span><b>${m}</b></td><td class="n">${hoy} A</td><td><canvas class="sp" id="sp${i}"></canvas></td>
+  <td><span class="est ${EST[e][0]}">${EST[e][1]}</span>${c ? `<span class="conf">${c}</span>` : ""}</td>
+  <td class="${am.startsWith("Ya") ? "amb" : ""}">${am}</td><td class="${s === "r" ? "rojo" : ""}">${ro}${fr ? `<span class="sub">${fr}</span>` : ""}</td>
+  <td>${va === "Sube" ? '<span class="est sube">Sube</span>' : '<span class="est estable">Estable</span>'}</td><td class="n3">${ca}</td></tr>`).join("");
+M.forEach((r, i) => {
+  const y = diasK.map((k) => r[10](k) + 0.05 * (rnd(k * 1.7 + i) - 0.5));
+  const col = r[0] === "r" ? "#c0392b" : r[0] === "a" ? "#b07d00" : r[0] === "g" ? "#9a9993" : "#2a78d6";
+  new Chart(document.getElementById("sp" + i), { type: "line", data: { labels: diasK, datasets: [{ data: y, borderColor: col, borderWidth: 1.4, pointRadius: 0, tension: 0.2 }] },
+    options: { animation: false, responsive: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false, min: Math.min(...y, (Math.max(...y) + Math.min(...y)) / 2 - 0.25), max: Math.max(...y, (Math.max(...y) + Math.min(...y)) / 2 + 0.25) } } } });
+});
+
+// ---------- V2: Motor 3 desde un cambio
+const KC = 14, AM = 6.10, RO = 6.90;
+const dias = diasK.filter((k) => k !== KC).map((k) => ({ k, y: +((k < KC ? 5.65 + 0.045 * k : 6.20 + 0.010 * (k - KC)) + 0.09 * (rnd(k * 3.1) - 0.5)).toFixed(2) }));
+function recta(p) { const n = p.length, mx = p.reduce((a, q) => a + q.k, 0) / n, my = p.reduce((a, q) => a + q.y, 0) / n;
+  let sxy = 0, sxx = 0; p.forEach((q) => { sxy += (q.k - mx) * (q.y - my); sxx += (q.k - mx) ** 2; });
+  const m = sxy / sxx, b = my - m * mx, s = Math.sqrt(p.reduce((a, q) => a + (q.y - b - m * q.k) ** 2, 0) / (n - 2));
+  return { m, b, t: m / (s / Math.sqrt(sxx)), n, prom: my }; }
+const antes = dias.filter((d) => d.k < KC), desp = dias.filter((d) => d.k > KC), RA = recta(antes), RD = recta(desp), RT = recta(dias);
+const ult = dias[dias.length - 1].k, lleg = (r, u) => (u - (r.b + r.m * ult)) / r.m;
+const fRA = lleg(RA, RO), fRD = lleg(RD, RO), fRT = lleg(RT, RO);
+document.getElementById("na").textContent = `${antes.length} días · 03/10–16/10`;
+document.getElementById("nd").textContent = `${desp.length} días · 18/10–01/11`;
+const ft = (t) => (Math.abs(t) >= 2 ? "Seguro" : "No claro") + `<span class="sub">señal ÷ ruido ${nf(Math.abs(t), 1)}×</span>`;
+document.getElementById("tc").innerHTML = [
+  ["Promedio", `${nf(RA.prom)} A`, `${nf(RD.prom)} A`],
+  ["Qué tan rápido sube", `+${nf(RA.m * 7)} A por semana<span class="sub">+${nf(RA.m, 3)} A/día</span>`, `<b>+${nf(RD.m * 7)} A por semana</b><span class="sub">+${nf(RD.m, 3)} A/día</span>`],
+  ["¿La subida es real?", ft(RA.t), ft(RD.t)],
+  ["Llegaría a rojo (6.90 A)", `<span class="rojo">ya estaría en rojo</span><span class="sub">con la rapidez de antes</span>`, `<b>≈ ${fecha(ult + fRD)}</b><span class="sub">en ~${Math.round(fRD)} días</span>`],
+].map((r) => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("") +
+  `<tr><td>Predicción oficial</td><td class="n" colspan="2">+${nf(RT.m * 7)} A por semana · rojo ≈ ${fecha(ult + fRT)} (~${Math.round(fRT)} días)<span class="sub">mezcla antes y después: el cambio quedó «solo anotado»</span></td></tr>`;
+document.getElementById("lect").innerHTML = `Desde el <b>cambio de baleros en curvas</b> (17/10) la corriente sube <b>${nf(RA.m / RD.m, 1)} veces más lento</b>.
+  Con este ritmo llegaría a rojo <b>≈ ${fecha(ult + fRD)}</b> (~${Math.round(fRD)} días). La predicción oficial dice ${fecha(ult + fRT)} (~${Math.round(fRT)} días) porque mezcla los dos ritmos.`;
+
+function grafCambio(id, colAntes, colDesp, colTend, rejilla) {
+  const lab = Array.from({ length: Math.ceil(ult + Math.min(fRD, 40)) + 2 }, (_, k) => k);
+  const pt = (arr) => lab.map((k) => arr.find((d) => d.k === k)?.y ?? null);
+  const lin = (r, a, b) => lab.map((k) => (k >= a && k <= b ? +(r.b + r.m * k).toFixed(3) : null));
+  new Chart(document.getElementById(id), { type: "line",
+    data: { labels: lab, datasets: [
+      { data: pt(antes), borderColor: colAntes, backgroundColor: colAntes, pointRadius: 3, borderWidth: 1.5, spanGaps: true },
+      { data: pt(desp), borderColor: colDesp, backgroundColor: colDesp, pointRadius: 3.2, borderWidth: 1.8, spanGaps: true },
+      { data: lin(RA, 0, KC + 9), borderColor: "#9a9993", borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0 },
+      { data: lin(RD, KC + 1, lab[lab.length - 1]), borderColor: colTend, borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0 },
+      { data: lab.map(() => AM), borderColor: "#d29a00", borderWidth: 1.2, borderDash: id === "gr" ? [3, 3] : [], pointRadius: 0 },
+      { data: lab.map(() => RO), borderColor: "#c0392b", borderWidth: 1.2, borderDash: id === "gr" ? [3, 3] : [], pointRadius: 0 } ] },
+    options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { grid: { display: false }, ticks: { color: "#52514e", autoSkip: false, maxRotation: 0, callback: (v) => (v % (id === "gr" ? 10 : 5) === 0 ? fecha(v) : "") } },
+                y: { min: 5.4, max: 7.1, grid: { color: rejilla }, ticks: { color: "#52514e", callback: (v) => nf(v, 1) + " A" } } } },
+    plugins: [{ id: "linea", afterDatasetsDraw(c) { const x = c.scales.x.getPixelForValue(KC), { top, bottom } = c.chartArea, g = c.ctx;
+      g.save(); g.strokeStyle = colTend; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "#1d5aa6"; g.font = "600 11.5px Segoe UI, Arial"; g.fillText("17/10 Cambio de baleros en curvas", x + 6, top + 14);
+      const xh = c.scales.x.getPixelForValue(ult); g.fillStyle = "#7a7974"; g.font = "11px Segoe UI, Arial"; g.fillText("hoy", xh - 9, bottom - 6);
+      g.strokeStyle = "#c9c7c1"; g.beginPath(); g.moveTo(xh, top + 20); g.lineTo(xh, bottom - 16); g.stroke(); g.restore(); } }] });
+}
+grafCambio("g", "#b9b7b1", "#2a78d6", "#2a78d6", "#ebeae6");
+grafCambio("gr", "#bdbdbd", "#333", "#c0392b", "#eee");
+
+// ---------- V3: picos de Motor 3
+const opc = (fmt, min, max) => ({ animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+  scales: { x: { grid: { display: false }, ticks: { color: "#52514e", maxRotation: 0, autoSkip: false, callback: (v, i) => (diasK[i] % 5 === 0 ? fecha(diasK[i]) : "") } },
+            y: { min, max, grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: fmt } } } });
+const lab3 = diasK.map((k) => k);
+const vari = diasK.map((k) => 14.6 + 0.12 * k + 1.6 * (rnd(k * 2.3) - 0.5));
+const rv = recta(diasK.map((k, i) => ({ k, y: vari[i] })));
+new Chart(document.getElementById("gv"), { type: "line", data: { labels: lab3, datasets: [
+  { data: vari, borderColor: "#c0392b", backgroundColor: "#c0392b", pointRadius: 2.5, borderWidth: 1.6 },
+  { data: diasK.map((k) => rv.b + rv.m * k), borderColor: "#555", borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0 }] }, options: opc((v) => nf(v, 0) + " mA", 12, 20) });
+const prom = diasK.map((k) => (k < 14 ? 5.65 + 0.045 * k : 6.20 + 0.010 * (k - 14)) + 0.09 * (rnd(k * 3.1) - 0.5));
+new Chart(document.getElementById("gp"), { type: "line", data: { labels: lab3, datasets: [
+  { data: prom.map((p, i) => p + 0.10 + 0.12 * rnd(i * 4.1) + (diasK[i] === 24 ? 0.18 : 0)), borderColor: "#0b0b0b", backgroundColor: "#0b0b0b", pointRadius: 2.5, borderWidth: 1.5 },
+  { data: prom.map((p, i) => p + 0.20 + 0.15 * rnd(i * 5.3) + (diasK[i] === 24 ? 0.2 : 0)), borderColor: "#2a78d6", backgroundColor: "#2a78d6", pointRadius: 2.5, borderWidth: 1.5 },
+  { data: prom, borderColor: "#9a9993", pointRadius: 0, borderWidth: 1.5 },
+  { data: lab3.map(() => AM), borderColor: "#d29a00", borderDash: [3, 3], pointRadius: 0, borderWidth: 1.2 }] }, options: opc((v) => nf(v, 1) + " A", 5.4, 7.0) });
+
+// ---------- V4: efecto (−14..+14)
+const rel = diasK.filter((k) => k !== KC).map((k) => k - KC).filter((r) => r >= -14 && r <= 14);
+const efecto = (id, f, fmt) => {
+  const ys = rel.map((r) => f(r + KC)), a = rel.map((r, i) => (r < 0 ? ys[i] : null)), d = rel.map((r, i) => (r > 0 ? ys[i] : null));
+  const ma = ys.filter((_, i) => rel[i] < 0).reduce((s, v, _, A) => s + v / A.length, 0), md = ys.filter((_, i) => rel[i] > 0).reduce((s, v, _, A) => s + v / A.length, 0);
+  new Chart(document.getElementById(id), { type: "scatter", data: { datasets: [
+    { data: rel.map((r, i) => ({ x: r, y: a[i] })).filter((p) => p.y != null), backgroundColor: "#9a9993", pointRadius: 3 },
+    { data: rel.map((r, i) => ({ x: r, y: d[i] })).filter((p) => p.y != null), backgroundColor: "#2a78d6", pointRadius: 3 },
+    { type: "line", data: [{ x: -14, y: ma }, { x: -0.5, y: ma }], borderColor: "#555", borderWidth: 1.5, pointRadius: 0 },
+    { type: "line", data: [{ x: 0.5, y: md }, { x: 14, y: md }], borderColor: "#555", borderWidth: 1.5, pointRadius: 0 }] },
+    options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { min: -14, max: 14, grid: { display: false }, ticks: { color: "#52514e", stepSize: 7 }, title: { display: true, text: "días respecto al cambio", color: "#7a7974", font: { size: 11 } } },
+                y: { grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: fmt } } } },
+    plugins: [{ id: "cero", afterDatasetsDraw(c) { const x = c.scales.x.getPixelForValue(0), g = c.ctx; g.save(); g.strokeStyle = "#c0392b"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, c.chartArea.top); g.lineTo(x, c.chartArea.bottom); g.stroke(); g.restore(); } }] });
+};
+efecto("e0", (k) => (k < 14 ? 5.65 + 0.045 * k : 6.20 + 0.010 * (k - 14)) + 0.09 * (rnd(k * 3.1) - 0.5), (v) => nf(v, 1) + " A");
+efecto("e1", (k) => 14.6 + 0.12 * k + 1.6 * (rnd(k * 2.3) - 0.5), (v) => nf(v, 0) + " mA");
+efecto("e2", (k) => (k < 14 ? 5.65 + 0.045 * k : 6.20 + 0.010 * (k - 14)) + 0.15 + 0.12 * rnd(k * 4.1), (v) => nf(v, 1) + " A");
+
+// ---------- V5: celular
+document.getElementById("tel").innerHTML = `<div style="font-weight:700;font-size:15px">Tendencias · Paint Line</div>
+  <div class="n3" style="margin-bottom:8px">30 días · ordenados por urgencia</div>
+  <div class="aviso" style="margin:6px 0 10px;font-size:12px"><b>2 motores llegan a rojo en menos de 30 días.</b></div>` +
+  M.slice(0, 6).map(([s, m, hoy, e, c, am, ro]) => `<div class="tc ${s}"><div class="f"><b>${m}</b><span class="v2">${hoy} A</span></div>
+    <div class="f" style="margin-top:3px"><span class="est ${EST[e][0]}">${EST[e][1]}</span><span class="${s === "r" ? "rojo" : "n3"}" style="font-size:12px">${s === "r" ? "rojo en " + ro : am}</span></div></div>`).join("");
+</script>
+</body></html>

@@ -1,0 +1,22 @@
+# --- Compilación .NET ---
+bin/
+obj/
+publicado/
+*.user
+.vs/
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Datos y sesiones que generan los programas al correr (no van al repo) ---
+registros/
+registros_prueba/
+cache_planos/
+perfil_hich*/
+pgpass.conf
+
+# --- Copias locales con contraseñas reales: NUNCA subirlas ---
+# (los appsettings.json del repo traen "ESCRIBE_AQUI_LA_CONTRASENA")
+appsettings.Local.json
+*.configurado.json

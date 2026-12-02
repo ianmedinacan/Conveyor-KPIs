@@ -1,0 +1,42 @@
+/* Máquinas por lógica (copia de la Groover 1 sin focos). Usa las clases de focos.css; aquí solo lo nuevo. */
+:root { --st-apag: #3b3a37; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-apag: #8f8d86; } }
+:root[data-theme="dark"] { --st-apag: #8f8d86; }
+
+/* qué se ve: la vista por lógica en lugar de la de focos */
+body:not(.en-logica) #vista-logica, body.en-menu #vista-logica { display: none !important; }
+body.en-logica #vista-focos { display: none !important; }
+body.en-logica > .pestanas, body.en-logica > .sub-nav, body.en-logica > #tele-barra, body.en-logica > main { display: none !important; }
+
+.st-apag { background: var(--st-apag); }
+.dona path.st-apag { fill: var(--st-apag); }
+.fo-ahora.e-apag { border-left-color: var(--st-apag); }
+.pill .d.st-apag { background: var(--st-apag); }
+
+.lo-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.lo-ctl input:disabled, .lo-ctl button:disabled { opacity: .5; }
+.lo-ctl-l { align-self: center; }
+.lo-aviso { margin: 10px 0; padding: 8px 12px; border-radius: 8px; font-size: 13px; background: color-mix(in srgb, var(--st-setup) 14%, transparent); border-left: 3px solid var(--st-setup); }
+.lo-porque { flex-basis: 100%; font-size: 13px; line-height: 1.5; background: var(--fondo); border-radius: 8px; padding: 8px 12px; }
+.lo-prueba { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 3px;
+  background: color-mix(in srgb, #6b4fd8 14%, transparent); color: #6b4fd8; }
+
+.lo-cmp-gantt .lo-cmp-dia { font-weight: 600; font-size: 13px; margin: 10px 0 2px; }
+.lo-cmp-gantt .lo-cmp-dia:first-child { margin-top: 0; }
+.lo-ok { color: #178a6e; font-weight: 700; } .lo-amb { color: #a87400; font-weight: 700; } .lo-mal { color: var(--mal, #c22a26); font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lo-ok { color: #3cc09d; } :root:not([data-theme="light"]) .lo-amb { color: #e0b54a; } }
+tr.lo-tot td { font-weight: 600; border-top: 1.5px solid var(--borde); }
+.lo-mx td.lo-d { background: color-mix(in srgb, var(--st-run) 16%, transparent); font-weight: 700; }
+.lo-mx td.lo-x { background: color-mix(in srgb, var(--st-falla) 12%, transparent); }
+.lo-mx td.lo-c { background: color-mix(in srgb, var(--st-setup) 14%, transparent); }
+.lo-mx th { text-align: left; }
+.lo-est { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lo-tags-txt { font-size: 12.5px; color: var(--texto-2); }
+tr.lo-fila-mal td { background: color-mix(in srgb, var(--st-falla) 7%, transparent); }
+
+.lo-ajustes { display: grid; gap: 10px; max-width: 640px; }
+.lo-ajustes label { display: grid; gap: 4px; font-size: 13.5px; }
+.lo-ajustes label > span { display: inline-flex; align-items: center; gap: 6px; }
+.lo-ajustes input[type="number"] { width: 90px; } .lo-ajustes input[type="text"] { width: 220px; }
+.lo-ajustes .lo-chk { display: flex; gap: 8px; align-items: center; }
+.lo-ajustes input[type="number"], .lo-ajustes input[type="text"] { font: inherit; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 6px; background: var(--fondo); color: var(--texto); }

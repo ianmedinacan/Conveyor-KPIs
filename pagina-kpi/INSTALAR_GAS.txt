@@ -1,0 +1,42 @@
+PESTAÑA GAS (GAT > Gas) · cómo instalarla
+=========================================
+
+Qué trae este paquete
+  SQL\08_Telemetria_gas.sql   Cálculo del gas en la base (tablas, funciones, tarea automática y permisos).
+  KpiConveyor\                La página completa con la pestaña Gas (código; se compila con instalar_pagina.bat).
+
+Pasos (en orden)
+  1. DBeaver, conexión "conveyor", como postgres, en Auto-commit:
+     abrir SQL\08_Telemetria_gas.sql y ejecutarlo COMPLETO (Alt + X).
+     - Crea gas_curva, gas_quemadores (los 9 quemadores), gas_media_hora y gas_estado.
+     - Registra la tarea "job_gas" (cada hora, minuto 25).
+     - Calcula de una vez todo lo que hay en datos crudos (unos 91 días). Puede tardar unos minutos.
+     - Al final muestra los 9 quemadores con "tags_encontrados" = 2 y sus m3. Si alguno sale con 0 o 1,
+       el nombre del tag no coincide con telemetria.tags: corrígelo en gas_quemadores (ver abajo).
+     Se puede volver a correr: no borra datos ni cambia lo ya configurado.
+  2. En la compu de la página: copiar la carpeta KpiConveyor encima de la que ya tienen y correr
+     instalar_pagina.bat como administrador (conserva appsettings.json, ajustes.json,
+     bitacora_motores.json y el nuevo gas_precios.json).
+  3. Abrir http://localhost:8080/#gas en la compu de la página.
+     Capturar el precio del gas (MXN por m³, precio completo del recibo) con su "vigente desde".
+     Sin precio, la pestaña muestra m³ y deja el costo en "–".
+  4. Cuando tengan un recibo: en "Ajuste contra el recibo" escribir el periodo y los m³ facturados,
+     Calcular y Aplicar factor (solo si el medidor mide únicamente los hornos).
+
+Desde otras compus la pestaña Gas no aparece (por ahora es solo localhost).
+
+Cambiar datos de los quemadores (DBeaver, como postgres; CAMBIA DATOS)
+  -- flujo máximo (SCFH a fuego alto) de un horno o de un quemador:
+  UPDATE telemetria.gas_quemadores SET flujo_max_cfh = 2800 WHERE horno = 'curado';
+  -- usar otra señal (por ejemplo, la de mando del PLC en lugar de la posición real):
+  UPDATE telemetria.gas_quemadores SET tag_senal = 'NOMBRE_DEL_TAG_' || numero WHERE horno = 'curado';
+  -- curva de la válvula:
+  UPDATE telemetria.gas_curva SET senal_pct = '{0,25,50,75,100}', flujo_pct = '{3.5,12.5,37.5,77.5,100}' WHERE id = 1;
+  -- y después recalcular lo guardado (fuera de transacción, Auto-commit):
+  CALL telemetria.sp_gas_recalcular(now() - interval '91 days', now());
+
+Revisar (solo lee)
+  SELECT * FROM telemetria.gas_estado;                       -- hasta dónde va calculado y último error
+  SELECT * FROM telemetria.fn_gas_ahora();                   -- flujo de cada quemador ahora
+  SELECT start_time, err_message FROM timescaledb_information.job_errors
+   WHERE proc_name = 'job_gas' ORDER BY start_time DESC LIMIT 5;

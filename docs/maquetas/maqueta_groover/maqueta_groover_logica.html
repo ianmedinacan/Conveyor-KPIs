@@ -1,0 +1,103 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Maqueta · Groover por lógica</title>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e4e3df;--f:#f6f5f2;--ac:#2a78d6;--run:#2e9e5b;--uso:#b9b8b2;--falla:#d0312d;--setup:#e8a800;--apag:#3b3a37;--sin:#ffffff}
+*{box-sizing:border-box}body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#fbfaf8;margin:0;padding:18px}
+.m{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b4fd8;margin:26px 0 8px}
+.m span{font-weight:400;text-transform:none;color:var(--t2);letter-spacing:0}
+.panel{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{margin:0 0 4px;font-size:19px}h3{margin:0 0 4px;font-size:15px}.nota{color:var(--t2);font-size:12.5px}
+.cards{display:flex;gap:12px}.card{border:1px solid var(--b);border-radius:10px;padding:12px 14px;width:280px;background:#fff}
+.card b{display:block;font-size:15px}.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#efedff;color:#6b4fd8;font-weight:600;margin-left:6px}
+.new{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;background:#6b4fd8;color:#fff;font-weight:700;margin-left:6px;vertical-align:2px}
+.seg{display:inline-flex;border:1px solid var(--b);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px}.seg .on{background:var(--ac);color:#fff}
+.fila{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ahora{display:flex;gap:16px;align-items:center;border:1px solid var(--b);border-radius:10px;padding:12px 14px;margin:12px 0}
+.big{font-size:22px;font-weight:700}.dot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:6px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.tile{border:1px solid var(--b);border-radius:10px;padding:10px 12px}.tile .v{font-size:20px;font-weight:700}.tile .l{font-size:12px;color:var(--t2)}
+.gantt{margin-top:6px}.g{display:grid;grid-template-columns:120px 1fr 74px;gap:8px;align-items:center;margin:4px 0;font-size:12.5px}
+.bar{height:20px;border-radius:4px;overflow:hidden;display:flex;border:1px solid var(--b)}.bar i{display:block;height:100%}
+.run{background:var(--run)}.uso{background:var(--uso)}.falla{background:var(--falla)}.setup{background:var(--setup)}.apag{background:var(--apag)}
+.sin{background:repeating-linear-gradient(45deg,#fff 0 3px,#d9d8d3 3px 6px)}
+.ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-top:6px}.ley span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;border-bottom:1.5px solid var(--b);padding:6px 8px}td{border-bottom:1px solid #efeee9;padding:6px 8px;vertical-align:top}
+.num{text-align:right}.ok{color:#1f7a45;font-weight:700}.mal{color:#c22a26;font-weight:700}.amb{color:#a87400;font-weight:700}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mx td,.mx th{text-align:center}.mx td.d{background:#e5f4e4;font-weight:700}.mx td.x{background:#fbebeb}.mx td.c{background:#f9eeda}
+.sub{display:block;font-size:11.5px;color:var(--t3)}
+.porque{font-size:12.5px;background:var(--f);border-radius:8px;padding:8px 10px;margin-top:2px}
+code{font-size:12px;background:#f0efec;padding:1px 4px;border-radius:4px}
+</style></head><body>
+
+<div class="m">M1 · Menú de máquinas <span>— la copia sale junto a la Groover 1, solo en esta compu (luego se da en Accesos)</span></div>
+<div class="cards">
+  <div class="card"><b>Groover 1</b><span class="nota">Estado por focos: verde, amarillo y rojo</span></div>
+  <div class="card"><b>Groover 1 · por lógica <span class="tag">prueba</span></b><span class="nota">Estado con los tags del PLC (sin focos) y comparación contra los focos</span></div>
+</div>
+
+<div class="m">M2 · Pestaña «Estados» de la copia <span>— igual que la Groover 1, con el selector de la lógica</span></div>
+<div class="panel">
+  <div class="fila" style="justify-content:space-between"><div><h2>Groover 1 · por lógica</h2><span class="nota">Lunes 02/11 · 07:00 a 13:20 (datos hasta hace 6 min, llegan por lotes)</span></div>
+    <div class="fila"><span class="nota">Lógica:</span><div class="seg"><button class="on">Opción 1 · BOOL (5 tags)</button><button>Opción 2 · paso (4 tags)</button></div></div></div>
+  <div class="ahora"><div style="min-width:190px"><span class="nota">Ahora</span><div class="big"><span class="dot run"></span>Corriendo</div><span class="nota">desde las 12:41 (39 min)</span></div>
+    <div class="porque"><b>Por qué:</b> latido cambiando ✓ · sin falla (<code>Sta_Machine</code> = 0) · bomba encendida (<code>DI_HydMotorStarter_FBK</code> = 1) · en ciclo (<code>Seq_Cycle</code> = 1) · no espera pieza (<code>Step_WaitingForPart</code> = 0) → <b>Corriendo</b>.<br>Los focos dicen lo mismo: <b>verde</b>.</div></div>
+  <div class="tiles">
+    <div class="tile"><span class="l"><i class="dot run"></i>Corriendo</span><div class="v">3 h 52 min</div><span class="nota">61 % · 14 veces</span></div>
+    <div class="tile"><span class="l"><i class="dot uso"></i>Encendida sin uso</span><div class="v">1 h 31 min</div><span class="nota">24 % · esperando pieza 58 min</span></div>
+    <div class="tile"><span class="l"><i class="dot falla"></i>En falla</span><div class="v">24 min</div><span class="nota">6 % · 3 veces · la más larga 15 min</span></div>
+    <div class="tile"><span class="l"><i class="dot apag"></i>Apagada</span><div class="v">33 min</div><span class="nota">9 % · bomba apagada 33 min</span></div>
+    <div class="tile"><span class="l"><i class="dot sin"></i>Sin dato</span><div class="v">0 min</div><span class="nota">colector y PLC al día</span></div>
+  </div>
+  <p class="nota" style="margin:10px 0 0">Abajo, igual que la Groover 1: dona «¿En qué se fue el tiempo?», por turno, línea de tiempo de los últimos 7 días y el histórico por día.</p>
+</div>
+
+<div class="m">M3 · «¿Cuál funciona mejor?» <span>— la parte nueva: las dos lógicas contra los focos, el mismo día</span></div>
+<div class="panel">
+  <h3>Comparar contra los focos · lunes 02/11</h3>
+  <p class="nota">Tres renglones del mismo día. Donde los colores no coinciden, una de las dos lógicas (o los focos) se equivoca: pasa el mouse para ver los tags en ese momento.</p>
+  <div class="gantt">
+    <div class="g"><b>Focos (andon)</b><div class="bar"><i class="uso" style="width:9%"></i><i class="run" style="width:22%"></i><i class="setup" style="width:5%"></i><i class="run" style="width:14%"></i><i class="falla" style="width:4%"></i><i class="uso" style="width:12%"></i><i class="run" style="width:24%"></i><i class="falla" style="width:2%"></i><i class="run" style="width:8%"></i></div><span class="nota">referencia</span></div>
+    <div class="g"><b>Opción 1 · BOOL</b><div class="bar"><i class="apag" style="width:9%"></i><i class="run" style="width:22%"></i><i class="uso" style="width:5%"></i><i class="run" style="width:14%"></i><i class="falla" style="width:4%"></i><i class="uso" style="width:12%"></i><i class="run" style="width:24%"></i><i class="falla" style="width:2%"></i><i class="run" style="width:8%"></i></div><span class="ok">94 %</span></div>
+    <div class="g"><b>Opción 2 · paso</b><div class="bar"><i class="apag" style="width:9%"></i><i class="run" style="width:22%"></i><i class="uso" style="width:5%"></i><i class="run" style="width:10%"></i><i class="uso" style="width:4%"></i><i class="falla" style="width:4%"></i><i class="uso" style="width:12%"></i><i class="run" style="width:24%"></i><i class="falla" style="width:2%"></i><i class="run" style="width:8%"></i></div><span class="amb">89 %</span></div>
+  </div>
+  <div class="ley"><span><i class="run"></i>Corriendo / verde</span><span><i class="uso"></i>Encendida sin uso / focos apagados</span><span><i class="falla"></i>En falla / rojo</span><span><i class="apag"></i>Apagada (solo la lógica la ve)</span><span><i class="setup"></i>Set up / amarillo (solo los focos)</span><span><i class="sin"></i>Sin dato</span></div>
+
+  <div class="dos" style="margin-top:14px">
+    <div><h3>Coincidencia por día</h3>
+      <table><thead><tr><th>Día</th><th class="num">Opción 1</th><th class="num">Opción 2</th><th class="num">Set up<span class="sub">sin equivalente</span></th></tr></thead><tbody>
+      <tr><td>lun 02/11</td><td class="num ok">94 %</td><td class="num amb">89 %</td><td class="num">18 min</td></tr>
+      <tr><td>sáb 31/10</td><td class="num ok">96 %</td><td class="num ok">95 %</td><td class="num">6 min</td></tr>
+      <tr><td>vie 30/10</td><td class="num ok">92 %</td><td class="num amb">86 %</td><td class="num">41 min</td></tr>
+      <tr><td><b>Periodo</b></td><td class="num ok">94 %</td><td class="num amb">90 %</td><td class="num">1 h 5 min</td></tr></tbody></table>
+      <p class="nota">Coincidencia = % del tiempo con dato en que la lógica dice lo mismo que los focos. «Apagada» cuenta como coincidencia con los focos apagados (los focos no distinguen apagada de sin uso). El set up (amarillo) no tiene equivalente y no cuenta.</p></div>
+    <div><h3>¿En qué se confunde? · Opción 1</h3>
+      <table class="mx"><thead><tr><th>Focos ↓ · lógica →</th><th>Corriendo</th><th>Sin uso</th><th>Falla</th><th>Apagada</th></tr></thead><tbody>
+      <tr><th>Verde</th><td class="d">3 h 40 min</td><td class="x">9 min</td><td>0</td><td>0</td></tr>
+      <tr><th>Apagados</th><td class="x">3 min</td><td class="d">1 h 12 min</td><td>0</td><td class="c">33 min</td></tr>
+      <tr><th>Rojo</th><td>0</td><td class="x">2 min</td><td class="d">24 min</td><td>0</td></tr>
+      <tr><th>Amarillo</th><td>0</td><td class="c">18 min</td><td>0</td><td>0</td></tr></tbody></table>
+      <p class="nota">Verde = coinciden · rojo claro = no coinciden · ámbar = no se puede comparar. Ejemplo: 9 min con foco verde que la lógica dice «sin uso» = seguramente el verde sigue prendido mientras espera pieza.</p></div>
+  </div>
+  <h3 style="margin-top:12px">Diferencias más largas</h3>
+  <table><thead><tr><th>Cuándo</th><th>Focos</th><th>Opción 1</th><th>Opción 2</th><th>Tags en ese momento</th></tr></thead><tbody>
+  <tr><td>10:12–10:21 (9 min)</td><td>Verde</td><td>Sin uso</td><td>Sin uso</td><td><code>Seq_Cycle</code>=1 · <code>Step_WaitingForPart</code>=1 · paso 20</td></tr>
+  <tr><td>11:03–11:07 (4 min)</td><td>Verde</td><td>Corriendo</td><td class="mal">Sin uso</td><td>paso 35 (no está en la lista de pasos del ciclo)</td></tr>
+  <tr><td>08:44–08:46 (2 min)</td><td>Rojo</td><td class="mal">Sin uso</td><td class="mal">Sin uso</td><td><code>Sta_Machine</code>=0 · <code>SAF_SafetyOK</code>=0 (paro de emergencia)</td></tr></tbody></table>
+  <p class="nota">Esta tabla dice qué corregir: el renglón 2 pide agregar el paso 35 a la opción 2; el 3, que la falla incluya <code>SAF_SafetyOK</code>.</p>
+</div>
+
+<div class="m">M4 · Tags <span>— para saber si ya llegaron los tags nuevos y si el nombre está bien</span></div>
+<div class="panel">
+  <table><thead><tr><th>Tag en el PLC</th><th>Para qué</th><th>Lógica</th><th>Último valor</th><th class="num">Lecturas última hora</th></tr></thead><tbody>
+  <tr><td><code>Sys_SecondToggle</code></td><td>Latido del PLC</td><td>1 y 2</td><td>1 · hace 4 s</td><td class="num">3,600</td></tr>
+  <tr><td><code>DI_HydMotorStarter_FBK.…</code></td><td>Bomba hidráulica</td><td>1 y 2</td><td>1</td><td class="num">2</td></tr>
+  <tr><td><code>Sta_Machine.…</code></td><td>Falla general</td><td>1 y 2</td><td>0</td><td class="num">4</td></tr>
+  <tr><td><code>Seq_Cycle.…</code></td><td>En ciclo automático</td><td>1</td><td>1</td><td class="num">10</td></tr>
+  <tr><td><code>Step_WaitingForPart.…</code></td><td>Esperando pieza</td><td>1</td><td>0</td><td class="num">38</td></tr>
+  <tr><td><code>Step_CurrentStep.…</code></td><td>Número de paso</td><td>2</td><td>20</td><td class="num">312</td></tr>
+  <tr><td><code>FinishedConveyorFull</code></td><td>Salida llena (opcional)</td><td>1 y 2</td><td>0</td><td class="num">1</td></tr>
+  <tr><td><code>SAF_SafetyOK</code> y 3 <code>ALM_*</code></td><td>Respaldo de la falla</td><td>1 y 2</td><td>1 · 0 · 0 · 0</td><td class="num">6</td></tr>
+  <tr><td class="mal">Step_WaitingForPart.Active</td><td colspan="4" class="mal">No está en telemetria.tags o no llegan lecturas: revisa el nombre en Studio 5000.</td></tr>
+  </tbody></table>
+  <p class="nota">Los ajustes de la lógica (qué tag es cada cosa, el número de paso de «esperando pieza», si la falla usa SAF_SafetyOK y los ALM_*, si «salida llena» cuenta como sin uso, los 5 s del latido) se cambian en la compu de la página, sin tocar el código.</p>
+</div>
+</body></html>

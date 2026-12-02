@@ -1,0 +1,24 @@
+# carritos-monitor.service - Monitor de carritos como servicio de Linux (systemd).
+# Instalar (Anexo del manual):
+#   sudo cp carritos-monitor.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now carritos-monitor
+# Ver el log:  journalctl -u carritos-monitor -f
+
+[Unit]
+Description=Monitor de carritos del conveyor (PLC -> PostgreSQL)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=carritos
+Group=carritos
+WorkingDirectory=/opt/carritos
+EnvironmentFile=/opt/carritos/carritos.conf
+ExecStart=/opt/carritos/venv/bin/python -u /opt/carritos/Carritos_Monitor_pg.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

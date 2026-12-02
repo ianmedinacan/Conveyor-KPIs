@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    Pruebas automáticas de PlanosHich. NO necesitan PLC, HICH, Edge ni
+    internet: compilan el mismo código fuente de ..\PlanosHich, pero con
+    "Stubs" (imitaciones) de Selenium y libplctag. El PLC se simula en
+    memoria (Stubs\Plctag.cs) y el servicio de etiquetas con un HttpClient
+    falso. Correr: Correr_Pruebas.bat  (o: dotnet run -c Release)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Pruebas</RootNamespace>
+    <NoWarn>$(NoWarn);CS0618;CS8632;CS7022</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs\*.cs" />
+    <Compile Include="..\PlanosHich\**\*.cs" Exclude="..\PlanosHich\Program.cs;..\PlanosHich\bin\**;..\PlanosHich\obj\**" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,122 @@
+/* Máquinas de hornos (curado, secado, ...): pestaña Quemadores. Usa también app.css y focos.css (estados, línea de tiempo). */
+:root { --ho-c1: #2a78d6; --ho-c2: #d29a00; --ho-c3: #eb6834; --ho-c4: #4a3aa7; --ho-c5: #178a6e; --ho-c6: #8a8378; --ho-c7: #c2447a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ho-c1: #3987e5; --ho-c2: #c9a227; --ho-c3: #e0733f; --ho-c4: #8a7cf0; --ho-c5: #26a386; --ho-c6: #a39c90; --ho-c7: #e06b9a; } }
+
+/* qué se ve: menú, conveyor, focos o una máquina de hornos */
+body:not(.en-hornos) #vista-hornos, body.en-menu #vista-hornos { display: none !important; }
+/* Los hornos van dentro del Conveyor > Mantenimiento: se ven las pestañas del conveyor y la segunda barra
+   (la propia barra de pestañas de los hornos ya no se usa). */
+body.en-hornos > #tele-barra, body.en-hornos > main, #ho-pestanas { display: none !important; }
+
+.ho-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.ho-ctl input:disabled, .ho-ctl button:disabled { opacity: .5; }
+.ho-faltan { margin: 0 0 12px; padding: 8px 12px; border: 1px dashed var(--borde); border-radius: 8px; }
+.vista-hornos h3.ho-sub { margin: 4px 0 10px; font-size: 15px; }
+.tiles-5.ho-tiles .t-label { display: flex; align-items: center; gap: 6px; }
+
+/* un recuadro por quemador */
+.ho-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ho-q { background: var(--superficie); border: 1px solid var(--borde); border-top: 5px solid var(--st-uso); border-radius: 10px;
+  padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
+.ho-q:hover, .ho-q:focus-visible { border-color: var(--acento); outline: none; }
+.ho-q.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
+.ho-q.e-act { border-top-color: var(--st-run); }
+.ho-q.e-sin { border-top-color: var(--texto-3); border-top-style: dashed; }
+.ho-q.alerta { border-color: var(--mal); }
+.ho-q-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ho-q-cab b { font-size: 15px; }
+.ho-q .pill { font-size: 12.5px; }
+.ho-q.e-act .pill { background: color-mix(in srgb, var(--st-run) 16%, transparent); }
+.ho-q .ho-desde, .ho-q .ho-hoy { margin: 0; font-size: 12px; }
+.ho-q .ho-hoy { border-top: 1px solid var(--rejilla); padding-top: 6px; margin-top: 2px; }
+.ho-med { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; align-items: baseline; }
+.ho-med .lab { font-size: 12.5px; color: var(--texto-2); }
+.ho-med .val { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.ho-med .sub { grid-column: 1 / -1; font-size: 11.5px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.ho-barra { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: var(--fondo); overflow: hidden; }
+.ho-barra i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .4s; }
+.ho-q:not(.e-act) .ho-barra i { opacity: .45; }
+.ho-med.nd .val { color: var(--texto-3); }
+.ho-med.alerta .val, .ho-med.alerta .sub { color: var(--mal); }
+
+/* temperatura por zona: un recuadro por zona (lazo PID) */
+.ho-zgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ho-z { background: var(--superficie); border: 1px solid var(--borde); border-top: 5px solid var(--texto-3); border-radius: 10px;
+  padding: 9px 12px 10px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-width: 0; text-align: left; font: inherit; color: inherit; }
+.ho-z:hover, .ho-z:focus-visible { border-color: var(--acento); outline: none; }
+.ho-z.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent); }
+.ho-z-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--texto-2); }
+.ho-z-cab b { font-size: 14px; color: var(--texto); }
+.ho-z-pv { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.ho-z-sp { font-size: 12.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ho-z.nd .ho-z-pv { color: var(--texto-3); font-size: 15px; font-weight: 500; padding: 6px 0 3px; }
+.ho-z.alerta { border-color: var(--mal); background: color-mix(in srgb, var(--mal) 6%, var(--superficie)); }
+.ho-z.alerta .ho-z-pv, .ho-z.alerta .ho-z-dif { color: var(--mal); }
+.ho-z-dif { font-weight: 600; }
+.ho-z.off { border-top-style: dashed; }
+.ho-z.off .ho-z-pv { color: var(--texto-2); }
+.ho-z-off { font-size: 11.5px; color: var(--texto-3); }
+
+/* línea de tiempo y gráfica */
+.ho-cab-fig { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.ho-qs, .ho-rangos { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ho-qs .btn-sec, .ho-rangos .btn-sec { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.ho-qs .on, .ho-rangos .on { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+.lienzo.ho-lienzo { height: 320px; }
+.vista-hornos .fo-gantt .fila { grid-template-columns: 120px 1fr; }
+.vista-hornos .fo-gantt .eje { grid-template-columns: 120px 1fr; }
+
+/* histórico (mapa de calor) */
+.ho-calor td.ho-celda { text-align: center; min-width: 46px; color: var(--texto); }
+.ho-calor td.ho-celda.fuerte { color: #fff; font-weight: 600; }
+.ho-calor th.num { text-align: center; }
+
+@media (max-width: 1200px) { .tiles-5.ho-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .ho-zgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles-5.ho-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vista-hornos .fo-gantt .fila, .vista-hornos .fo-gantt .eje { grid-template-columns: 70px 1fr; }
+  .lienzo.ho-lienzo { height: 260px; }
+}
+
+/* Tendencias de los hornos (GAT > Tendencias): salud de los quemadores (hornos_tend.js) */
+.hs-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.hs-ctl .btn-sec.on { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+.hs-aviso { margin: 10px 0; border-radius: 8px; padding: 9px 13px; font-size: 13px; border: 1px solid var(--borde); background: var(--superficie); }
+.hs-aviso:empty { display: none; }
+.hs-aviso.mal { background: color-mix(in srgb, var(--mal) 9%, var(--superficie)); border-color: color-mix(in srgb, var(--mal) 35%, var(--borde)); }
+.hs-t tbody tr { cursor: pointer; }
+.hs-t tbody tr:hover td { background: color-mix(in srgb, var(--acento) 5%, transparent); }
+.hs-t tbody tr.sel td { background: color-mix(in srgb, var(--acento) 10%, transparent); }
+.hs-t tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--acento); }
+.hs-t .pv-sub { display: block; }
+.hs-rojo { color: var(--mal); font-weight: 600; }
+.hs-ley { margin: 8px 0 0; }
+.hs-det { margin-top: 12px; }
+.hs-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lienzo.hs-lienzo { height: 230px; }
+.hs-kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 12.8px; margin: 10px 0 0; }
+.hs-kv dt { color: var(--texto-2); } .hs-kv dd { margin: 0; }
+@media (max-width: 900px) { .hs-dos { grid-template-columns: 1fr; } }
+
+/* promedio del horno (recuadro antes de las zonas) */
+.ho-zprom { grid-column: span 2; border-top-color: var(--texto); background: color-mix(in srgb, var(--acento) 5%, var(--superficie)); }
+.ho-zprom .ho-z-pv { font-size: 30px; }
+.ho-zprom-det { font-size: 12px; color: var(--texto-3); margin-top: 4px; line-height: 1.45; text-align: left; }
+.ho-zprom-det b { color: var(--texto-2); }
+.ho-zprom-ojo { color: var(--te-amar, #a87400); }
+.ho-z-noentra { margin-right: auto; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: var(--fondo); color: var(--texto-3); white-space: nowrap; }
+@media (max-width: 640px) { .ho-zprom { grid-column: 1 / -1; } }
+
+/* GAT > Tendencias > Arranques */
+.hs-vista { margin: 2px 0 12px; flex-wrap: wrap; }
+.hs-amb { color: #a87400; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hs-amb { color: #e0b54a; } }
+.ha-tiles { margin-bottom: 12px; }
+.ha-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.ha-dos .panel { margin: 0; } .ha-dos h4 { margin: 0 0 2px; }
+.ha-t tbody tr { cursor: pointer; }
+.ha-t tbody tr.sel td { background: color-mix(in srgb, var(--acento) 9%, transparent); }
+.ha-t tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--acento); }
+@media (max-width: 900px) { .ha-dos { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tablero DJ</title>
+<style>
+  :root { --panel: 380px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, sans-serif;
+    background: #14161a; color: #e8e8e8;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* ---------- pestañas ---------- */
+  #tabs {
+    flex-shrink: 0; display: flex; gap: 4px;
+    background: #1c1f24; border-bottom: 1px solid #2c3138;
+    padding: 0 20px;
+  }
+  .tabBtn {
+    appearance: none; background: none; border: none;
+    border-bottom: 2px solid transparent;
+    color: #7a848f; font-family: inherit; font-size: 13px; font-weight: 600;
+    letter-spacing: .5px; padding: 14px 6px; cursor: pointer;
+  }
+  .tabBtn:hover { color: #c3cbd4; }
+  .tabBtn.activo { color: #e8e8e8; border-bottom-color: #e8e8e8; }
+  .tabBadge {
+    display: inline-block; min-width: 16px; margin-left: 7px;
+    padding: 1px 6px; border-radius: 10px;
+    background: #2c3138; color: #c3cbd4; font-size: 11px; font-weight: 700;
+  }
+  .tabBadge:empty { display: none; }
+  #marcaEstacion {
+    margin-left: auto; align-self: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.8px;
+    text-transform: uppercase; color: #c3cbd4;
+    background: #2c3138; padding: 5px 12px; border-radius: 4px;
+  }
+
+  /* ---------- contenedor de vistas ---------- */
+  #contenido { flex: 1; min-height: 0; display: flex; }
+  .vista { display: none; flex: 1; min-height: 0; }
+  .vista.activa { display: flex; }
+
+  /* ---------- vista: plano ---------- */
+  #plano { flex: 1; background: #0b0c0e; position: relative; }
+  #plano embed, #plano iframe { width: 100%; height: 100%; border: 0; }
+  #sinPlano {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #55606b; font-size: 20px; letter-spacing: .5px;
+  }
+
+  #panel {
+    width: var(--panel); flex-shrink: 0;
+    background: #1c1f24; border-left: 1px solid #2c3138;
+    padding: 26px 24px; display: flex; flex-direction: column; gap: 20px;
+    overflow-y: auto;
+  }
+
+  .etiqueta {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: #7a848f;
+  }
+
+  #dj { font-size: 44px; font-weight: 700; line-height: 1; }
+
+  /* ---------- rotación entre los planos de un carro consolidado ---------- */
+  #djMeta {
+    display: none; align-items: center; gap: 12px; margin-top: 10px;
+  }
+  #djMeta.visible { display: flex; }
+  #contadorPlano {
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #7a848f; white-space: nowrap;
+  }
+  #puntos { display: flex; gap: 7px; }
+  .punto {
+    width: 26px; height: 5px; border-radius: 3px; background: #3a4048;
+    border: 0; padding: 0; cursor: pointer; transition: background .2s;
+  }
+  .punto:hover { background: #55606b; }
+  .punto.activo { background: #e8e8e8; }
+  .etiquetaCons {
+    display: inline-block; margin-left: 10px; vertical-align: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    background: #2c3138; color: #c3cbd4; padding: 3px 8px; border-radius: 4px;
+  }
+
+  #grafana {
+    display: flex; gap: 14px;
+    border-top: 1px solid #2c3138; border-bottom: 1px solid #2c3138;
+    padding: 14px 0;
+  }
+  #grafana .dato { flex: 1; min-width: 0; }
+  #carrier, #piezas {
+    font-size: 22px; font-weight: 600; color: #e8e8e8;
+    margin-top: 3px; overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #muestra {
+    width: 100%; height: 210px; border-radius: 6px;
+    border: 2px solid #3a4048;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px; color: #6a7480; background: #23272d;
+    transition: background .25s;
+  }
+  #color { font-size: 34px; color: #c3cbd4; margin-top: 2px; font-weight: 700; }
+  #ral { font-size: 21px; font-weight: 400; letter-spacing: .5px; }
+  #hex {
+    font-family: Consolas, monospace; font-size: 14px;
+    color: #7a848f; margin-top: 6px;
+  }
+
+  .aviso {
+    background: #3d2f14; border: 1px solid #6b5320; color: #f0c66a;
+    padding: 10px 12px; border-radius: 5px; font-size: 13px; line-height: 1.45;
+  }
+
+  #pie {
+    margin-top: auto; display: flex; align-items: center; gap: 9px;
+    font-size: 12px; color: #7a848f;
+  }
+  #latido { width: 9px; height: 9px; border-radius: 50%; background: #3fa34d; flex-shrink: 0; }
+  #latido.viejo { background: #d99a20; }
+  #latido.muerto { background: #c0392b; }
+
+  /* ---------- vista: en cola ---------- */
+  #vistaCola { flex-direction: column; padding: 40px 60px; overflow-y: auto; }
+
+  #colaHeader {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid #2c3138;
+  }
+  #colaHeader h1 { font-size: 24px; font-weight: 700; }
+  #colaContador { font-size: 14px; color: #7a848f; }
+
+  #colaGrande { display: flex; flex-direction: column; gap: 12px; max-width: 900px; }
+
+  .colaFila {
+    background: #1c1f24; border: 1px solid #2c3138; border-radius: 8px;
+    padding: 18px 26px; display: flex; align-items: center; gap: 26px;
+  }
+  .colaFila .num {
+    font-size: 14px; color: #55606b; font-weight: 700;
+    width: 30px; flex-shrink: 0; text-align: center;
+  }
+  .colaFila .djGrande {
+    font-size: 26px; font-weight: 700; flex: 1; min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .colaFila .djGrande.vacio {
+    color: #55606b; font-weight: 400; font-style: italic; font-size: 19px;
+  }
+  .colaFila .metaGrande { display: flex; gap: 34px; flex-shrink: 0; }
+  .colaFila .metaGrande .campo { text-align: right; }
+  .colaFila .metaGrande .etiquetaChica {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #7a848f;
+  }
+  .colaFila .metaGrande .valorChico {
+    font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  #colaVaciaGrande { color: #55606b; font-size: 15px; padding: 30px 0; }
+
+  /* ---------- carritos con varias DJ dentro de la cola ---------- */
+  .colaFila.consolidado { border-left: 3px solid #7a848f; }
+  .colaFila .bloqueDj { flex: 1; min-width: 0; }
+  .colaFila .marcaCons {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    color: #c3cbd4; background: #2c3138;
+    padding: 3px 8px; border-radius: 4px; display: inline-block;
+  }
+  .djLista { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .djItem {
+    display: flex; align-items: baseline; gap: 12px;
+    font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .estadoDj {
+    display: inline-block; vertical-align: 3px;
+    font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 4px;
+  }
+  .estadoDj.si        { background: #1e3a24; color: #6ec27d; }
+  .estadoDj.no        { background: #3a2020; color: #d98a8a; }
+  .estadoDj.buscando  { background: #3d2f14; color: #f0c66a; }
+  .estadoDj.pendiente { background: #23272d; color: #7a848f; }
+  .estadoDj.vacio     { background: #23272d; color: #9aa4af; }
+  .estadoDj.unreleased { background: #13294a; color: #79b8ff; }
+  .estadoDj.cerrada    { background: #12301c; color: #56d37a; }
+  .estadoDj.cancelada  { background: #3a1c12; color: #e8805f; }
+  .estadoDj.failedclose { background: #2a1f45; color: #b392f0; }
+
+  /* ---------- DJ sin plano por un error conocido de HICH ---------- */
+  .tarjetaError { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .tarjetaError .caja { max-width: 640px; width: 100%; border: 2px solid; border-radius: 16px; padding: 40px 44px; text-align: center; }
+  .tarjetaError .sup { font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase; opacity: .85; }
+  .tarjetaError .tit { font-size: 46px; font-weight: 700; margin: 12px 0 10px; line-height: 1.1; }
+  .tarjetaError .sub { font-size: 20px; color: #c9d1d9; }
+  .tarjetaError .msg { font-size: 15px; color: #8b949e; border-top: 1px solid #2c3138; margin-top: 22px; padding-top: 16px; }
+  .tarjetaError .msg span { color: #c9d1d9; }
+  .tarjetaError.unreleased .caja { border-color: #3a7bd5; background: #0f1e33; color: #79b8ff; }
+  .tarjetaError.cerrada .caja    { border-color: #2ea04f; background: #0f2416; color: #56d37a; }
+  .tarjetaError.cancelada .caja  { border-color: #d45f3b; background: #2a140d; color: #e8805f; }
+  .tarjetaError.failedclose .caja { border-color: #8957e5; background: #1c1530; color: #b392f0; }
+</style>
+</head>
+<body>
+
+<div id="tabs">
+  <button class="tabBtn activo" data-tab="plano">Plano</button>
+  <button class="tabBtn" data-tab="cola">En cola<span id="colaBadge" class="tabBadge"></span></button>
+  <span id="marcaEstacion">Estación —</span>
+</div>
+
+<div id="contenido">
+
+  <div id="vistaPlano" class="vista activa">
+    <div id="plano"><div id="sinPlano">Esperando plano…</div></div>
+
+    <div id="panel">
+      <div>
+        <div class="etiqueta">DJ</div>
+        <div id="dj">—</div>
+        <div id="djMeta">
+          <span id="contadorPlano"></span>
+          <span id="puntos"></span>
+        </div>
+      </div>
+
+      <div id="grafana">
+        <div class="dato">
+          <div class="etiqueta">Carrier</div>
+          <div id="carrier">—</div>
+        </div>
+        <div class="dato">
+          <div class="etiqueta">Piezas</div>
+          <div id="piezas">—</div>
+        </div>
+      </div>
+
+      <div id="muestra">?</div>
+
+      <div>
+        <div class="etiqueta">RAL</div>
+        <div id="ral">—</div>
+        <div id="color">—</div>
+        <div id="hex"></div>
+      </div>
+
+      <div class="aviso" id="aviso" style="display:none"></div>
+
+      <div id="pie">
+        <span id="latido"></span>
+        <span id="reloj">sin datos</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="vistaCola" class="vista">
+    <div id="colaHeader">
+      <h1 id="colaTitulo">En cola</h1>
+      <div id="colaContador">0 carritos</div>
+    </div>
+    <div id="colaGrande"></div>
+  </div>
+
+</div>
+
+<script>
+const MAX_MIN = 5;          // minutos sin refresco antes de marcar en ámbar
+
+// ---------------------------------------------------------------------------
+// Esta misma página sirve para las dos estaciones. Cuál se muestra lo dice la
+// liga: tablero.html?estacion=1 o ?estacion=2. Cada una lee su propio archivo
+// de estado, que el monitor escribe por separado.
+// ---------------------------------------------------------------------------
+const ESTACION = (function () {
+  const n = parseInt(new URLSearchParams(location.search).get('estacion'), 10);
+  return (n === 1 || n === 2) ? n : 1;
+})();
+const ARCHIVO_ESTADO = 'estado_' + ESTACION + '.json';
+document.title = 'Tablero DJ — Estación ' + ESTACION;
+
+// ---------------------------------------------------------------------------
+// Un carro puede traer VARIAS DJ (consolidado). El backend manda en
+// estado.json una lista "planos", con una entrada por DJ:
+//     {dj, ral, color, hex, pdf, pdf_v}
+// Aquí se rota entre ellas cada 'rotacion' segundos, cambiando el plano Y el
+// cuadro de color al mismo tiempo. Un carro de una sola DJ trae un solo
+// elemento y no rota nada.
+//
+// El polling de estado.json (cada 3 s) NO debe reiniciar la rotación: por eso
+// solo se rearma cuando cambia la FIRMA del juego de planos (las DJ y las
+// versiones de sus archivos), no en cada lectura.
+// ---------------------------------------------------------------------------
+let planos = [];
+let firmaActual = '';
+let indice = 0;
+let temporizador = null;
+let rotacionMs = 5000;
+let planoEnPantalla = '';
+
+// ---------- pestañas ----------
+function mostrarTab(nombre) {
+  document.getElementById('vistaPlano').classList.toggle('activa', nombre === 'plano');
+  document.getElementById('vistaCola').classList.toggle('activa', nombre === 'cola');
+  document.querySelectorAll('.tabBtn').forEach(b => {
+    b.classList.toggle('activo', b.dataset.tab === nombre);
+  });
+}
+document.querySelectorAll('.tabBtn').forEach(b => {
+  b.addEventListener('click', () => mostrarTab(b.dataset.tab));
+});
+
+function escapar(t) {
+  const d = document.createElement('div');
+  d.textContent = t == null ? '' : String(t);
+  return d.innerHTML;
+}
+
+// ---------- rotación ----------
+function firmaDe(lista) {
+  return lista.map(p => (p.dj || '') + '|' + (p.pdf || '') + '|' + (p.pdf_v || ''))
+              .join('##');
+}
+
+function reprogramar() {
+  if (temporizador) { clearInterval(temporizador); temporizador = null; }
+  if (planos.length > 1) {
+    temporizador = setInterval(() => {
+      indice = (indice + 1) % planos.length;
+      mostrarPlano(indice);
+    }, rotacionMs);
+  }
+}
+
+function irA(i) {
+  indice = i;
+  mostrarPlano(indice);
+  reprogramar();             // al elegir a mano, el turno empieza de nuevo
+}
+
+function pintarIndicador() {
+  const meta = document.getElementById('djMeta');
+  const contador = document.getElementById('contadorPlano');
+  const puntos = document.getElementById('puntos');
+
+  if (planos.length <= 1) { meta.classList.remove('visible'); return; }
+
+  meta.classList.add('visible');
+  contador.textContent = 'Plano ' + (indice + 1) + ' de ' + planos.length;
+
+  if (puntos.childElementCount !== planos.length) {
+    puntos.innerHTML = '';
+    planos.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = 'punto';
+      b.title = 'DJ ' + (p.dj || '—');
+      b.addEventListener('click', () => irA(i));
+      puntos.appendChild(b);
+    });
+  }
+  [...puntos.children].forEach((b, i) => b.classList.toggle('activo', i === indice));
+}
+
+// Errores de HICH que se explican en el tablero (categorías de
+// "CategoriasError" en appsettings.json). Los demás: "Sin plano para esta DJ".
+const ERRORES = {
+  DJ_UNRELEASED: { clase: 'unreleased', corto: 'DJ no liberada', titulo: 'DJ no liberada',
+                   sub: 'Esta DJ todavía no está liberada (unreleased).' },
+  DJ_CERRADA:    { clase: 'cerrada', corto: 'DJ completa', titulo: 'DJ completa',
+                   sub: 'Esta DJ ya está completa en HICH (complete).' },
+  DJ_CANCELADA:  { clase: 'cancelada', corto: 'DJ cancelada', titulo: 'DJ cancelada',
+                   sub: 'Esta DJ está cancelada en HICH (cancelled).' },
+  DJ_FAILED_CLOSE: { clase: 'failedclose', corto: 'Falla de cierre', titulo: 'Falla de cierre',
+                   sub: 'HICH marca esta DJ como «failed close».' },
+};
+const AVISO_ERROR = 'Avisa a tu supervisor.';
+
+// Pinta UN plano del carro: su DJ, su color y su PDF.
+function mostrarPlano(i) {
+  const p = planos[i] || {};
+  const muestra = document.getElementById('muestra');
+  const hexTxt  = document.getElementById('hex');
+  const aviso   = document.getElementById('aviso');
+
+  document.getElementById('dj').innerHTML = escapar(p.dj || '—') +
+    (planos.length > 1 ? '<span class="etiquetaCons">CONSOLIDADO</span>' : '');
+  document.getElementById('ral').textContent   = p.ral || '—';
+  document.getElementById('color').textContent = p.color || '—';
+
+  const err = !p.pdf ? ERRORES[p.error] : null;
+  if (err) {
+    // sin plano por un error conocido (no liberada, cancelada, cerrada...): el color no aplica
+    muestra.style.background = '#23272d';
+    muestra.textContent = '—';
+    muestra.style.borderColor = '#3a4048';
+    hexTxt.textContent = '';
+    aviso.style.display = 'none';
+  } else if (p.hex) {
+    muestra.style.background = p.hex;
+    muestra.textContent = '';
+    muestra.style.borderColor = '#3a4048';
+    hexTxt.textContent = p.hex;
+    aviso.style.display = 'none';
+  } else {
+    // sin equivalencia: NO se inventa un color
+    muestra.style.background = '#23272d';
+    muestra.textContent = '?';
+    muestra.style.borderColor = '#6b5320';
+    hexTxt.textContent = '';
+    aviso.textContent = p.ral
+      ? 'El ' + p.ral + ' no está en la tabla de colores. Verifica contra la carta física.'
+      : 'Esta DJ no trae código RAL. El recuadro no es referencia; verifica contra la carta física.';
+    aviso.style.display = 'block';
+  }
+
+  // el visor se recarga solo si CAMBIÓ lo que hay que mostrar
+  const clave = p.pdf ? (p.pdf + '|' + (p.pdf_v || ''))
+                      : ('sin|' + (p.dj || '') + '|' + (p.error || '') + '|' + (p.error_msg || '') + '|' + planos.length);
+  if (clave !== planoEnPantalla) {
+    planoEnPantalla = clave;
+    let html;
+    if (p.pdf) {
+      html = '<embed src="' + p.pdf + '?v=' + (p.pdf_v || Date.now()) + '" type="application/pdf">';
+    } else if (err) {
+      html = '<div class="tarjetaError ' + err.clase + '"><div class="caja">' +
+             '<div class="sup">Sin plano' + (planos.length > 1 ? ' · DJ ' + escapar(p.dj || '') : '') + '</div>' +
+             '<div class="tit">' + err.titulo + '</div>' +
+             '<div class="sub">' + err.sub + '<br>' + AVISO_ERROR + '</div>' +
+             (p.error_msg ? '<div class="msg">Mensaje de HICH: <span>' + escapar(p.error_msg) + '</span></div>' : '') +
+             '</div></div>';
+    } else {
+      html = '<div id="sinPlano">' +
+             (planos.length > 1 ? 'DJ ' + escapar(p.dj || '') + ' — sin plano' : 'Sin plano para esta DJ') +
+             '</div>';
+    }
+    document.getElementById('plano').innerHTML = html;
+  }
+
+  pintarIndicador();
+}
+
+function pintar(e) {
+  document.getElementById('marcaEstacion').textContent =
+    e.nombre || ('Estación ' + ESTACION);
+  document.getElementById('colaTitulo').textContent =
+    (e.cola_desde && e.cola_hasta)
+      ? 'En camino — reader ' + e.cola_desde + ' → ' + e.cola_hasta
+      : 'En camino';
+
+  document.getElementById('carrier').textContent = e.carrier || '—';
+  document.getElementById('piezas').textContent  = e.piezas || '—';
+
+  // "planos" es la forma nueva; si no viene (versión anterior del monitor),
+  // se arma una lista de un solo elemento con los campos sueltos de siempre.
+  let lista = Array.isArray(e.planos) ? e.planos.filter(p => p) : [];
+  if (!lista.length && (e.pdf || e.dj || e.ral)) {
+    lista = [{ dj: e.dj, ral: e.ral, color: e.color, hex: e.hex,
+               pdf: e.pdf, pdf_v: e.pdf_v }];
+  }
+  rotacionMs = Math.max(1, Number(e.rotacion) || 5) * 1000;
+
+  // carrito PASS (sin DJ): no hay planos, se muestra su Job
+  const vacio = e.vacio || '';
+  if (vacio) lista = [];
+  const firma = firmaDe(lista) + '|' + vacio;
+  if (firma !== firmaActual) {
+    firmaActual = firma;
+    planos = lista;
+    indice = 0;
+    if (!planos.length) {
+      planoEnPantalla = '';
+      document.getElementById('dj').textContent = vacio || '—';
+      document.getElementById('ral').textContent = '—';
+      document.getElementById('color').textContent = '—';
+      document.getElementById('hex').textContent = '';
+      document.getElementById('aviso').style.display = 'none';
+      document.getElementById('muestra').style.background = '#23272d';
+      document.getElementById('muestra').textContent = vacio ? '—' : '?';
+      document.getElementById('plano').innerHTML =
+        '<div id="sinPlano">' + (vacio ? 'Carrito ' + escapar(vacio) + ' · no lleva plano'
+                                       : 'Esperando plano…') + '</div>';
+      pintarIndicador();
+    } else {
+      mostrarPlano(0);
+    }
+    reprogramar();
+  }
+
+  pintarCola(e.cola || []);
+
+  // latido
+  const latido = document.getElementById('latido');
+  const reloj  = document.getElementById('reloj');
+  if (e.hora) {
+    const edad = (Date.now() - new Date(e.hora).getTime()) / 60000;
+    latido.className = edad > MAX_MIN ? 'viejo' : '';
+    reloj.textContent = 'actualizado ' + new Date(e.hora).toLocaleTimeString('es-MX')
+                        + (edad > MAX_MIN ? '  (sin refresco reciente)' : '');
+  }
+}
+
+// Lista de carritos que ya pasaron por el reader previo y todavía no llegan
+// al objetivo — en el mismo orden en que fueron pasando (el primero arriba).
+// En cuanto un carrito llega y se muestra su plano, el backend lo quita de
+// 'cola' y aquí desaparece solo. Un carro consolidado se ve distinto: trae
+// varias DJ, cada una con su estado de búsqueda.
+function pintarCola(cola) {
+  const badge = document.getElementById('colaBadge');
+  badge.textContent = cola.length ? String(cola.length) : '';
+
+  const contador = document.getElementById('colaContador');
+  contador.textContent = cola.length === 1 ? '1 carrito' : cola.length + ' carritos';
+
+  const cont = document.getElementById('colaGrande');
+  if (!cola.length) {
+    cont.innerHTML = '<div id="colaVaciaGrande">Sin carritos en cola</div>';
+    return;
+  }
+
+  // "sin plano" por un error conocido se marca con su motivo
+  function insignia(est, error) {
+    const err = est === 'no' ? ERRORES[error] : null;
+    return err ? '<span class="estadoDj ' + err.clase + '">' + err.corto + '</span>'
+               : '<span class="estadoDj ' + escapar(est) + '">' + (textoEstado[est] || escapar(est)) + '</span>';
+  }
+  const textoEstado = { si: 'plano listo', no: 'sin plano', vacio: 'no lleva plano',
+                        buscando: 'buscando', pendiente: 'pendiente' };
+
+  cont.innerHTML = cola.map((c, i) => {
+    const djs = Array.isArray(c.djs) ? c.djs.filter(d => d && d.dj) : [];
+    const varias = djs.length > 1;
+
+    let bloque;
+    if (varias) {
+      bloque =
+        '<div class="bloqueDj">' +
+          '<span class="marcaCons">CONSOLIDADO · ' + djs.length + ' DJ</span>' +
+          '<div class="djLista">' +
+            djs.map(d => '<span class="djItem">' + escapar(d.dj) +
+                         insignia(d.estado || 'pendiente', d.error) + '</span>').join('') +
+          '</div>' +
+        '</div>';
+    } else if (c.dj || (djs[0] && djs[0].dj)) {
+      const est = (djs[0] && djs[0].estado) || c.plano || '';
+      bloque = '<span class="djGrande">' + escapar(c.dj || djs[0].dj) +
+               (est ? ' ' + insignia(est, djs[0] && djs[0].error) : '') +
+               '</span>';
+    } else {
+      bloque = '<span class="djGrande vacio">esperando Job…</span>';
+    }
+
+    return (
+      '<div class="colaFila' + (varias ? ' consolidado' : '') + '">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        bloque +
+        '<span class="metaGrande">' +
+          '<span class="campo">' +
+            '<div class="etiquetaChica">Carrier</div>' +
+            '<div class="valorChico">' + escapar(c.carrier || '—') + '</div>' +
+          '</span>' +
+          '<span class="campo">' +
+            '<div class="etiquetaChica">Qty</div>' +
+            '<div class="valorChico">' + escapar(c.piezas || '—') + '</div>' +
+          '</span>' +
+        '</span>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+async function revisar() {
+  try {
+    const r = await fetch(ARCHIVO_ESTADO + '?v=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    pintar(await r.json());
+  } catch (err) {
+    document.getElementById('latido').className = 'muerto';
+    document.getElementById('reloj').textContent = 'monitor desconectado';
+  }
+}
+
+revisar();
+setInterval(revisar, 3000);
+
+// Aviso al instante cuando cambia esta estación (si no llega, la consulta
+// de cada 3 segundos sigue funcionando igual)
+try {
+  const avisos = new EventSource('api/avisos');
+  avisos.onmessage = ev => { if (ev.data === 'tablero-' + ESTACION) revisar(); };
+} catch (e) { /* navegador sin EventSource: queda la consulta periódica */ }
+</script>
+</body>
+</html>

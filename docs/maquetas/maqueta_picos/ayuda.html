@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · botón de ayuda</title>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1366px;height:860px;position:relative;overflow:hidden}
+.marca{position:absolute;left:24px;top:10px;z-index:3;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px}
+.barra{background:#fff;border-bottom:1px solid var(--borde);padding:36px 24px 10px;display:flex;align-items:center;gap:10px}
+.barra b{font-size:16px;color:var(--az)}.barra .sp{flex:1}.chip{border:1px solid var(--borde);border-radius:6px;padding:5px 10px;background:#fff}
+.chip.ay{display:inline-flex;align-items:center;gap:6px;border-color:var(--az);color:var(--az);font-weight:600}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--az);color:var(--az);font-weight:700;font-size:12px;background:#fff;vertical-align:1px;margin-left:6px}
+.q.on{background:var(--az);color:#fff}
+.cont{padding:16px 24px;width:780px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 3px}.nota{color:var(--tx2);font-size:12px;margin:0}
+.fake{height:70px;margin-top:8px;border-radius:6px;background:repeating-linear-gradient(90deg,#eef3fb 0 18px,#f7f9fd 18px 36px)}
+.cajon{position:absolute;right:0;top:0;bottom:0;width:560px;background:#fff;border-left:1px solid var(--borde);box-shadow:-12px 0 30px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.cajon .cab{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--borde)}
+.cajon .cab b{font-size:14px;flex:1}.cajon .cab span{font-size:12px;border:1px solid var(--borde);border-radius:6px;padding:4px 9px}
+.cajon iframe{flex:1;border:0;width:100%}
+.velo{position:absolute;inset:0;background:rgba(0,0,0,.06)}
+.etq{position:absolute;background:#2a78d6;color:#fff;font-size:11.5px;font-weight:600;border-radius:4px;padding:3px 8px;z-index:4}
+</style></head><body>
+<section class="pant" id="h1">
+  <span class="marca">Maqueta · botón «?» · Mantenimiento › Phoenix › Tendencias (solo en mantenimiento)</span>
+  <div class="barra"><span class="chip">Máquinas</span><b>Conveyor / Mantenimiento / Phoenix</b><span class="sp"></span><span class="chip">Accesos…</span></div>
+  <div class="cont">
+    <div class="panel"><h2>Tendencias de mantenimiento · Paint Line <span class="q">?</span></h2><p class="nota">Cada indicador, día por día, contra su línea de tendencia</p><div class="fake"></div></div>
+    <div class="panel"><h2>Motores: ¿en cuántos días llega a amarillo y a rojo? <span class="q">?</span></h2><p class="nota">Con la misma tendencia de la corriente de cada motor</p><div class="fake"></div></div>
+    <div class="panel"><h2>Picos y variabilidad de los motores <span class="q">?</span></h2><p class="nota">Lo que el promedio del día no deja ver</p><div class="fake"></div></div>
+    <div class="panel"><h2>Motor 4 · ¿el cambio tuvo efecto? <span class="q on">?</span></h2><p class="nota">Antes contra después de cada cambio de la bitácora</p><div class="fake"></div></div>
+  </div>
+  <div class="velo" style="right:560px"></div>
+  <aside class="cajon">
+    <div class="cab"><b>Manual · 6. Efecto de los cambios</b><span>Índice ▾</span><span>‹</span><span>›</span><span>✕</span></div>
+    <iframe src="manual.html?embebido#efecto"></iframe>
+  </aside>
+  <span class="etq" style="left:455px;top:690px">① «?» de cada sección: abre el manual en ese tema, en un panel a la derecha</span>
+  <span class="etq" style="left:1180px;top:84px;z-index:6;width:170px">② Índice y ‹ › para pasar a otro tema del manual sin salir</span>
+</section>
+</body></html>

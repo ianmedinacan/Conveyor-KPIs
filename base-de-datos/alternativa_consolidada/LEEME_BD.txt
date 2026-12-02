@@ -1,0 +1,55 @@
+BASE DE DATOS conveyor - SCRIPTS SQL, VERSION FINAL (5 de octubre de 2026)
+==========================================================================
+
+Estos 6 scripts son la ultima version de toda la base. Reemplazan a los scripts
+00 a 15 anteriores (ya no hace falta correr esos). Cada objeto aparece una sola vez,
+en su version vigente.
+
+  Script                                   Correr como           Reemplaza a
+  ---------------------------------------  --------------------  ---------------------------------
+  00_Crear_base_y_usuarios.sql             postgres              00
+  01_Tablas_y_vistas.sql                   postgres              01 (sin el trigger) y 05
+  02_Trigger_y_funciones_del_monitor.sql   postgres              trigger de 01, 04, 10, 12 y 09
+  03_Funciones_KPI.sql                     postgres              02, 06, 11 y 13_Filtros_kpi
+  04_Permisos.sql                          postgres              03, 14 y 15
+  05_Diagnostico.sql                       cualquiera (solo lee) 08 + revisiones
+
+  13_Filtros_metricas ya no se usa: el 03 borra sus funciones si alguna vez se corrio.
+  No hay script 07. El 08 (diagnostico) quedo dentro del 05.
+
+COMO SE CORREN
+  En DBeaver: conexion "conveyor" (el 00 con la base "postgres"), abrir el script, Alt + X.
+  Siempre en orden: 00 -> 01 -> 02 -> 03 -> 04. El 05 cuando quieras revisar.
+  Todos se pueden correr varias veces y ninguno borra datos.
+
+BASE NUEVA (desde cero)
+  Correr del 00 al 04. Luego poner las contrasenas a mano en DBeaver (nunca en los scripts):
+     ALTER ROLE carritos_admin   PASSWORD '...';
+     ALTER ROLE carritos_monitor PASSWORD '...';
+     ALTER ROLE kpi_reader       PASSWORD '...';
+
+BASE QUE YA EXISTE (la de la planta)
+  NO corras el 00 (la base y los usuarios ya existen). Corre 01, 02, 03 y 04 en orden.
+  Que hace cada uno en una base que ya tiene datos:
+    01  No cambia las tablas. Solo si la regla de "vacio" fuera la vieja (solo PASS), la cambia
+        a "PASS o sin job" (avisa con un NOTICE). Los datos no se tocan.
+    02  Vuelve a crear el trigger y las dos funciones del monitor (mismo funcionamiento).
+    03  Borra TODAS las versiones de las funciones kpi_* y las vuelve a crear (quedan 11, una por
+        nombre). Tarda un segundo; si la pagina pide datos justo en ese segundo, puede marcar
+        error una vez y en el siguiente refresco ya sale bien.
+    04  Vuelve a dar los permisos. El usuario de la pagina (kpi_reader) queda SOLO para leer y
+        ya NO puede ejecutar las funciones que cambian datos (cerrar eventos, sincronizar).
+        Si existe el esquema telemetria, le da lectura a lo que usa la pagina
+        (Paros, Estaciones, Motores, estado de la linea, Groover 1).
+
+QUE NO CREAN ESTOS SCRIPTS
+  El esquema telemetria (tags, datos, ciclos, colectores, umbrales...) lo crea y llena el
+  colector de telemetria. Estos scripts solo dan permiso de lectura sobre el.
+
+USUARIOS
+  carritos_admin    duenio de la base, tablas y funciones
+  carritos_monitor  Carritos_Monitor_pg.py: actualiza carriers_conveyor y usa 2 funciones
+  kpi_reader        la pagina KpiConveyor: solo lectura
+  (kpi_lector       nombre viejo del usuario de la pagina; si existe, recibe los mismos permisos)
+
+Mas detalle de cada tabla, funcion y regla: Documentacion_SQL_conveyor.pdf

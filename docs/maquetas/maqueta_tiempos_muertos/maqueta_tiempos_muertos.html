@@ -1,0 +1,178 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · Tiempos muertos</title>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e1e0db;--f:#f3f2ee;--sup:#fff;--ac:#2a78d6;--ac-bg:#e7eff9;--mal:#b3141a;--mal-bg:#fdeaea;--ok:#1e6b3a;--ok-bg:#e6f4ea;--am:#7a5600;--am-bg:#fff3d4;--mor:#6b4fd8}
+*{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:var(--t);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.pag{max-width:1240px;margin:0 auto;padding:16px}
+.maq{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mor);margin:0 0 10px}.maq span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--t2)}
+.barra{background:#fff;border:1px solid var(--b);border-radius:10px;padding:9px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.barra .r{color:var(--ac);font-weight:600}.barra .g{color:var(--t3)}
+.pest{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 14px;font-size:13px}.pest span{padding:5px 11px;border-radius:7px;color:var(--t2)}
+.pest .gt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);padding:5px 6px}
+.pest .on{background:var(--ac);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
+.panel{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px 16px}
+h2{margin:0 0 4px;font-size:17px}h3{margin:0 0 8px;font-size:15px}.nota{color:var(--t2);font-size:12.5px}
+.scan{border:2px dashed var(--ac);border-radius:12px;padding:18px;text-align:center;background:var(--ac-bg)}
+.scan .ic{font-size:34px;line-height:1}.scan b{display:block;font-size:17px;margin:6px 0 2px}
+.scan input{margin-top:10px;width:100%;max-width:300px;font:600 22px/1.2 Consolas,monospace;text-align:center;letter-spacing:.12em;padding:10px;border:1px solid var(--b);border-radius:8px}
+.scan input:focus{outline:3px solid var(--ac);outline-offset:1px}
+.msg{margin-top:10px;border-radius:8px;padding:8px 12px;font-weight:600;display:none}.msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}.msg.mal{display:block;background:var(--mal-bg);color:var(--mal)}
+.prueba{margin-top:8px;font-size:12px;color:var(--t2)}.prueba button{font:inherit;font-size:12px;border:1px solid var(--b);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;margin:2px}
+.abierto{border:2px solid var(--mal);border-radius:12px;padding:12px 14px;background:var(--mal-bg);margin-top:12px}
+.abierto .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.abierto .reloj{font:700 30px/1 Consolas,monospace;color:var(--mal)}
+.abierto dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:13px}.abierto dt{color:var(--t2)}.abierto dd{margin:0;font-weight:600}
+.sin{margin-top:12px;border:1px solid var(--b);border-radius:12px;padding:12px 14px;color:var(--t2);background:var(--f)}
+.det{margin-top:12px;border:1px solid var(--b);border-left:4px solid var(--am);border-radius:0 10px 10px 0;padding:9px 12px;background:var(--am-bg);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;border-bottom:1.5px solid var(--b);padding:6px 8px}td{border-bottom:1px solid #efeee9;padding:6px 8px;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.c{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}.c.ab{background:var(--mal-bg);color:var(--mal)}.c.ce{background:var(--ok-bg);color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}.tile{border:1px solid var(--b);border-radius:10px;padding:8px 11px}.tile .l{font-size:12px;color:var(--t2)}.tile .v{font-size:21px;font-weight:700}
+.barras{display:grid;gap:5px;margin-top:4px}.br{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:12.5px}.br i{display:block;height:14px;border-radius:4px;background:var(--ac)}
+.fondo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg{background:#fff;border-radius:12px;width:min(640px,100%);max-height:100%;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg .quien{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:7px 11px;font-weight:600;margin:6px 0 10px}
+.campo{margin:10px 0}.campo label{display:block;font-size:12.5px;color:var(--t2);font-weight:600;margin-bottom:4px}
+.mot{display:flex;flex-wrap:wrap;gap:6px}.mot button{font:inherit;font-size:13px;border:1px solid var(--b);background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer}.mot button.on{border-color:var(--ac);background:var(--ac-bg);color:#245b94;font-weight:600}
+select,textarea,input.t{font:inherit;width:100%;border:1px solid var(--b);border-radius:7px;padding:7px 9px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;background:var(--ac);color:#fff}.btn.sec{background:#fff;color:var(--t);border:1px solid var(--b)}.btn.rojo{background:var(--mal)}
+.err{color:var(--mal);font-size:12.5px;font-weight:600;min-height:18px}
+.notas{margin-top:14px;background:#fff;border:1px dashed var(--mor);border-radius:12px;padding:12px 16px;font-size:13px}.notas b{color:var(--mor)}.notas li{margin:3px 0}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr}.br{grid-template-columns:110px 1fr 60px}}
+</style></head><body><div class="pag">
+<p class="maq">Maqueta interactiva <span>· datos inventados · pruébala: escanea (o escribe) un EID y presiona Enter</span></p>
+
+<div class="barra"><b>Máquinas</b><span class="g">/</span><span class="r">Conveyor</span><span class="g">/</span><span class="r">Producción</span><span class="g">/</span><b>Tiempos muertos</b><span class="nota">justificar paros con gafete</span></div>
+<div class="pest"><span class="gt">Producción</span><span>Tablero</span><span>Comparativo</span><span>Estaciones</span><span>Ubicación</span><span>Tendencias</span><span class="on">Tiempos muertos</span><span class="gt" style="margin-left:10px">Mantenimiento</span><span>Phoenix</span><span>GAT</span></div>
+
+<div class="grid">
+  <div>
+    <div class="panel">
+      <div class="scan">
+        <div class="ic">▮▯▮▮▯▮</div>
+        <b id="scan-tit">Escanea tu gafete para ABRIR un tiempo muerto</b>
+        <div class="nota" id="scan-sub">Solo los EID autorizados pueden abrir y cerrar tickets</div>
+        <input id="eid" inputmode="numeric" autocomplete="off" placeholder="EID" aria-label="EID del gafete">
+        <div class="msg" id="msg"></div>
+        <div class="prueba">Para probar: <button data-eid="104523">104523 · autorizado</button><button data-eid="108871">108871 · autorizado</button><button data-eid="100777">100777 · sin permiso</button></div>
+      </div>
+      <div id="estado"></div>
+      <div class="det" id="detectado">● <b>El PLC marca la línea en falla desde las 10:12</b> (hace <span id="det-min">8</span> min). Al abrir el ticket se propone esa hora como inicio.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Tiempos muertos de hoy <span class="nota" style="font-weight:400">· día de producción 17/11 desde las 07:00</span></h3>
+    <div class="tiles">
+      <div class="tile"><div class="l">Tickets</div><div class="v" id="t-n">3</div></div>
+      <div class="tile"><div class="l">Tiempo muerto justificado</div><div class="v" id="t-min">54 min</div></div>
+      <div class="tile"><div class="l">Paros del PLC sin ticket</div><div class="v" style="color:var(--am)">2 · 11 min</div></div>
+    </div>
+    <div class="nota" style="font-weight:600;margin-bottom:2px">Por motivo</div>
+    <div class="barras" id="barras"></div>
+    <h3 style="margin-top:14px">Tickets</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Estado</th><th>Inicio → fin</th><th class="num">Duración</th><th>Motivo</th><th>Abrió / cerró</th><th>Qué pasó</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</div>
+
+<div class="notas"><b>Cómo funcionaría</b>
+  <ol>
+    <li><b>Escanear el gafete.</b> El lector de código escribe el EID y da Enter solo. Si el EID no está entre los 2 autorizados, sale en rojo y no abre nada (el intento queda registrado).</li>
+    <li><b>Abrir.</b> Con un EID autorizado se abre la ventana: motivo, área y comentario. El inicio es la hora del paro que marca el PLC (o «ahora» si no hay paro). Queda un ticket abierto con su reloj corriendo.</li>
+    <li><b>Cerrar.</b> Se vuelve a escanear un gafete autorizado (el mismo u otro de los 2). Pide qué se hizo y cierra con la hora de ese momento.</li>
+    <li><b>Dónde se ve.</b> En esta pestaña, en Paros (cada paro con su motivo) y en el Resumen del turno. Se guarda en una tabla de la base, nunca se borra.</li>
+    <li><b>Quién puede.</b> Los 2 EID se dan de alta en Accesos, solo desde la compu de la página.</li>
+  </ol>
+  <b>Para confirmar contigo:</b> ¿un solo ticket abierto a la vez? · ¿lo cierra cualquiera de los 2 o solo quien lo abrió? · ¿los motivos de la lista son los correctos? · ¿se puede corregir un ticket después (con quién y por qué)?
+</div>
+</div>
+
+<!-- ventana: abrir -->
+<div class="fondo" id="dlg-ab"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ab-tit">
+  <h2 id="ab-tit">Abrir ticket de tiempo muerto</h2>
+  <div class="quien" id="ab-quien"></div>
+  <div class="campo"><label>Inicio</label><select id="ab-ini"><option value="det">10:12 · cuando el PLC marcó la falla (hace 8 min)</option><option value="ahora">Ahora</option></select></div>
+  <div class="campo"><label>¿Por qué está parado? (motivo)</label><div class="mot" id="ab-mot"></div></div>
+  <div class="campo"><label>Área</label><select id="ab-area"><option>Conveyor (línea)</option><option>Estación de carga</option><option>Estación de descarga</option><option>Horno de secado</option><option>Horno de curado</option><option>Pintura</option></select></div>
+  <div class="campo"><label>Comentario</label><textarea id="ab-com" placeholder="Ej. se atoró el carrito 118 en la curva 3"></textarea></div>
+  <div class="err" id="ab-err"></div>
+  <div class="btns"><button class="btn sec" id="ab-no">Cancelar</button><button class="btn rojo" id="ab-si">Abrir ticket</button></div>
+</div></div>
+
+<!-- ventana: cerrar -->
+<div class="fondo" id="dlg-ce"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ce-tit">
+  <h2 id="ce-tit">Cerrar ticket</h2>
+  <div class="quien" id="ce-quien"></div>
+  <div class="nota" id="ce-res"></div>
+  <div class="campo"><label>¿Qué se hizo? (acción)</label><textarea id="ce-acc" placeholder="Ej. se liberó el carrito y se revisó la guía de la curva 3"></textarea></div>
+  <div class="campo"><label>¿El motivo fue el correcto?</label><div class="mot" id="ce-mot"></div></div>
+  <div class="err" id="ce-err"></div>
+  <div class="btns"><button class="btn sec" id="ce-no">Cancelar</button><button class="btn" id="ce-si">Cerrar ticket</button></div>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PERMITIDOS = { "104523": "Juan Pérez · Supervisor T1", "108871": "María López · Mantenimiento" };
+const MOTIVOS = ["Falla mecánica", "Falla eléctrica", "Atoramiento de carrito", "Falta de material", "Cambio de modelo / set up", "Limpieza", "Calidad", "Sin personal", "Otro"];
+const tickets = [
+  { n: 141, ini: "07:42", fin: "08:05", min: 23, mot: "Atoramiento de carrito", abre: "Juan Pérez", cierra: "Juan Pérez", acc: "Carrito 82 atorado en la curva 3; se liberó." },
+  { n: 140, ini: "07:05", fin: "07:24", min: 19, mot: "Falta de material", abre: "María López", cierra: "Juan Pérez", acc: "No llegó pintura al arranque del turno." },
+  { n: 139, ini: "06:20", fin: "06:32", min: 12, mot: "Limpieza", abre: "Juan Pérez", cierra: "María López", acc: "Limpieza de filtros de la estación de carga." },
+];
+let abierto = null, quien = null, motAb = null, motCe = null, segundos = 0;
+const hhmm = (d) => d.toTimeString().slice(0, 5);
+function mensaje(t, ok) { const m = $("msg"); m.className = "msg " + (ok ? "ok" : "mal"); m.textContent = t; }
+function botones(id, sel, fn) { $(id).innerHTML = MOTIVOS.map((m) => `<button type="button" class="${m === sel ? "on" : ""}">${m}</button>`).join("");
+  $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => { fn(b.textContent); botones(id, b.textContent, fn); })); }
+function pintar() {
+  $("scan-tit").textContent = abierto ? "Escanea tu gafete para CERRAR el tiempo muerto" : "Escanea tu gafete para ABRIR un tiempo muerto";
+  $("detectado").style.display = abierto ? "none" : "block";
+  $("estado").innerHTML = abierto
+    ? `<div class="abierto"><div class="t"><b>Ticket #${abierto.n} abierto · ${abierto.mot}</b><span class="reloj" id="reloj"></span></div>
+        <dl><dt>Desde</dt><dd>${abierto.ini}</dd><dt>Área</dt><dd>${abierto.area}</dd><dt>Abrió</dt><dd>${abierto.abre}</dd><dt>Comentario</dt><dd>${abierto.com || "–"}</dd></dl></div>`
+    : `<div class="sin">● Sin tiempos muertos abiertos</div>`;
+  const todos = [...(abierto ? [{ ...abierto, abiertoAhora: true }] : []), ...tickets];
+  $("tb").innerHTML = todos.map((t) => `<tr><td class="num">${t.n}</td><td><span class="c ${t.abiertoAhora ? "ab" : "ce"}">${t.abiertoAhora ? "Abierto" : "Cerrado"}</span></td>
+      <td>${t.ini} → ${t.fin || "…"}</td><td class="num">${t.abiertoAhora ? "corriendo" : t.min + " min"}</td><td>${t.mot}</td>
+      <td>${t.abre}${t.cierra ? " / " + t.cierra : ""}</td><td class="nota">${t.acc || t.com || ""}</td></tr>`).join("");
+  const tot = tickets.reduce((s, t) => s + t.min, 0); $("t-n").textContent = todos.length; $("t-min").textContent = tot + " min";
+  const por = {}; tickets.forEach((t) => (por[t.mot] = (por[t.mot] || 0) + t.min)); const mx = Math.max(...Object.values(por));
+  $("barras").innerHTML = Object.entries(por).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="br"><span>${k}</span><i style="width:${(100 * v) / mx}%"></i><span class="num">${v} min</span></div>`).join("");
+  reloj();
+}
+function reloj() { const r = $("reloj"); if (!r || !abierto) return; const s = abierto.baseSeg + segundos;
+  r.textContent = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((x) => String(x).padStart(2, "0")).join(":"); }
+setInterval(() => { segundos++; reloj(); }, 1000);
+function escanear(eid) {
+  eid = String(eid).trim(); $("eid").value = "";
+  if (!eid) return;
+  if (!PERMITIDOS[eid]) { mensaje(`EID ${eid} no tiene permiso para tiempos muertos. El intento queda registrado.`, false); return; }
+  quien = PERMITIDOS[eid]; mensaje(`✔ ${quien}`, true);
+  if (!abierto) { motAb = null; $("ab-quien").textContent = "✔ " + quien + " (EID " + eid + ")"; $("ab-com").value = ""; $("ab-err").textContent = "";
+    botones("ab-mot", null, (m) => (motAb = m)); $("dlg-ab").style.display = "flex"; }
+  else { motCe = abierto.mot; $("ce-quien").textContent = "✔ " + quien + " (EID " + eid + ")"; $("ce-acc").value = ""; $("ce-err").textContent = "";
+    $("ce-tit").textContent = `Cerrar ticket #${abierto.n}`;
+    const s = abierto.baseSeg + segundos; $("ce-res").textContent = `Abierto desde las ${abierto.ini} por ${abierto.abre} · ${Math.round(s / 60)} min · ${abierto.mot} · ${abierto.area}`;
+    botones("ce-mot", motCe, (m) => (motCe = m)); $("dlg-ce").style.display = "flex"; }
+}
+$("eid").addEventListener("keydown", (e) => { if (e.key === "Enter") escanear($("eid").value); });
+document.querySelectorAll(".prueba button").forEach((b) => (b.onclick = () => escanear(b.dataset.eid)));
+$("ab-no").onclick = () => { $("dlg-ab").style.display = "none"; $("eid").focus(); };
+$("ce-no").onclick = () => { $("dlg-ce").style.display = "none"; $("eid").focus(); };
+$("ab-si").onclick = () => {
+  if (!motAb) { $("ab-err").textContent = "Escoge el motivo."; return; }
+  const det = $("ab-ini").value === "det";
+  abierto = { n: 142, ini: det ? "10:12" : hhmm(new Date()), mot: motAb, area: $("ab-area").value, com: $("ab-com").value.trim(), abre: quien.split(" · ")[0], baseSeg: det ? 8 * 60 : 0 };
+  segundos = 0; $("dlg-ab").style.display = "none"; mensaje(`Ticket #142 abierto por ${abierto.abre}. Para cerrarlo, escanea otra vez.`, true); pintar(); $("eid").focus();
+};
+$("ce-si").onclick = () => {
+  const acc = $("ce-acc").value.trim(); if (!acc) { $("ce-err").textContent = "Escribe qué se hizo."; return; }
+  const s = abierto.baseSeg + segundos, fin = new Date(Date.now()), min = Math.max(1, Math.round(s / 60));
+  tickets.unshift({ n: abierto.n, ini: abierto.ini, fin: abierto.baseSeg ? hhmm(new Date(new Date().setHours(10, 12, 0, 0) + s * 1000)) : hhmm(fin), min, mot: motCe, abre: abierto.abre, cierra: quien.split(" · ")[0], acc });
+  mensaje(`Ticket #${abierto.n} cerrado: ${min} min de ${motCe}.`, true); abierto = null; $("dlg-ce").style.display = "none"; pintar(); $("eid").focus();
+};
+pintar(); $("eid").focus();
+</script>
+</body></html>

@@ -1,0 +1,307 @@
+﻿MONITOR DJ - PLANOS HICH  (versión .NET)
+=========================================
+
+Es el mismo sistema que Planos_Descarga.py, reescrito en C# / ASP.NET Core
+(.NET 8). Ya no necesita Python.
+
+
+QUÉ HAY EN ESTA CARPETA
+-----------------------
+  Iniciar_Sistema.bat   Arranca todo. Es lo único que hay que abrir.
+  Probar_Etiquetas.bat  Prueba sin PLC: tecleas una DJ, se busca en HICH,
+                        sale su plano y pasa a etiquetas (no imprime).
+  Compilar.bat          Genera la carpeta "publicado" con PlanosHich.exe.
+                        Iniciar_Sistema.bat lo llama solo la primera vez.
+  Correr_Pruebas.bat    Pruebas automáticas (sin PLC, HICH ni internet).
+                        Deben terminar en "TODAS LAS PRUEBAS PASARON".
+  PlanosHich\           Código fuente.
+  Pruebas\              Código de las pruebas automáticas.
+  publicado\            (aparece al compilar) El programa listo para correr.
+
+
+PRIMERA VEZ
+-----------
+1. Compilar. En una PC con internet y el SDK de .NET 8
+   (https://dotnet.microsoft.com/download/dotnet/8.0), doble clic en
+   Compilar.bat. El resultado es autocontenido: la PC de planta NO necesita
+   tener .NET instalado. Basta con copiar la carpeta completa (con
+   "publicado") a esa PC.
+
+2. Configurar. Abre publicado\appsettings.json con el Bloc de notas y
+   revisa al menos PlcIp y PlcSlot. Ahí está todo lo que antes estaba al
+   inicio del .py (readers, pestañas de HICH, retrasos, categorías de
+   error, etc.), con comentarios.
+
+3. Iniciar sesión en HICH una vez. Como antes: pon "ModoNavegador":
+   "visible" en appsettings.json, abre Iniciar_Sistema.bat, inicia sesión en
+   la ventana de Edge que aparece, ciérralo con Ctrl+C y regresa a
+   "headless". La sesión queda guardada en publicado\perfil_hich.
+   (También puedes copiar la carpeta perfil_hich que usaba el .py a
+   publicado\perfil_hich para no volver a iniciar sesión.)
+
+4. Firewall. Para ver los tableros desde otras PCs, abre el puerto 8765
+   (una vez, en una consola como administrador):
+     netsh advfirewall firewall add rule name="Monitor DJ" dir=in action=allow protocol=TCP localport=8765
+
+5. Doble clic en Iniciar_Sistema.bat.
+
+
+CARRITOS DESDE LA BASE  (NUEVO: "FuenteCarritos": "base")
+----------------------
+  El monitor ya no necesita llegar al PLC: lee los carritos de la tabla
+  carriers_conveyor de la base "conveyor" (PostgreSQL), que llena
+  Carritos_Monitor_pg.py leyendo el PLC cada 2 s. De ahí salen el
+  carrito, el reader (11, 12, 13, 14), el Job, Item, Dwg, Rev y las
+  piezas (columna qty; con "CampoPiezas": "QTY_s", la columna qty_s).
+  Todo lo demás (cola, tableros, etiquetas, HICH, /errores.html) funciona
+  igual. Solo lee: nunca escribe en la base ni en el PLC.
+
+  Para activarlo, en publicado\appsettings.json (sección "Monitor"):
+    "FuenteCarritos": "base",
+    "Base": { "Servidor": "10.105.72.79", "Puerto": 5432, "Nombre": "conveyor",
+              "Usuario": "kpi_reader", "Contrasena": "LA_CONTRASEÑA",
+              "MinutosAvisoSinCambios": 15 }
+  - Escribe la contraseña de kpi_reader (viene "ESCRIBE_AQUI_LA_CONTRASENA").
+    Mientras no la tenga, el monitor no arranca y lo dice.
+  - "FuenteCarritos": "plc" regresa a leer directo del PLC (PlcIp/PlcSlot).
+  - Si ya tenías publicado\appsettings.json de antes, no trae estas líneas:
+    cópialas de PlanosHich\appsettings.json (sin ellas lee del PLC).
+  - Si el servidor no deja entrar a kpi_reader desde esta PC, el mensaje
+    dice "pg_hba.conf": hay que agregar esta PC en el servidor.
+  - El sondeo sigue siendo "PlcPollSegundos" (1 s). Un cambio de reader se
+    ve de 1 a 3 s después que leyendo el PLC (lo que tarda el monitor de la
+    base en escribirlo).
+  - IMPORTANTE: depende de que Carritos_Monitor_pg.py esté corriendo. Si la
+    tabla no cambia en "MinutosAvisoSinCambios" (15) minutos, el log lo
+    avisa, y /errores.html muestra el último cambio de la tabla.
+  - El número de carrito es la fila de carriers_conveyor (posición en
+    CARRIER_DB). Es el mismo Carrier_Number mientras el monitor de la base
+    no avise "Carrier_Number distinto de su posicion".
+
+
+PÁGINAS  (desde esta PC: http://localhost:8765 ; desde otra: http://NOMBRE-PC:8765)
+-------
+  /                          menú
+  /tablero.html?estacion=1   tablero de la estación 1 (igual que antes)
+  /tablero.html?estacion=2   tablero de la estación 2 (igual que antes)
+  /etiquetas.html?estacion=1 impresión de etiquetas de la estación 1 (y =2)
+  /errores.html              NUEVO: estado del PLC y de HICH, conteo de
+                             errores por día y categoría, y cada DJ sin
+                             plano con el mensaje que dio HICH.
+
+
+ETIQUETAS  (/etiquetas.html?estacion=1 y =2)
+---------
+  Cuando el plano de un carrito aparece en su estación, el carrito entra a
+  la fila de etiquetas de esa estación. La pantalla muestra DJ, carrier y
+  piezas hasta que el operador:
+    - escanea su EID  -> se manda a imprimir solo (una orden por DJ), o
+    - toca "No imprimir" dos veces (pide confirmar), o
+    - llega OTRO carrito a la estación: el que estaba sale de la fila sin
+      imprimir (queda como SALTADO en el registro y la pantalla lo avisa).
+      Si en ese momento se está mandando a imprimir, se espera a que
+      termine. "SaltarSiLlegaOtro": false = el anterior espera su turno.
+  En un consolidado, el operador captura cuántas piezas son de cada DJ;
+  deben sumar las piezas del carrito.
+  DE DÓNDE SALEN LAS PIEZAS: del tag QTY de PartParameters[0] del carrier
+  ("CampoPiezas": "QTY" en appsettings.json). Si algún día hay que volver
+  a QTY_s, basta con poner "CampoPiezas": "QTY_s". La qty de JOB_DATA nunca
+  se usa, y el programa jamás escribe en el PLC.
+  CAMBIAR PIEZAS: con "PermitirCambiarPiezas": true (sección "Etiquetas")
+  las piezas del carrier se pueden cambiar en la pantalla antes de escanear
+  (salen en amarillo con "el PLC dice N"), y en un consolidado la suma ya
+  no tiene que dar lo del PLC. Cada cambio queda en el registro ("piezas
+  cambiadas por el operador: PLC 12, impresas 8"). false (por omisión) =
+  se imprime lo que dice el PLC.
+  Al escanear no hace falta tocar "Imprimir": se manda solo con el Enter o
+  Tab del lector, o, si el lector no manda ninguno, en cuanto el EID tiene
+  el formato correcto ("FormatoEid", H + 6 dígitos). Si el EID no está en
+  la lista de autorizados, se rechaza y no se imprime nada.
+
+  - EIDs autorizados: publicado\eids_autorizados.csv (columnas eid,nombre;
+    se edita en Excel y se toma solo, sin reiniciar). El nombre es el que
+    se manda como userName. Formato aceptado: H + 6 dígitos.
+    OJO: es el de la carpeta publicado, no el de PlanosHich\. En Excel,
+    el EID va en la columna A y el nombre en la B. Si un EID se rechaza,
+    el mensaje dice qué archivo leyó y qué EIDs encontró.
+  - A dónde se manda: appsettings.json, sección "Etiquetas", campo "Url"
+    (https://hich.honeywell.com/MES/api/mesdata/printlabel). Se manda una
+    orden por DJ, con la DJ en "searchKey". Si appsettings.json no trae
+    "Url", se usa esa misma dirección. Solo si se escribe vacía ("Url": "")
+    funciona en modo SIMULADO (no imprime nada; la pantalla lo dice arriba).
+  - Lo que se manda por cada DJ (formato actual):
+      {"searchKey":"10031007","configId":"3","printerIp":"10.105.68.117",
+       "userName":"H640768","printQty":12}
+    userName = EID que escaneó el operador.
+    printQty = piezas del carrito (QTY del PLC, ver "CampoPiezas"; en un
+    consolidado, las que captura el operador para esa DJ; en la prueba,
+    las que tecleas).
+  - Forma del JSON: "Plantilla" en la misma sección. Se escribe tal cual
+    debe llegar y lo que va entre llaves se llena solo: {dj} {piezas}
+    {eid} {nombre} {impresora} {carrier} {estacion} {fecha}. {piezas} va
+    como número; {piezas:texto} como texto. Se pueden renombrar, quitar,
+    agregar campos fijos o anidar objetos. Al arrancar, la consola muestra
+    el formato que va a usar y avisa si algo entre llaves no existe.
+  - Si appsettings.json queda mal escrito (falta una coma, una comilla),
+    el programa no arranca y dice en qué renglón está el error.
+  - Si el servicio pide permiso: se manda el usuario de Windows de la PC
+    ("UsarCredencialesWindows"); si pide una clave, va en "Encabezados".
+    Una redirección a login o un 401/403 se muestran como error (no como
+    impreso) y el carrito se queda en pantalla para reintentar.
+  - Impresora de cada estación: "Impresoras" en la misma sección
+    ("1": IP de la estación 1, "2": IP de la estación 2). Son dos
+    impresoras; por ahora las dos dicen 10.105.68.117: ponlas a mano.
+  - Si un carrito pasa por el reader 13 sin que nadie decidiera en la
+    estación 1, se quita solo de esa fila (no se descargó ahí).
+  - Registro: publicado\registros\etiquetas_AAAA-MM-DD.csv (IMPRESO,
+    NO_IMPRESO, ERROR, RECHAZADO, SALTADO).
+  - PRUEBA sin PLC: doble clic en Probar_Etiquetas.bat. Abre
+    http://localhost:8766/etiquetas.html?estacion=1 con un campo arriba
+    para teclear una DJ (varias con coma = consolidado) y sus piezas. Se
+    busca en HICH de verdad: el plano sale en tablero.html?estacion=1 (liga
+    "Ver plano") y el carrito entra a la pantalla de etiquetas para
+    escanear el EID; abajo aparece exactamente lo que se mandaría al
+    sistema de etiquetas. No imprime nada, a menos que lo abras como
+    "Probar_Etiquetas.bat real". Puede correr junto al monitor: usa el
+    puerto 8766, su propia sesión de HICH (publicado\perfil_hich_prueba,
+    copiada del monitor la primera vez) y guarda todo en
+    publicado\registros_prueba. Sin HICH, el botón "Cargar carritos
+    inventados" pone tres carritos de ejemplo.
+  - Si ya tenías publicado\appsettings.json de antes, no trae la sección
+    "Etiquetas": cópiala de PlanosHich\appsettings.json para tener las
+    impresoras, la plantilla y los EIDs. La Url ya no hace falta (viene
+    por omisión); si la pantalla dice SIMULADO, es que tu archivo tiene
+    "Url": "" y hay que llenarla.
+
+
+DJ SIN PLANO EN EL TABLERO
+--------------------------
+  Si HICH dice que la DJ no está liberada, está cancelada, tiene falla de
+  cierre o está completa, el tablero muestra en lugar del plano un recuadro
+  con "Avisa a tu supervisor" y el mensaje de HICH:
+    DJ_UNRELEASED    azul     "DJ no liberada"   (unreleased, no liberada)
+    DJ_CANCELADA     #d45f3b  "DJ cancelada"     (Cancelled, Canceled)
+    DJ_CERRADA       verde    "DJ completa"      (Complete, closed, cerrada)
+    DJ_FAILED_CLOSE  morado   "Falla de cierre"  (Failed close)
+  Las palabras se buscan al inicio de palabra ("Incomplete" no cuenta
+  como "Complete"). En "En cola" el carrito ya llega marcado así. Cualquier
+  otro error se sigue viendo como "Sin plano para esta DJ". El carrito
+  pasa por etiquetas igual que siempre. Los textos están al inicio del
+  script de tablero\tablero.html (const ERRORES y AVISO_ERROR).
+
+
+PLANO DESDE EL SERVICIO DE MES
+------------------------------
+  La info de la DJ (color, si está liberada, cancelada, etc.) se sigue
+  buscando en HICH, pero el PDF del plano se pide a:
+    "UrlPlanoApi": "https://hich.honeywell.com/MES/api/mesdata/getdwgoracle?data={dj}&typeData=job"
+  ({dj} o {job} = la DJ; en un consolidado, una petición por DJ.)
+  - Acepta que el servicio responda el PDF directo, o un JSON/texto con el
+    PDF en base64 o con la liga del PDF.
+  - Usa la sesión de Edge y, si pide autenticación, el usuario de Windows.
+  - Si HICH dio un aviso (no liberada, cancelada...), no se pide el plano:
+    el tablero muestra el aviso como siempre.
+  - Si el servicio no da el plano, con "PlanoApiRespaldoHich": true se
+    busca en HICH con "Ver Plano" como antes. En el log queda la línea
+    "Servicio de planos, DJ x: respuesta sin PDF ..." con lo que contestó.
+  - "UrlPlanoApi": "" regresa al modo anterior (todo desde HICH).
+
+
+RENDIMIENTO
+-----------
+  - Búsqueda rápida en HICH ("BusquedaRapida": true): en vez de pausas
+    fijas, el programa espera a que aparezca lo que necesita: el campo de
+    búsqueda de la sección, el botón "Ver Plano" y la liga del PDF. En el
+    log sale "DJ x: búsqueda en HICH N.N s" para medirlo.
+    El portal se recarga en cada DJ ("ReusarPaginaHich": false). No lo
+    cambies: con el visor del plano abierto HICH tapa el campo de búsqueda.
+    Si la búsqueda rápida no encuentra plano y HICH no dio ningún aviso,
+    repite esa DJ una vez con las pausas de antes. Si en el log sale "con
+    las pausas de antes SÍ salió el plano", la búsqueda rápida se está
+    quedando corta: pon "BusquedaRapida": false.
+    Si HICH se porta raro: "BusquedaRapida": false regresa a las pausas
+    fijas de antes. Validar con Probar_Etiquetas.bat tecleando varias DJs.
+  - Caché de planos: una DJ que ya se encontró no se vuelve a buscar en
+    HICH durante "CachePlanosMinutos" (40 min). Se guarda en
+    publicado\cache_planos. Las DJ con error nunca se guardan. 0 = apagado.
+  - PLC: en cada ciclo ("PlcPollSegundos", 1 s) solo se leen Carrier_Number
+    y Reader_Data; el Job y QTY se leen al cambiar de reader, mientras el
+    carrito no traiga Job, y cada "PlcRefrescoJobSegundos" (10 s).
+  - El plano aparece en el tablero entre 0 y 2 s después de que el carrito
+    llega ("RetrasoTableroMinSegundos" / "RetrasoTableroMaxSegundos").
+  - Las pantallas reciben un aviso al instante cuando algo cambia
+    (/api/avisos); si el aviso no llega, se actualizan solas cada 2-3 s.
+
+
+"EN COLA" DEL TABLERO
+---------------------
+  Un carrito entra a "En cola" al pasar por el reader 11 y sale al llegar a
+  su estación (12 o 14). Si no se ve llegar (lo sacaron de la línea, o el
+  PLC no reportó ese reader):
+    - en su siguiente vuelta, al pasar otra vez por el 11, entra al FINAL
+      de la cola (ya no conserva su lugar viejo);
+    - si lleva más de "MinutosMaxEnCola" (60) minutos sin llegar, se quita
+      solo. 0 = nunca.
+  La cola vive en memoria: cerrar y abrir el sistema la deja vacía.
+
+
+CARRITOS SIN DJ
+---------------
+  PASS  entra a "En cola" y, al llegar, el tablero dice "Carrito PASS · no
+        lleva plano". No se busca en HICH ni pasa por etiquetas.
+  NULL  y carritos sin Job: se dejan pasar. No aparecen en cola y el
+        tablero se queda con el plano anterior. (Si a un carrito sin Job
+        le llega un Job real en el camino, sí se busca.)
+  Se ajusta en appsettings.json: "JobsSinPlano" (no se buscan) y
+  "JobsMostrarSinPlano" (de esos, cuáles sí se muestran).
+
+
+REGISTROS  (publicado\registros)
+---------
+  monitor_AAAA-MM-DD.log   copia de todo lo que sale en la consola
+  errores_AAAA-MM-DD.csv   un renglón por DJ sin plano (se abre en Excel)
+  conteo_errores.csv       total por día y categoría
+  capturas\                (apagado) captura de HICH cuando no hubo plano;
+                           se prende con "GuardarCapturas": true
+
+  Categorías: DJ_UNRELEASED, DJ_CANCELADA, DJ_FAILED_CLOSE, DJ_CERRADA y
+  OTRA. DJ_CANCELADA y DJ_FAILED_CLOSE se agregan solas aunque tu
+  appsettings.json no las traiga. Las palabras que las
+  identifican están en appsettings.json ("CategoriasError"); cuando sepas el
+  texto exacto que da HICH, agrégalo ahí.
+
+
+SI ALGO FALLA
+-------------
+  - "El puerto 8765 ya está en uso": ya hay un monitor abierto.
+  - "No pude conectar al PLC": revisa PlcIp/PlcSlot y la red. El .bat
+    reintenta solo cada 15 segundos.
+  - "No pude arrancar Edge": la primera vez Selenium baja msedgedriver de
+    internet. Si la PC de planta no tiene internet, baja msedgedriver.exe de
+    la misma versión que Edge, ponlo en una carpeta y escribe esa carpeta en
+    "CarpetaEdgeDriver".
+  - Un campo del PLC sale con números raros: en "TiposCampos" dile su tipo
+    real (por ejemplo "QTY": "dint" o "ITEM": "real").
+
+
+DIFERENCIAS CON LA VERSIÓN DE PYTHON
+------------------------------------
+  - Lectura del PLC con libplctag en vez de pycomm3 (mismos tags).
+  - Corregido: si un carrito se mostraba en la estación 1 y otro llegaba ahí
+    antes de que el primero llegara a la estación 2, su plano se borraba y
+    en la estación 2 salía "Sin plano". Ahora no se borra mientras algún
+    carro en camino lo necesite.
+  - Corregido: un carrito que se mostró en la estación 1 y siguió de largo
+    ahora sí aparece en la lista "En cola" de la estación 2.
+  - Los planos sueltos (carros que cambiaron de Job) se limpian cada hora,
+    no cada 24 horas.
+  - Corregido: si el Job de un carrito llegaba tarde (después de la
+    estación 1), nunca se buscaba su plano. Ahora se busca y se muestra en
+    la estación 2.
+  - Corregido: si la búsqueda de un carrito tardaba más que su vuelta
+    completa, el plano viejo podía mostrarse en la vuelta nueva. Ahora se
+    descarta.
+  - Ctrl+C termina el paso en curso y cierra Edge en orden; un segundo
+    Ctrl+C cierra de inmediato.
+  - Si se pierde el PLC, lo reintenta solo y avisa cuando se reconecta.
+  - Panel /errores.html nuevo.

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Monitor DJ -> PLC del conveyor + HICH ProductMapsApp + tableros web.
+    Versión .NET del antiguo Planos_Descarga.py.
+
+    Compilar (en una PC con internet y el SDK de .NET 8):
+        Compilar.bat
+    (hace un dotnet publish Release, win-x64, autocontenido, a la carpeta publicado)
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PlanosHich</RootNamespace>
+    <AssemblyName>PlanosHich</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- consola normal (no ventana oculta): el log se ve en vivo -->
+    <OutputType>Exe</OutputType>
+    <!-- silencia avisos de APIs marcadas como obsoletas en versiones nuevas -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Edge automatizado (busca en HICH). Selenium Manager baja solo el
+         msedgedriver que corresponde a la versión de Edge instalada. -->
+    <PackageReference Include="Selenium.WebDriver" Version="4.*" />
+    <!-- Lectura del PLC ControlLogix/CompactLogix por EtherNet/IP -->
+    <PackageReference Include="libplctag" Version="1.*" />
+    <!-- Lectura de los carritos desde la base "conveyor" (PostgreSQL) con
+         "FuenteCarritos": "base" en appsettings.json -->
+    <PackageReference Include="Npgsql" Version="8.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- la carpeta del tablero y la configuración viajan junto al .exe -->
+    <Content Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="eids_autorizados.csv" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="tablero\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Remove="tablero\**\*" />
+  </ItemGroup>
+
+</Project>

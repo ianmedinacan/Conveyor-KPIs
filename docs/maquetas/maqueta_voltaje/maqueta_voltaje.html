@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Voltaje y potencia</title>
+<script src="lib/chart.umd.min.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--az2:#86b6ef;--na:#eb6834;--mo:#4a3aa7;--rojo:#b3261e;--amb:#9a6400;--ok:#2e7d4f}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1280px;margin:0 auto;padding:22px 26px 26px;background:var(--fondo)}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:15px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 2px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.fila{display:flex;gap:14px}.col{flex:1;min-width:0}
+.nuevo{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:6px 12px;font-size:12.5px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde)}
+td{padding:7px 8px;border-bottom:1px solid var(--rej);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+.col-n{background:#f1f6fd}
+.rojo{color:var(--rojo);font-weight:600}.amb{color:var(--amb);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.pill{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:#fff6dc;color:#7a5600;border:1px solid #efd58c}
+.pill.az{background:#e8f1fc;color:#1d5aa6;border-color:#bcd6f5}
+/* esquema */
+.flujo{display:grid;grid-template-columns:1fr 34px 1fr 34px 1.15fr 34px 1.15fr;align-items:stretch;margin-top:14px}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 12px}
+.caja h3{font-size:12.5px}.caja.az{background:#eef4fc;border-color:#c9dcf4}.caja.gr{background:#f6f6f4}
+.caja ul{margin:5px 0 0 15px;padding:0;font-size:11.8px;color:var(--tx2)}.caja li{margin-bottom:2px}
+.fl{display:flex;align-items:center;justify-content:center;color:var(--az);font-size:22px}
+.mono{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:11.5px}
+.form{font-family:Cambria,Georgia,serif;font-size:14.5px;background:#fff;border:1px solid var(--borde);border-radius:6px;padding:6px 10px;display:inline-block;margin:4px 0}
+.lista2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.lista2 ul{margin:6px 0 0 16px;padding:0;font-size:12.3px}.lista2 li{margin-bottom:4px}
+.lienzo{position:relative;height:200px}.lienzo.alto{height:230px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-size:12.3px;margin-top:6px}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 12px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:8px}
+.tags td{padding:3px 8px;font-size:11.8px}
+</style></head><body>
+
+<!-- =========================================================== 1. ESQUEMA -->
+<section class="pant" id="v1">
+  <span class="marca">Maqueta · no es la página real · datos de ejemplo</span>
+  <h1>Voltaje de los variadores: cómo entraría en las predicciones</h1>
+  <p class="nota">Lo que ya hay (corriente → recta por día → días al umbral) se queda igual. Lo nuevo va al lado.</p>
+
+  <div class="flujo">
+    <div class="caja gr"><h3>1 · Telemetría (ya existe)</h3>
+      <ul><li><b>Corriente_Motor_n</b> (A, ÷ 100)</li><li><b>Voltaje_Motor_n</b> <span class="mono">VFD_Dxxx:I.OutputVoltage</span> · tags 62–70 <span class="nuevo">NUEVO</span></li><li>Mismo colector, máquina 1</li></ul></div>
+    <div class="fl">→</div>
+    <div class="caja"><h3>2 · Un valor por día</h3>
+      <ul><li>Día de producción 07:00–07:00</li><li>Solo horas <b>en marcha</b> (corriente &gt; amp_marcha)</li><li>Mismos días que hoy: ≥ 3 h en marcha, fuera atípicos &gt; 3σ</li><li>Promedio de I y de V <b>en las mismas horas</b></li></ul></div>
+    <div class="fl">→</div>
+    <div class="caja az"><h3>3a · Potencia <span class="nuevo">NUEVO</span></h3>
+      <div class="form">S = √3 · V · I</div> <span class="n3">kVA (exacta con V e I)</span><br>
+      <div class="form">P ≈ S · FP</div> <span class="n3">kW (estimada: FP de placa)</span>
+      <ul><li>Por hora: S de cada hora, luego promedio del día</li><li>Energía del día: kWh = P × horas en marcha</li></ul></div>
+    <div class="fl">→</div>
+    <div class="caja az"><h3>3b · Regresión múltiple <span class="nuevo">NUEVO</span></h3>
+      <div class="form">I = b₀ + b₁·día + b₂·V</div>
+      <ul><li><b>b₁</b> = cuánto sube la corriente por día <b>al mismo voltaje</b> (misma velocidad)</li><li><b>b₂</b> = cuánto cambia la corriente por cada volt</li><li>Predicción al umbral con V = voltaje típico (mediana de los últimos 7 días)</li></ul></div>
+  </div>
+
+  <div class="lista2">
+    <div class="panel"><h2>Por qué sirve</h2>
+      <ul>
+        <li>En un variador el voltaje de salida sigue a la frecuencia (V/Hz): <b>el voltaje dice a qué velocidad va el motor</b>, no si está gastado.</li>
+        <li>Hoy, si la línea corre más rápido unos días, la corriente sube y la recta lo cuenta como "desgaste". Con la regresión múltiple se separa: <i>sube porque va más rápido</i> contra <i>sube a la misma velocidad</i>.</li>
+        <li>La potencia (kVA / kW) es la carga real del motor y permite sumar energía (kWh) por día y por motor.</li>
+      </ul></div>
+    <div class="panel"><h2>Qué cambia y qué no</h2>
+      <ul>
+        <li><b>Base de datos:</b> nada. kpi_reader ya puede leer esos tags.</li>
+        <li><b>Página:</b> cambia código C# (Tendencias y, si se quiere en vivo, Motores) → recompilar con instalar_pagina.bat.</li>
+        <li><b>Lo actual se queda:</b> la recta de corriente, sus umbrales y "días al amarillo/rojo" no cambian. Lo ajustado se ve al lado y se escoge con un botón.</li>
+        <li><b>Umbrales:</b> están en amperes. La potencia no tiene umbrales: solo tendencia, salvo que se definan.</li>
+        <li>Si la velocidad casi no cambia en el periodo, la múltiple no aporta y la página usa la simple y lo dice.</li>
+      </ul></div>
+  </div>
+
+  <div class="panel" style="margin-top:14px"><h2>Tags que se usarían (de tu captura)</h2>
+    <p class="nota">Cada voltaje se empareja con la corriente del mismo número de motor. Hay que confirmar que cada par sea del mismo variador.</p>
+    <table class="tags" style="margin-top:6px"><tr><th>Motor</th><th>Tag de voltaje</th><th>tag_id</th><th>Variador</th><th>Corriente (debería ser)</th></tr>
+      <tbody id="tags"></tbody></table></div>
+</section>
+
+<!-- =========================================================== 2. TENDENCIAS: TABLA -->
+<section class="pant" id="v2">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Tendencias · datos de ejemplo</span>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+      <div><h2>Motores: ¿en cuántos días llega a amarillo y a rojo?</h2>
+        <p class="nota">Con la misma tendencia de la corriente de cada motor (promedio en marcha de cada día)</p></div>
+      <div style="text-align:right"><div class="n3" style="margin-bottom:4px">Predicción con <span class="nuevo">NUEVO</span></div>
+        <div class="seg"><span>Solo corriente (como hoy)</span><span class="on">Ajustada por voltaje</span></div></div>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>Motor</th><th class="n">Corriente</th><th class="n col-n">Voltaje</th><th class="n col-n">Potencia</th><th>Tendencia a voltaje constante</th><th>Llega a amarillo</th><th>Llega a rojo</th><th>Lo explica el voltaje</th></tr></thead>
+      <tbody id="tabla"></tbody></table>
+    <p class="n3" style="margin-top:8px">Las columnas en azul claro son nuevas. "Antes" = lo que dice hoy la predicción con solo corriente. Potencia = √3·V·I (kVA) promedio en marcha del último día.</p>
+  </div>
+</section>
+
+<!-- =========================================================== 3. DETALLE DE UN MOTOR -->
+<section class="pant" id="v3">
+  <span class="marca">Maqueta · detalle de un motor (al dar clic) · datos de ejemplo</span>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h2>Motor 3 · VFD_D152</h2><p class="nota">Últimos 30 días · 26 días con datos · umbral amarillo 5.80 A · rojo 6.40 A</p></div>
+      <span class="pill">Sube · atención</span>
+    </div>
+    <div class="fila" style="margin-top:10px">
+      <div class="col" style="flex:1.35">
+        <h3>Corriente por día</h3><p class="n3">Puntos = cada día · gris = recta de hoy (solo corriente) · azul = corriente llevada al voltaje típico</p>
+        <div class="lienzo alto"><canvas id="gI"></canvas></div>
+      </div>
+      <div class="col">
+        <h3>Regresión múltiple <span class="nuevo">NUEVO</span></h3>
+        <div class="form" style="font-size:13.5px" id="ecu"></div>
+        <div class="kv" id="coef"></div>
+        <div class="caja-r" id="lectura"></div>
+      </div>
+    </div>
+    <div class="fila" style="margin-top:14px">
+      <div class="col"><h3>Voltaje por día <span class="nuevo">NUEVO</span></h3><p class="n3">Promedio en marcha · cambia con la velocidad de la línea</p><div class="lienzo"><canvas id="gV"></canvas></div></div>
+      <div class="col"><h3>Potencia por día <span class="nuevo">NUEVO</span></h3><p class="n3">kVA = √3·V·I · línea punteada = kW estimados con FP 0.82 (placa)</p><div class="lienzo"><canvas id="gP"></canvas></div></div>
+      <div class="col"><h3>Corriente contra voltaje <span class="nuevo">NUEVO</span></h3><p class="n3">Cada punto un día · más oscuro = más reciente</p><div class="lienzo"><canvas id="gS"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ---------- datos de ejemplo: la velocidad cambia por producto
+const N = 30, dias = [], V = [], I = [];
+const rnd = (s) => { const x = Math.sin(s * 91.7) * 43758.5; return x - Math.floor(x); };
+const gauss = (s) => (rnd(s) + rnd(s + 7) + rnd(s + 13) - 1.5) * 0.9;
+for (let d = 0; d < N; d++) {
+  if (d % 7 === 6 || d === 13 || d === 27) continue;                  // domingos y días sin datos
+  const v = (d < 11 ? 402 : d < 19 ? 446 : 424) + gauss(d) * 4;         // voltaje (velocidad)
+  const i = 4.70 + 0.021 * d + 0.0105 * (v - 400) + gauss(d + 50) * 0.16;
+  dias.push(d); V.push(v); I.push(i);
+}
+const n = dias.length, F = (d) => { const f = new Date(2026, 8, 30 + d); return f.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit" }); };
+// ---------- regresiones
+function ols(X, y) {           // X: filas con 1 al inicio
+  const k = X[0].length, A = Array.from({ length: k }, () => Array(k).fill(0)), b = Array(k).fill(0);
+  X.forEach((r, i) => { for (let a = 0; a < k; a++) { b[a] += r[a] * y[i]; for (let c = 0; c < k; c++) A[a][c] += r[a] * r[c]; } });
+  const inv = invertir(A), beta = inv.map((r) => r.reduce((s, x, j) => s + x * b[j], 0));
+  const res = y.map((yi, i) => yi - X[i].reduce((s, x, j) => s + x * beta[j], 0)), sse = res.reduce((s, e) => s + e * e, 0);
+  const s2 = sse / (y.length - k), ee = inv.map((r, j) => Math.sqrt(s2 * r[j])), m = y.reduce((s, x) => s + x, 0) / y.length;
+  return { beta, ee, r2: 1 - sse / y.reduce((s, x) => s + (x - m) ** 2, 0), sigma: Math.sqrt(s2) };
+}
+function invertir(M) { const k = M.length, A = M.map((r, i) => [...r, ...Array.from({ length: k }, (_, j) => +(i === j))]);
+  for (let i = 0; i < k; i++) { let p = i; for (let r = i + 1; r < k; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]];
+    const d = A[i][i]; for (let j = 0; j < 2 * k; j++) A[i][j] /= d;
+    for (let r = 0; r < k; r++) if (r !== i) { const f = A[r][i]; for (let j = 0; j < 2 * k; j++) A[r][j] -= f * A[i][j]; } }
+  return A.map((r) => r.slice(k)); }
+const s1 = ols(dias.map((d) => [1, d]), I), s2 = ols(dias.map((d, i) => [1, d, V[i]]), I);
+const corrDV = (() => { const md = dias.reduce((a, b) => a + b) / n, mv = V.reduce((a, b) => a + b) / n; let a = 0, b = 0, c = 0;
+  dias.forEach((d, i) => { a += (d - md) * (V[i] - mv); b += (d - md) ** 2; c += (V[i] - mv) ** 2; }); return a / Math.sqrt(b * c); })();
+const vif = 1 / (1 - corrDV ** 2);
+const ult = [...V].slice(-7).sort((a, b) => a - b), Vref = ult[3];
+const AM = 5.80, RO = 6.40, last = dias[n - 1];
+const enDias = (b0, b1, umbral, extra = 0) => (umbral - (b0 + b1 * last + extra)) / b1;
+const d1A = enDias(s1.beta[0], s1.beta[1], AM), d1R = enDias(s1.beta[0], s1.beta[1], RO);
+const d2A = enDias(s2.beta[0], s2.beta[1], AM, s2.beta[2] * Vref), d2R = enDias(s2.beta[0], s2.beta[1], RO, s2.beta[2] * Vref);
+const nf = (x, d = 2) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+const kva = (v, i) => Math.sqrt(3) * v * i / 1000;
+// ---------- tabla de tags
+const TAGS = [[1, 62, "D104"], [2, 64, "D127"], [3, 65, "D152"], [4, 69, "D3152"], [5, 70, "D3177"], [6, 66, "D177"], [7, 63, "D104B"], [8, 67, "D2152"], [9, 68, "D2177"]];
+document.getElementById("tags").innerHTML = TAGS.map(([m, id, v]) => `<tr><td>Motor ${m}</td><td class="mono">VFD_${v}:I.OutputVoltage</td><td>${id}</td><td class="mono">${v}</td><td class="mono">VFD_${v}:I.OutputCurrent ?</td></tr>`).join("");
+// ---------- tabla de motores (ejemplo)
+const M = [
+  ["Motor 3", I[n - 1], V[n - 1], `+${nf(s2.beta[1], 3)} A/día`, `sube · antes +${nf(s1.beta[1], 3)}`, `<span class="amb">${Math.round(d2A)} días</span><span class="sub">antes: ${Math.round(d1A)} días</span>`, `<span class="rojo">${Math.round(d2R)} días</span><span class="sub">antes: ${Math.round(d1R)} días</span>`, `${Math.round(100 * (1 - s2.beta[1] / s1.beta[1]))} %`],
+  ["Motor 5", 4.78, 431, "+0.019 A/día", "sube · antes +0.023", `<span class="pill">Ya está en amarillo</span>`, `<span class="rojo">24 días</span><span class="sub">antes: 20 días</span>`, "17 %"],
+  ["Motor 4", 2.13, 418, "−0.027 A/día", "baja · antes −0.026", "No se acerca", "No se acerca<span class='sub'>a bajo en 16 días (antes 15)</span>", "4 %"],
+  ["Motor 8", 3.70, 437, "+0.0009 A/día", "estable · antes +0.0038", "No se acerca<span class='sub'>antes: 234 días</span>", "No se acerca", `<span class="ok">76 %</span><span class="sub">era la velocidad</span>`],
+  ["Motor 1", 3.54, 402, "+0.010 A/día", "estable · antes +0.010", "No se acerca", "No se acerca", `<span class="n3">no aplica</span><span class="sub">velocidad casi fija</span>`],
+  ["Motor 7", 6.57, 425, "+0.0026 A/día", "sube · antes +0.0024", "más de 1 año", "más de 1 año", "−8 %"],
+];
+document.getElementById("tabla").innerHTML = M.map((r) => `<tr><td><b>${r[0]}</b></td><td class="n">${nf(r[1])} A</td><td class="n col-n">${Math.round(r[2])} V</td><td class="n col-n">${nf(kva(r[2], r[1]), 2)} kVA</td>
+  <td>${r[3]}<span class="sub">${r[4]}</span></td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join("") +
+  `<tr><td colspan="8" class="n3">… los 9 motores. "Lo explica el voltaje" = qué parte de la tendencia de hoy era por cambios de velocidad (b₁ simple contra b₁ ajustada).</td></tr>`;
+// ---------- detalle
+document.getElementById("ecu").innerHTML = `I = ${nf(s2.beta[0], 2)} + ${nf(s2.beta[1], 4)}·día + ${nf(s2.beta[2], 4)}·V`;
+const fila = (et, v, s) => `<span>${et}</span><b>${v}</b><span class="n3">${s}</span>`;
+document.getElementById("coef").innerHTML =
+  fila("Por día (al mismo voltaje)", `${nf(s2.beta[1], 4)} ± ${nf(2 * s2.ee[1], 4)} A`, `señal ÷ ruido ${nf(s2.beta[1] / s2.ee[1], 1)}×`) +
+  fila("Por volt", `${nf(s2.beta[2], 4)} ± ${nf(2 * s2.ee[2], 4)} A`, `señal ÷ ruido ${nf(s2.beta[2] / s2.ee[2], 1)}×`) +
+  fila("Solo corriente (hoy)", `${nf(s1.beta[1], 4)} A/día`, `R² ${nf(s1.r2, 2)}`) +
+  fila("R² con voltaje", nf(s2.r2, 2), `ruido ±${nf(s2.sigma, 2)} A (antes ±${nf(s1.sigma, 2)})`) +
+  fila("Voltaje típico", `${Math.round(Vref)} V`, "mediana de los últimos 7 días") +
+  fila("Traslape día–voltaje (VIF)", nf(vif, 1), vif < 5 ? "bien: se pueden separar" : "alto: no se pueden separar");
+document.getElementById("lectura").innerHTML = `A la misma velocidad la corriente sube <b>${nf(s2.beta[1], 3)} A por día</b>. La recta de hoy decía ${nf(s1.beta[1], 3)}:
+  <b>${Math.round(100 * (1 - s2.beta[1] / s1.beta[1]))} %</b> de esa subida era porque la línea corrió más rápido.<br>
+  Al voltaje típico (${Math.round(Vref)} V) llega a rojo en <b class="rojo">${Math.round(d2R)} días</b> (rango ${Math.round(enDias(s2.beta[0], s2.beta[1] + 2 * s2.ee[1], RO, s2.beta[2] * Vref))}–${Math.round(enDias(s2.beta[0], s2.beta[1] - 2 * s2.ee[1], RO, s2.beta[2] * Vref))}); con solo corriente decía ${Math.round(d1R)} días.
+  <span class="sub" style="margin-top:4px">Si cambian la velocidad, la corriente real será otra: la predicción es "a la velocidad de esta semana".</span>`;
+Chart.defaults.font.family = '"Segoe UI", system-ui, Arial'; Chart.defaults.font.size = 11; Chart.defaults.color = "#52514e";
+const lab = dias.map(F), grid = { color: "#ebeae6" };
+const base = (y) => ({ responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { grid, ticks: { callback: y } } } });
+const ajust = I.map((v, i) => v - s2.beta[2] * (V[i] - Vref));
+new Chart(gI, { type: "line", data: { labels: lab, datasets: [
+  { data: I, borderColor: "#9a9993", backgroundColor: "#9a9993", pointRadius: 2.5, showLine: false },
+  { data: ajust, borderColor: "#2a78d6", backgroundColor: "#2a78d6", pointRadius: 3, showLine: false },
+  { data: dias.map((d) => s1.beta[0] + s1.beta[1] * d), borderColor: "#9a9993", borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 },
+  { data: dias.map((d) => s2.beta[0] + s2.beta[1] * d + s2.beta[2] * Vref), borderColor: "#2a78d6", pointRadius: 0, borderWidth: 2 },
+  { data: dias.map(() => AM), borderColor: "#c9a227", borderDash: [2, 3], pointRadius: 0, borderWidth: 1 }] },
+  options: base((v) => nf(v, 1) + " A") });
+new Chart(gV, { type: "line", data: { labels: lab, datasets: [{ data: V, borderColor: "#4a3aa7", backgroundColor: "#4a3aa7", pointRadius: 2.5, borderWidth: 1.5, tension: 0 }] }, options: base((v) => Math.round(v) + " V") });
+new Chart(gP, { type: "line", data: { labels: lab, datasets: [
+  { data: V.map((v, i) => kva(v, I[i])), borderColor: "#2a78d6", backgroundColor: "#2a78d6", pointRadius: 2.5, borderWidth: 1.5 },
+  { data: V.map((v, i) => kva(v, I[i]) * 0.82), borderColor: "#86b6ef", borderDash: [4, 3], pointRadius: 0, borderWidth: 1.5 }] }, options: base((v) => nf(v, 1)) });
+new Chart(gS, { type: "scatter", data: { datasets: [{ data: V.map((v, i) => ({ x: v, y: I[i] })), pointRadius: 4,
+  backgroundColor: dias.map((_, i) => `rgba(42,120,214,${0.18 + 0.82 * i / (n - 1)})`) }] },
+  options: { ...base((v) => nf(v, 1) + " A"), scales: { x: { grid, ticks: { callback: (v) => v + " V" } }, y: { grid, ticks: { callback: (v) => nf(v, 1) + " A" } } } } });
+</script>
+</body></html>

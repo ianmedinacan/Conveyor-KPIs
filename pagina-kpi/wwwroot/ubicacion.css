@@ -1,0 +1,96 @@
+/* Menú de máquinas y pestaña Ubicación. El resto viene de app.css. */
+
+/* ---------------------------------------------------------------- menú de máquinas */
+/* body.en-menu = se ve el menú; si no, se ve la máquina (pestañas). */
+body:not(.en-menu) #menu-maq, body:not(.en-menu) .solo-menu { display: none !important; }
+body.en-menu .solo-maq, body.en-menu > .pestanas, body.en-menu > .sub-nav, body.en-menu > #tele-barra, body.en-menu > main { display: none !important; }
+
+.maq-nav { display: flex; align-items: center; gap: 8px; }
+.maq-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--borde); background: transparent; color: var(--texto-2); font: inherit; font-size: 13px; cursor: pointer; }
+.maq-btn svg { width: 15px; height: 15px; }
+.maq-btn:hover { background: var(--fondo); color: var(--texto); }
+.maq-sep { color: var(--texto-3); }
+
+.menu-maq { max-width: 1100px; margin: 0 auto; padding: 36px 24px 40px; }
+.menu-maq .nota-cab { margin: 4px 0 18px; }
+.maq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 360px)); gap: 14px; }
+.maq-card { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 18px;
+  display: flex; flex-direction: column; gap: 14px; color: inherit; text-decoration: none; }
+.maq-card:hover, .maq-card:focus-visible { border-color: var(--acento); outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 18%, transparent); }
+.maq-card h2 { font-size: 19px; }
+.maq-card-cab .pill { flex: none; max-width: 60%; }
+.maq-card-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.maq-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.maq-mini > div { background: var(--fondo); border-radius: 8px; padding: 8px 10px; }
+.maq-mini b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.maq-mini span { font-size: 12px; color: var(--texto-3); }
+.maq-secc { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+.maq-secc dt { color: var(--texto-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.maq-secc dd { margin: 0; color: var(--texto-2); }
+.maq-entrar { align-self: flex-start; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 8px; }
+
+/* ---------------------------------------------------------------- pestaña Ubicación */
+.ub-nombres { flex-direction: column; align-items: stretch; }
+.ub-nt td { vertical-align: middle; }
+.ub-nt th.c, .ub-nt td.c { text-align: center; }
+.ub-nt input[type=number], .ub-nt input[type=text] { font: inherit; color: var(--texto); background: var(--fondo);
+  border: 1px solid var(--borde); border-radius: 6px; padding: 4px 8px; height: 30px; }
+.ub-nt input[type=number] { width: 90px; }
+.ub-nt input[type=text] { width: 100%; min-width: 220px; }
+.ub-nt .btn-sec { height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+.ub-busca { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 8px; }
+.ub-in { display: flex; align-items: center; gap: 8px; background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: 8px; padding: 0 10px; height: 34px; flex: 1 1 260px; max-width: 380px; }
+.ub-in:focus-within { border-color: var(--acento); }
+.ub-in label { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+.ub-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; }
+.ub-in .cnt { font-size: 12px; color: var(--mal); white-space: nowrap; font-weight: 600; }
+.ub-chk { display: flex; gap: 6px; align-items: center; color: var(--texto-2); font-size: 12.5px; }
+.ub-ley { display: flex; gap: 8px 16px; align-items: center; font-size: 12.5px; color: var(--texto-2); flex-wrap: wrap; margin: 0 0 12px; }
+.ub-ley .chip { cursor: default; }
+
+.ub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ub-vacio { grid-column: 1 / -1; color: var(--texto-3); }
+.loc { background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; min-width: 0; position: relative; }
+.loc.vacia { opacity: .6; }
+.loc.con-hit { border-color: var(--mal); }
+.loc-cab { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.loc-cab > div:first-child { min-width: 0; flex: 1 1 auto; }
+.loc-cab > div:last-child { flex: none; }
+.loc-num { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-3); }
+.loc-nom { font-weight: 600; margin-top: 1px; overflow-wrap: break-word; }
+.loc-nom.sin { color: var(--texto-3); font-weight: 400; }
+.loc-cant { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; }
+.loc-sub { font-size: 12px; color: var(--texto-3); text-align: right; white-space: nowrap; }
+.etq { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 6px; margin-left: 6px;
+  background: color-mix(in srgb, var(--acento) 14%, transparent); color: var(--acento); vertical-align: 1px; text-transform: none; letter-spacing: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.chip { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--borde); color: var(--texto-3); background: transparent; font-family: inherit; line-height: 1.45; }
+.chip.mat { background: color-mix(in srgb, var(--acento) 15%, transparent); border-color: color-mix(in srgb, var(--acento) 45%, transparent); color: var(--acento); }
+.chip.sinjob { border-style: dashed; }
+.chip.hit { outline: 2px solid var(--mal); outline-offset: 1px; }
+.chip.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 35%, transparent); }
+.chip:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.loc-vacia { font-size: 12.5px; color: var(--texto-3); margin-top: 10px; }
+
+.ub-pop { position: absolute; z-index: 6; width: 280px; background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.18); padding: 12px 14px; font-size: 13px; }
+.ub-pop h4 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.ub-pop h4 button { border: 0; background: transparent; color: var(--texto-3); font-size: 16px; cursor: pointer; padding: 0 2px; }
+.ub-pop dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+.ub-pop dt { color: var(--texto-3); }
+.ub-pop dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .menu-maq { padding: 20px 16px 32px; }
+  .maq-grid { grid-template-columns: 1fr; }
+  .maq-btn { padding: 0 9px; }
+  .maq-btn-txt { display: none; }
+  .barra { flex-wrap: wrap; gap: 8px 12px; }
+  .ub-in { max-width: none; }
+  .ub-grid { grid-template-columns: 1fr; }
+}

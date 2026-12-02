@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor DJ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Roboto, sans-serif; background: #14161a; color: #e8e8e8;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  main { width: 100%; max-width: 520px; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  p { color: #7a848f; font-size: 14px; margin-bottom: 22px; }
+  a { display: block; background: #1c1f24; border: 1px solid #2c3138; border-radius: 8px;
+      padding: 16px 18px; margin-bottom: 10px; color: #e8e8e8; text-decoration: none; }
+  a:hover { border-color: #58a6ff; }
+  a b { display: block; font-size: 16px; font-weight: 600; }
+  a span { font-size: 13px; color: #7a848f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Monitor DJ — Planos HICH</h1>
+  <p>Elige qué quieres ver.</p>
+  <a href="tablero.html?estacion=1"><b>Tablero — Estación 1</b><span>Plano y color del carrito en la estación 1</span></a>
+  <a href="tablero.html?estacion=2"><b>Tablero — Estación 2</b><span>Plano y color del carrito en la estación 2</span></a>
+  <a href="etiquetas.html?estacion=1"><b>Etiquetas — Estación 1</b><span>Imprimir etiquetas del carrito escaneando el EID</span></a>
+  <a href="etiquetas.html?estacion=2"><b>Etiquetas — Estación 2</b><span>Imprimir etiquetas del carrito escaneando el EID</span></a>
+  <a href="errores.html"><b>Estado y errores</b><span>PLC, HICH y registro de DJ sin plano</span></a>
+</main>
+</body>
+</html>

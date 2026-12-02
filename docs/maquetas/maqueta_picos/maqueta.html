@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Picos y variabilidad</title>
+<script src="lib/chart.umd.min.js"></script><script src="datos.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--az2:#86b6ef;--na:#eb6834;--rojo:#c0392b;--amb:#9a6400}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1300px;margin:0 auto;padding:22px 26px 26px}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h2{font-size:15.5px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 2px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.nuevo{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.tile{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:10px 12px;border-left:4px solid var(--borde)}
+.tile.at{border-left-color:var(--rojo)}.tile.in{border-left-color:var(--az)}
+.tile .l{font-size:12px;color:var(--tx2)}.tile .v{font-size:24px;font-weight:600;margin:2px 0}.tile .s{font-size:11.5px;color:var(--tx3)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:bottom}
+td b{white-space:nowrap}td{padding:7px 8px;border-bottom:1px solid var(--rej);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+.est{display:inline-block;font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.est.sube{background:#fdecea;color:#9b2a1f}.est.estable{background:#f0efec;color:#52514e}
+.sp{width:120px;height:30px}
+.tramo{display:inline-block;font-size:11px;border:1px solid var(--borde);border-radius:4px;padding:0 6px;color:var(--tx2);background:#fff}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:5px 11px;font-size:12px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tres{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.lienzo{position:relative;height:220px}.lienzo.b{height:190px}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ev td{font-size:12px;padding:5px 8px}
+.rojo{color:var(--rojo);font-weight:600}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 12px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:10px}
+.ley{display:flex;gap:14px;font-size:11.5px;color:var(--tx2);margin:2px 0 4px}.ley i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:4px}
+.leyenda{margin-top:10px;font-size:11.8px;color:var(--tx2);line-height:1.6;background:#f5f9fe;border:1px solid #d9e6f7;border-radius:8px;padding:10px 14px}
+.leyenda b{color:var(--tx)}
+</style></head><body>
+
+<!-- ============================================== 1. BLOQUE NUEVO EN TENDENCIAS -->
+<section class="pant" id="p1">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Tendencias · datos reales del 1 al 29 oct</span>
+  <div class="panel">
+    <div class="cab">
+      <div><h2>Picos y variabilidad de los motores <span class="nuevo">NUEVO</span></h2>
+        <p class="nota">Lo que el promedio del día no deja ver: qué tan pareja corre la corriente, sus picos y los arranques. Lecturas de cada segundo, solo en marcha. Va debajo de «Corriente de motores»; la predicción actual no cambia.</p></div>
+      
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <table>
+      <thead><tr><th>Motor</th><th>Variabilidad<span class="sub">desv. de la corriente en marcha</span></th><th>Tendencia de la variabilidad</th><th class="n">Pico en marcha<span class="sub">máximo del periodo</span></th><th class="n">Pico de arranque<span class="sub">máximo · veces el promedio</span></th><th class="n">Min. arriba del amarillo</th><th class="n">Arranques<span class="sub">por hora en marcha</span></th><th>Eventos</th><th>Avisó antes que el promedio</th></tr></thead>
+      <tbody id="tabla"></tbody></table>
+    <div class="leyenda">
+      <b>Variabilidad</b>: desviación estándar de la corriente mientras el motor está en marcha (sin los primeros segundos de cada arranque). Si sube con el promedio estable, la corriente se está volviendo irregular: cadena con puntos duros, falta de lubricación, balero o alineación.
+      · <b>Tendencia</b>: misma prueba que el resto de la pestaña (señal ÷ ruido ≥ 2 = real). No hay umbral, así que no dice «días para llegar».
+      · <b>Evento</b>: día con minutos arriba del amarillo, un pico en marcha ≥ 1.4 × el promedio del día o un pico de arranque ≥ 1.8 × el promedio.
+      · <b>Avisó antes</b>: primer día en que el indicador salió de su rango normal (promedio + 3 desviaciones de la primera semana).
+    </div>
+  </div>
+</section>
+
+<!-- ============================================== 2. DETALLE DE UN MOTOR -->
+<section class="pant" id="p2">
+  <span class="marca">Maqueta · detalle al dar clic en un motor · datos reales del 1 al 29 oct</span>
+  <div class="panel">
+    <div class="cab"><div><h2>Motor 4 · picos y variabilidad</h2><p class="nota" id="m4sub"></p></div><span class="est sube">Variabilidad sube · atención</span></div>
+    <div class="dos" style="margin-top:10px">
+      <div><h3>Variabilidad por día</h3><p class="n3">Puntos = cada día · línea = tendencia · banda = ruido</p><div class="lienzo"><canvas id="cV"></canvas></div></div>
+      <div><h3>Picos por día</h3>
+        <div class="ley"><span><i style="background:#0b0b0b"></i>Pico en marcha</span><span><i style="background:#2a78d6"></i>Pico de arranque</span><span><i style="background:#9a9993"></i>Promedio del día</span><span><i style="background:#c9a227"></i>Amarillo</span></div>
+        <div class="lienzo"><canvas id="cP"></canvas></div></div>
+    </div>
+    <div class="tres" style="margin-top:14px">
+      <div><h3>Eventos del periodo</h3><table class="ev"><thead><tr><th>Día</th><th class="n">Promedio</th><th class="n">Pico en marcha</th><th class="n">Pico de arranque</th><th class="n">Min. arriba del amarillo</th><th>Qué pasó</th></tr></thead><tbody id="ev"></tbody></table></div>
+      <div><h3>Lectura</h3><div class="caja-r" id="lect"></div>
+        <p class="n3" style="margin-top:8px">Con la bitácora: si se registra un mantenimiento, aquí sale «antes → después» de la variabilidad y de los picos, igual que ya sale para la corriente.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+// [dia, prom, desv, pico, pico_arranque, min_amarillo, arranques, horas]
+const M = Object.fromEntries(Object.entries(DATOS).map(([k, v]) => [k, v.map(([dia, pr, de, pi, pa, am, ar, h]) => ({ dia, pr, de, pi, pa, am, ar, h, x: (new Date(dia) - new Date("2026-10-01")) / 864e5 }))]));
+const nf = (x, d = 2) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+const dc = (s) => s.slice(8, 10) + "/" + s.slice(5, 7);
+function recta(x, y) { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0; x.forEach((xi, i) => { sxy += (xi - mx) * (y[i] - my); sxx += (xi - mx) ** 2; });
+  const m = sxy / sxx, b = my - m * mx, e = y.map((yi, i) => yi - (b + m * x[i])), s = Math.sqrt(e.reduce((a, v) => a + v * v, 0) / (n - 2));
+  return { m, b, s, t: m / (s / Math.sqrt(sxx)) }; }
+const aviso = (v) => { const b = v.slice(0, 6), mu = b.reduce((a, c) => a + c) / 6, sd = Math.sqrt(b.reduce((a, c) => a + (c - mu) ** 2, 0) / 5); const i = v.findIndex((x, j) => j >= 6 && x > mu + 3 * sd); return i; };
+const evento = (r) => r.am > 0 || r.pi >= 1.4 * r.pr || r.pa >= 1.8 * r.pr;
+const A = {};
+for (const [k, d] of Object.entries(M)) {
+  const x = d.map((r) => r.x), t3 = Math.floor(d.length / 3);
+  const rv = recta(x, d.map((r) => r.de));
+  const ini = d.slice(0, t3).reduce((a, r) => a + r.de, 0) / t3, fin = d.slice(-t3).reduce((a, r) => a + r.de, 0) / t3;
+  const ip = aviso(d.map((r) => r.pr)), iv = aviso(d.map((r) => r.de)), ii = aviso(d.map((r) => r.pi));
+  const mp = d.reduce((a, r) => (r.pa / r.pr > a.pa / a.pr ? r : a));
+  A[k] = { rv, ini, fin, sube: rv.t >= 2 && rv.m > 0, pico: Math.max(...d.map((r) => r.pi)), diaPico: d.find((r) => r.pi === Math.max(...d.map((q) => q.pi))).dia,
+    parr: mp.pa, parrX: mp.pa / mp.pr, diaParr: mp.dia, am: d.reduce((a, r) => a + r.am, 0), arh: d.reduce((a, r) => a + r.ar, 0) / d.reduce((a, r) => a + r.h, 0),
+    ev: d.filter(evento), ip, iv, ii, d };
+}
+// ---------- tiles
+const sub = Object.values(A).filter((a) => a.sube).length, nev = Object.values(A).reduce((s, a) => s + a.ev.length, 0);
+const topM = Object.entries(A).sort((a, b) => b[1].parrX - a[1].parrX)[0];
+tiles.innerHTML = `
+  <div class="tile at"><div class="l">Variabilidad en aumento</div><div class="v">${sub} de 9</div><div class="s">motores con tendencia real (señal ÷ ruido ≥ 2)</div></div>
+  <div class="tile at"><div class="l">Eventos de picos</div><div class="v">${nev}</div><div class="s">días con picos o minutos arriba del amarillo · ${Object.values(A).filter((a) => a.ev.length).length} motores</div></div>
+  <div class="tile at"><div class="l">Mayor pico de arranque</div><div class="v">${nf(topM[1].parr)} A</div><div class="s">Motor ${topM[0]} · ${nf(topM[1].parrX, 1)} × su promedio · ${dc(topM[1].diaParr)}</div></div>
+  <div class="tile in"><div class="l">Pico en marcha más alto</div><div class="v">${nf(Math.max(...Object.values(A).map((a) => a.pico)))} A</div><div class="s">Motor ${Object.entries(A).sort((x, y) => y[1].pico - x[1].pico)[0][0]} · fuera de los segundos de arranque</div></div>`;
+// ---------- tabla
+tabla.innerHTML = Object.entries(A).map(([k, a]) => {
+  const av = (i, n) => (i >= 0 ? `${n} ${dc(a.d[i].dia)}` : null);
+  const avs = [av(a.ii, "pico"), av(a.iv, "variab."), av(a.ip, "promedio")].filter(Boolean);
+  const pri = [a.ii, a.iv].filter((v) => v >= 0), antes = pri.length && (a.ip < 0 || Math.min(...pri) < a.ip), igual = pri.length && a.ip >= 0 && Math.min(...pri) === a.ip;
+  return `<tr><td><b>Motor ${k}</b></td>
+    <td>${nf(a.fin * 1000, 1)} mA<span class="sub">inicio ${nf(a.ini * 1000, 1)} mA · ${a.fin >= a.ini ? "+" : ""}${Math.round((a.fin / a.ini - 1) * 100)} %</span></td>
+    <td><span class="est ${a.sube ? "sube" : "estable"}">${a.sube ? "▲ Sube" : "— Estable"}</span><span class="sub">señal ÷ ruido ${nf(a.rv.t, 1)}×</span><canvas class="sp" data-k="${k}"></canvas></td>
+    <td class="n">${a.pico >= 1.4 * a.d[0].pr ? `<span class="rojo">${nf(a.pico)} A</span>` : nf(a.pico) + " A"}<span class="sub">${dc(a.diaPico)}</span></td>
+    <td class="n">${a.parrX >= 1.8 ? `<span class="rojo">${nf(a.parr)} A</span>` : nf(a.parr) + " A"}<span class="sub">${nf(a.parrX, 1)} × · ${dc(a.diaParr)}</span></td>
+    <td class="n">${a.am > 0 ? `<span class="rojo">${nf(a.am, 1)}</span>` : "0"}</td>
+    <td class="n">${nf(a.arh, 1)}</td>
+    <td>${a.ev.length ? `<b>${a.ev.length}</b> día${a.ev.length > 1 ? "s" : ""}<span class="sub">${a.ev.slice(-3).map((r) => dc(r.dia)).join(", ")}</span>` : "<span class='n3'>ninguno</span>"}</td>
+    <td>${antes ? "<b>Sí</b>" : igual ? "Mismo día" : avs.length ? "No" : "<span class='n3'>sin avisos</span>"}<span class="sub">${avs.join(" · ") || "–"}</span></td></tr>`;
+}).join("");
+Chart.defaults.font.family = '"Segoe UI", system-ui, Arial'; Chart.defaults.font.size = 11; Chart.defaults.color = "#52514e"; Chart.defaults.animation = false;
+document.querySelectorAll(".sp").forEach((c) => { const a = A[c.dataset.k];
+  new Chart(c, { type: "line", data: { labels: a.d.map((r) => r.dia), datasets: [{ data: a.d.map((r) => r.de * 1000), borderColor: a.sube ? "#c0392b" : "#7a7974", borderWidth: 1.4, pointRadius: 0 }] },
+    options: { responsive: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } } } }); });
+// ---------- detalle motor 4
+const a4 = A["4"], d4 = a4.d, lab = d4.map((r) => dc(r.dia)), AM4 = 4.13;
+m4sub.textContent = `22 días con datos · variabilidad ${nf(a4.ini * 1000, 0)} → ${nf(a4.fin * 1000, 0)} mA (+${Math.round((a4.fin / a4.ini - 1) * 100)} %) · señal ÷ ruido ${nf(a4.rv.t, 1)}×`;
+const base = (fy) => ({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 9 } }, y: { grid: { color: "#ebeae6" }, ticks: { callback: fy } } } });
+new Chart(cV, { type: "line", data: { labels: lab, datasets: [
+  { data: d4.map((r) => (a4.rv.b + a4.rv.m * r.x + a4.rv.s) * 1000), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(42,120,214,.12)", fill: "+1" },
+  { data: d4.map((r) => (a4.rv.b + a4.rv.m * r.x - a4.rv.s) * 1000), borderWidth: 0, pointRadius: 0 },
+  { data: d4.map((r) => (a4.rv.b + a4.rv.m * r.x) * 1000), borderColor: "#2a78d6", borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
+  { data: d4.map((r) => r.de * 1000), borderColor: "#c0392b", backgroundColor: "#c0392b", borderWidth: 1.6, pointRadius: 2.5 }] }, options: base((v) => v + " mA") });
+new Chart(cP, { type: "line", data: { labels: lab, datasets: [
+  { data: d4.map((r) => r.pi), borderColor: "#0b0b0b", backgroundColor: "#0b0b0b", borderWidth: 1.5, pointRadius: 2.5 },
+  { data: d4.map((r) => r.pa), borderColor: "#2a78d6", backgroundColor: "#2a78d6", borderWidth: 1.5, pointRadius: 2.5 },
+  { data: d4.map((r) => r.pr), borderColor: "#9a9993", borderWidth: 1.5, pointRadius: 0 },
+  { data: d4.map(() => AM4), borderColor: "#c9a227", borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0 }] }, options: base((v) => nf(v, 1) + " A") });
+const que = (r) => [r.am > 0 ? `${nf(r.am, 1)} min arriba del amarillo` : null, r.pa >= 1.8 * r.pr ? `arranque ${nf(r.pa / r.pr, 1)} × el promedio` : null, r.pi >= 1.4 * r.pr ? `pico ${nf(r.pi / r.pr, 1)} × en marcha` : null].filter(Boolean).join(" · ");
+ev.innerHTML = a4.ev.map((r) => `<tr><td>${dc(r.dia)}</td><td class="n">${nf(r.pr)} A</td><td class="n">${nf(r.pi)} A</td><td class="n">${r.pa >= 1.8 * r.pr ? `<span class="rojo">${nf(r.pa)} A</span>` : nf(r.pa) + " A"}</td><td class="n">${r.am ? `<span class="rojo">${nf(r.am, 1)}</span>` : "0"}</td><td>${que(r)}</td></tr>`).join("");
+lect.innerHTML = `Desde el <b>08/10</b> la corriente del motor 4 se volvió irregular: la variabilidad pasó de ${nf(a4.ini * 1000, 0)} a ${nf(a4.fin * 1000, 0)} mA.
+  El peor día fue el <b>22/10</b>: arrancó con <b class="rojo">7.03 A</b> (2.0 × su promedio) y estuvo <b>2.8 min</b> arriba del amarillo.
+  Del 26/10 en adelante bajó, pero sigue arriba de su primera semana. El promedio del día solo llegó a 3.44 A.`;
+</script>
+</body></html>

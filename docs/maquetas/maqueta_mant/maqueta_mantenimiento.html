@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Mantenimiento por horas y salud de quemadores</title>
+<script src="lib/chart.umd.min.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--rojo:#c0392b;--amb:#9a6400;--ver:#178a6e}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1300px;margin:0 auto;padding:22px 26px 26px}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h2{font-size:16px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 4px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.nuevo{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.subnav{display:flex;gap:22px;border-bottom:1px solid var(--borde);margin:-4px 0 14px;padding:0 4px;font-size:13.5px;color:var(--tx2)}
+.subnav span{padding:8px 2px}.subnav .on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--az)}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:5px 12px;font-size:12.5px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+.btn{display:inline-block;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--az);color:#fff}
+.btn2{display:inline-block;border:1px solid var(--borde);border-radius:6px;padding:5px 11px;font-size:12.5px;background:#fff}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--az);color:var(--az);font-weight:700;font-size:12px;vertical-align:1px;margin-left:6px}
+.aviso{background:#fdecea;border:1px solid #f3c7c1;color:#7d2219;border-radius:8px;padding:9px 13px;margin:12px 0;font-size:12.8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.mt{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.mt .l{font-size:12px;color:var(--tx2)}.mt .v{font-size:17px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:12.8px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:bottom}
+td{padding:7px 8px;border-bottom:1px solid var(--rej);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+tr.sel td{background:#eef4fc}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--az)}
+.sem{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.sem.r{background:var(--rojo)}.sem.a{background:#d29a00}.sem.v{background:#3aa57f}.sem.g{background:#b9b7b1}
+.est{display:inline-block;font-size:11.5px;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.est.sube{background:#fdecea;color:#9b2a1f}.est.estable{background:#f0efec;color:#52514e}.est.baja{background:#e6f4ee;color:#11684f}.est.int{background:#e8f0fb;color:#1d5aa6}
+.conf{font-size:11px;color:var(--tx3);margin-left:6px}
+.rojo{color:var(--rojo);font-weight:600}.amb{color:var(--amb);font-weight:600}
+canvas.sp{width:110px;height:28px;display:block}
+.cola{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 12px;border:1px dashed var(--borde);border-radius:8px;font-size:12.5px;color:var(--tx2)}
+/* ficha */
+.fcab{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.kpis{display:flex;gap:0;margin-top:10px;border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.kpis div{flex:1;padding:8px 12px;border-left:1px solid var(--rej)}.kpis div:first-child{border-left:0}
+.kpis .l{font-size:11.5px;color:var(--tx2)}.kpis .v{font-size:16px;font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--borde);margin:14px 0 12px}
+.tabs span{padding:7px 14px;font-size:13px;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .on{color:var(--tx);font-weight:600;border-bottom-color:var(--az)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#f5f9fe;border:1px solid #d9e6f7;border-radius:8px;padding:9px 12px}
+.sel-f{border:1px solid #9cbfe9;background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;min-width:360px;display:inline-flex;justify-content:space-between;gap:8px}
+.chip{font-size:11.5px;border:1px solid var(--borde);background:#fff;border-radius:12px;padding:2px 9px;color:var(--tx2)}
+.lienzo{position:relative;height:290px;margin-top:10px}.lienzo.m{height:210px}.lienzo.s{height:170px}
+.dos{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:12px}.dos2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.comp td:first-child{color:var(--tx2)}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:10px 13px;border-radius:0 6px 6px 0;font-size:12.8px;line-height:1.55}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.8px;color:var(--tx2);margin-top:6px}.ley i{display:inline-block;width:16px;height:3px;vertical-align:3px;margin-right:5px}
+.lista-c{font-size:12px;color:var(--tx2);margin:6px 0 0;padding-left:18px}
+.evb{display:inline-block;border:1px solid var(--borde);background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;margin-right:6px}.evb.on{border-color:var(--az);box-shadow:0 0 0 2px #cfe0f6;font-weight:600}
+/* celular */
+.tel{width:390px;margin:0 auto;background:var(--fondo);border:10px solid #222;border-radius:30px;padding:14px 12px;height:760px;overflow:hidden}
+.tc{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:9px;border-left:4px solid var(--borde)}
+.tc.r{border-left-color:var(--rojo)}.tc.a{border-left-color:#d29a00}.tc.v{border-left-color:#3aa57f}.tc.g{border-left-color:#b9b7b1}
+.tc .f{display:flex;justify-content:space-between;align-items:baseline}.tc b{font-size:14px}.tc .v2{font-size:18px;font-weight:600}
+/* reporte */
+.hoja{background:#fff;border:1px solid var(--borde);width:1120px;margin:14px auto 0;padding:34px 44px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hoja h2{font-size:21px}.hoja .lin{border-bottom:1.5px solid #222;padding-bottom:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end}
+.hoja .kv{display:grid;grid-template-columns:200px 1fr;gap:5px 10px;font-size:13.5px}.hoja .kv span:nth-child(odd){color:var(--tx2)}.hoja .kv span:nth-child(even){font-weight:600}
+.hoja h4{font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 8px;font-weight:600}
+.hoja .ref{border-left:4px solid #888;padding:6px 14px;font-size:13.5px;line-height:1.55;margin-top:14px}
+.opc label{display:block;margin:7px 0;font-size:14px}.opc .sub2{margin:2px 0 6px 26px;color:var(--tx3);font-size:12.5px}
+.rad{margin:6px 0 4px 26px;font-size:13.5px;display:flex;gap:18px}
+.marcob{border:2px dashed var(--az);border-radius:10px;padding:6px 10px;margin:6px -10px}
+</style></head><body>
+
+<style>
+.bar{position:relative;height:9px;border-radius:5px;background:#ecebe7;overflow:hidden;margin:4px 0 2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#3aa57f}
+.bar i.a{background:#d29a00}.bar i.r{background:var(--rojo)}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#555;left:100%}
+.mx td{vertical-align:top;min-width:150px}.mx td:first-child{min-width:110px}
+.hv{font-size:12.5px;font-variant-numeric:tabular-nums}.hv .s{display:block;color:var(--tx3);font-size:11px}
+.dlg{width:760px;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:18px 20px;margin:6px auto}
+.inp{display:inline-block;border:1px solid #c9c7c1;border-radius:6px;padding:3px 8px;min-width:70px;text-align:right;background:#fff;font-variant-numeric:tabular-nums}
+.inp.vacio{color:#aaa}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chip2{display:inline-block;font-size:11px;border-radius:10px;padding:0 7px;background:#f0efec;color:#52514e}
+.kv2{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:12.5px}.kv2 span:nth-child(odd){color:var(--tx2)}
+.lienzo.qq{height:210px}
+.tabs2{display:flex;gap:18px;border-bottom:1px solid var(--borde);margin:-4px 0 12px;font-size:13.5px;color:var(--tx2);padding:0 4px}.tabs2 span{padding:7px 2px}.tabs2 .on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--az)}
+</style></head><body>
+
+<!-- ============================================== M1. TENDENCIAS: COLUMNA «PRÓXIMO MANTENIMIENTO» -->
+<section class="pant" id="m1">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Tendencias · la tabla de motores con una columna nueva · datos de ejemplo</span>
+  <div class="panel">
+    <h3>Motores: ¿cuál necesita atención y cuándo?</h3>
+    <table>
+      <thead><tr><th>Motor</th><th class="n">Hoy</th><th>¿Cómo va la corriente?</th><th>Llega a rojo</th><th>Variabilidad</th><th>Próximo mantenimiento por horas <span class="nuevo">NUEVO</span><span class="sub">horas en marcha desde el último</span></th></tr></thead>
+      <tbody id="t1"></tbody>
+    </table>
+    <p class="n3" style="margin-top:8px">«Próximo mantenimiento» = el que está más cerca de su intervalo (de los que tienen intervalo definido). Rojo = ya pasó su intervalo · ámbar = le falta menos del 10 % · la fecha usa las horas que trabajó cada motor por día en las últimas 4 semanas.</p>
+  </div>
+</section>
+
+<!-- ============================================== M2. PANEL «MANTENIMIENTO POR HORAS DE MARCHA» -->
+<section class="pant" id="m2">
+  <span class="marca">Maqueta · Tendencias · panel nuevo debajo de la tabla de motores</span>
+  <div class="panel">
+    <div class="cab"><div><h2>Mantenimiento por horas de marcha <span class="nuevo">NUEVO</span></h2>
+      <p class="nota">Horas que ha trabajado cada motor desde el último cambio de cada tipo (bitácora), contra su intervalo. Un cambio de «toda la línea» cuenta para todos los motores.</p></div>
+      <span class="btn2">Intervalos…</span></div>
+    <table class="mx" style="margin-top:10px">
+      <thead><tr><th>Motor</th><th>Lubricación de cadena<span class="sub">cada 400 h</span></th><th>Baleros en curvas<span class="sub">cada 3 000 h</span></th><th>Baleros del motor<span class="sub">cada 8 000 h</span></th><th>Revisión de tensión<span class="sub">cada 1 000 h</span></th><th class="n">Horas por día<span class="sub">últimas 4 semanas</span></th></tr></thead>
+      <tbody id="t2"></tbody>
+    </table>
+    <p class="n3" style="margin-top:8px">Barra = horas en marcha desde el último cambio ÷ intervalo (la raya es el 100 %). «Sin registro» = ese tipo nunca se ha registrado para el motor: la cuenta empieza al registrarlo. Las horas en marcha son las mismas de Tendencias (corriente arriba del umbral de marcha).</p>
+  </div>
+</section>
+
+<!-- ============================================== M3. INTERVALOS -->
+<section class="pant" id="m3" style="width:900px">
+  <span class="marca">Maqueta · botón «Intervalos…» (solo en la compu de la página, como la bitácora)</span>
+  <div class="dlg">
+    <h3>Intervalos de mantenimiento por horas de marcha</h3>
+    <p class="nota" style="margin-bottom:10px">Escribe cada cuántas horas en marcha toca cada tipo de cambio. Vacío = ese tipo no lleva intervalo (solo se anota). Aplica a todos los motores.</p>
+    <table><thead><tr><th>Tipo de cambio (bitácora)</th><th class="n">Intervalo</th><th class="n">Observado en la bitácora<span class="sub">horas entre cambios del mismo tipo</span></th></tr></thead>
+      <tbody>
+        <tr><td>Lubricación de cadena</td><td class="n"><span class="inp">400</span> h</td><td class="n">380 h <span class="sub">promedio de 6 cambios · 290 a 470 h</span></td></tr>
+        <tr><td>Cambio de baleros en curvas</td><td class="n"><span class="inp">3 000</span> h</td><td class="n"><span class="n3">1 solo cambio: aún no hay promedio</span></td></tr>
+        <tr><td>Baleros del motor</td><td class="n"><span class="inp">8 000</span> h</td><td class="n"><span class="n3">sin cambios registrados</span></td></tr>
+        <tr><td>Revisión de tensión de cadena</td><td class="n"><span class="inp">1 000</span> h</td><td class="n">960 h <span class="sub">promedio de 3 cambios</span></td></tr>
+        <tr><td>Cambio de cadena</td><td class="n"><span class="inp vacio">—</span> h</td><td class="n"><span class="n3">sin cambios registrados</span></td></tr>
+        <tr><td colspan="3" class="n3">… los 38 tipos de la bitácora, agrupados como en «Registrar cambio»</td></tr>
+      </tbody></table>
+    <p class="nota" style="margin-top:10px">Se guarda en C:\KpiConveyor\intervalos_mantenimiento.json. Con la clave, si hay.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><span class="btn2">Cancelar</span><span class="btn">Guardar</span></div>
+  </div>
+</section>
+
+<!-- ============================================== M4. GAT · SALUD DE QUEMADORES -->
+<section class="pant" id="m4">
+  <span class="marca">Maqueta · Mantenimiento › GAT › Curado · sección nueva debajo de «Temperatura por zona» · datos de ejemplo</span>
+  <div class="tabs2"><span>Secado</span><span class="on">Curado</span><span>Gas</span></div>
+  <div class="panel">
+    <div class="cab"><div><h2>Salud de quemadores <span class="nuevo">NUEVO</span></h2>
+      <p class="nota">Por día, solo con el quemador activo: cuánto tiene que abrir la válvula para sostener la temperatura, qué tan fuerte es la llama y cómo encienden. Tendencia con la misma prueba que Tendencias (95 %).</p></div>
+      <div class="seg"><span>15 días</span><span class="on">30 días</span><span>60 días</span><span>90 días</span></div></div>
+    <table style="margin-top:10px">
+      <thead><tr><th>Quemador</th><th class="n">Válvula para sostener<span class="sub">% en régimen · últimos 7 días</span></th><th>Tendencia de la válvula</th>
+        <th class="n">Llama principal<span class="sub">% activo · 7 días</span></th><th class="n">Llama piloto<span class="sub">% · 7 días</span></th><th>Tendencia de la llama</th>
+        <th class="n">Encendidos<span class="sub">por día</span></th><th class="n">Encendidos cortos<span class="sub">menos de 2 min · 30 días</span></th><th class="n">Bajadas de llama<span class="sub">activo y llama &lt; 20 %</span></th></tr></thead>
+      <tbody id="t4"></tbody>
+    </table>
+    <p class="n3" style="margin-top:8px"><b>En régimen</b> = quemador activo y la temperatura de su zona a ±15° del set point (fuera de arranques y cambios de set point). <b>Encendido corto</b> = pasó a activo y se apagó en menos de 2 minutos: posible disparo por falla de llama. <b>Bajada de llama</b> = estando activo, la llama principal bajó de 20 % por más de 10 s. Rojo = tendencia real en la dirección mala o eventos que se repiten.</p>
+  </div>
+</section>
+
+<!-- ============================================== M5. DETALLE DE UN QUEMADOR -->
+<section class="pant" id="m5">
+  <span class="marca">Maqueta · clic en un quemador: sus gráficas por día</span>
+  <div class="panel">
+    <div class="cab"><div><h2>Quemador 5 · salud</h2><p class="nota">Zona 5 · set point 195° · 30 días · 27 días con el quemador activo</p></div><span class="est sube">▲ Válvula sube · atención</span></div>
+    <div class="qgrid" style="margin-top:10px">
+      <div><h3>Válvula para sostener la temperatura (% en régimen)</h3><div class="lienzo qq"><canvas id="gv"></canvas></div>
+        <div class="ley"><span><i style="background:#c0392b"></i>Promedio del día</span><span><i style="height:0;border-top:2px dashed #555"></i>Tendencia</span><span><i style="background:#9a9993"></i>Set point (eje derecho)</span></div></div>
+      <div><h3>Intensidad de la llama (% con el quemador activo)</h3><div class="lienzo qq"><canvas id="gl"></canvas></div>
+        <div class="ley"><span><i style="background:#eb6834"></i>Llama principal</span><span><i style="background:#d29a00"></i>Llama piloto</span><span><i style="height:0;border-top:2px dashed #555"></i>Tendencia</span></div></div>
+      <div><h3>Encendidos por día</h3><div class="lienzo qq"><canvas id="ge"></canvas></div>
+        <div class="ley"><span><i style="background:#2a78d6"></i>Normales</span><span><i style="background:#c0392b"></i>Cortos (menos de 2 min)</span></div></div>
+      <div><h3>Lectura</h3><div class="caja-r" id="lect"></div>
+        <div class="kv2" style="margin-top:10px">
+          <span>Válvula en régimen</span><span>48 → 56 % en 30 días (+0.27 puntos por día · Seguro)</span>
+          <span>Llama principal</span><span>72 → 70 % (Estable)</span>
+          <span>Llama piloto</span><span>66 → 51 % (▼ Baja · Seguro)</span>
+          <span>Encendidos cortos</span><span>4 en 30 días (los otros quemadores: 0 a 1)</span>
+          <span>Cambios en la bitácora</span><span>ninguno en el periodo</span></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+function rnd(s) { let x = Math.sin(s) * 10000; return x - Math.floor(x); }
+const nf = (x, d = 0) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+// ---------- M1
+const T1 = [
+  ["r", "Motor 3", "6.36 A", "sube", "+0.16 A por semana", "~21 días", "Sube", ["r", "Lubricación de cadena", 430, 400, "vencido hace 30 h"]],
+  ["r", "Motor 5", "4.89 A", "sube", "+0.14 A por semana", "~17 días", "Sube", ["a", "Lubricación de cadena", 372, 400, "faltan 28 h · ≈ 3 nov"]],
+  ["a", "Motor 8", "3.70 A", "sube", "+0.02 A por semana", "más de 1 año", "Sube", ["", "Revisión de tensión", 610, 1000, "faltan 390 h · ≈ 24 nov"]],
+  ["g", "Motor 4", "2.12 A", "int", "", "recién intervenido", "Sube", ["", "Lubricación de cadena", 165, 400, "faltan 235 h · ≈ 15 nov"]],
+  ["v", "Motor 1", "3.52 A", "estable", "sin tendencia clara", "No se acerca", "Estable", ["", "Lubricación de cadena", 240, 400, "faltan 160 h · ≈ 11 nov"]],
+  ["v", "Motor 2", "3.94 A", "estable", "sin tendencia clara", "No se acerca", "Sube", ["", "Lubricación de cadena", 240, 400, "faltan 160 h · ≈ 11 nov"]],
+];
+const EST = { sube: ["sube", "▲ Sube"], estable: ["estable", "Estable"], int: ["int", "🔧 Recién intervenido"] };
+const barra = (h, iv, c) => `<div class="bar"><i class="${c}" style="width:${Math.min(100, (100 * h) / iv)}%"></i><b style="left:${Math.min(99.5, (100 * iv) / Math.max(iv, h))}%"></b></div>`;
+document.getElementById("t1").innerHTML = T1.map(([s, m, hoy, e, sub, ro, va, [c, tipo, h, iv, txt]]) => `<tr><td><span class="sem ${s}"></span><b>${m}</b></td><td class="n">${hoy}</td>
+  <td><span class="est ${EST[e][0]}">${EST[e][1]}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</td><td class="${s === "r" ? "rojo" : ""}">${ro}</td>
+  <td><span class="est ${va === "Sube" ? "sube" : "estable"}">${va}</span></td>
+  <td style="min-width:260px"><span class="${c === "r" ? "rojo" : c === "a" ? "amb" : ""}">${tipo}: ${nf(h)} de ${nf(iv)} h</span>${barra(h, iv, c || "v")}<span class="sub">${txt}</span></td></tr>`).join("");
+// ---------- M2
+const T2 = [
+  ["Motor 3", [430, 400], [1120, 3000, "17/10"], [null], [610, 1000], 19.8],
+  ["Motor 5", [372, 400], [null], [5210, 8000], [610, 1000], 19.6],
+  ["Motor 8", [372, 400], [null], [null], [610, 1000], 19.5],
+  ["Motor 4", [165, 400, "24/10"], [165, 3000, "24/10"], [null], [610, 1000], 17.2],
+  ["Motor 1", [240, 400], [null], [210, 8000, "21/10"], [610, 1000], 19.1],
+  ["Motor 2", [240, 400], [null], [null], [610, 1000], 19.0],
+];
+const cel = (x) => {
+  if (x[0] == null) return `<td><span class="n3">sin registro</span></td>`;
+  const [h, iv, f] = x, p = h / iv, c = p >= 1 ? "r" : p >= 0.9 ? "a" : "";
+  return `<td class="hv"><span class="${c === "r" ? "rojo" : c === "a" ? "amb" : ""}">${nf(h)} h · ${nf(100 * p)} %</span>${barra(h, iv, c || "v")}<span class="s">${p >= 1 ? `vencido hace ${nf(h - iv)} h` : `faltan ${nf(iv - h)} h`}${f ? ` · desde el ${f}` : ""}</span></td>`;
+};
+document.getElementById("t2").innerHTML = T2.map(([m, a, b, c, d, hd]) => `<tr><td><b>${m}</b></td>${cel(a)}${cel(b)}${cel(c)}${cel(d)}<td class="n">${nf(hd, 1)} h</td></tr>`).join("");
+// ---------- M4
+const T4 = [
+  ["Quemador 1", 44, "estable", "", 74, 68, "estable", "", 3.1, 0, 0],
+  ["Quemador 2", 47, "estable", "", 71, 64, "estable", "", 2.8, 1, 0],
+  ["Quemador 3", 41, "estable", "", 69, 70, "estable", "", 3.4, 0, 2],
+  ["Quemador 4", 52, "estable", "", 73, 66, "estable", "", 2.9, 0, 0],
+  ["Quemador 5", 56, "sube", "+0.27 pts/día", 70, 51, "baja", "piloto −0.5 pts/día", 3.6, 4, 1],
+  ["Quemador 6", 45, "estable", "", 68, 67, "estable", "", 2.6, 1, 0],
+  ["Quemador 7", 39, "estable", "", 72, 69, "estable", "", 3.0, 0, 6],
+];
+const chip = (e, mal) => e === "sube" ? `<span class="est ${mal === "sube" ? "sube" : "estable"}">▲ Sube</span>` : e === "baja" ? `<span class="est ${mal === "baja" ? "sube" : "estable"}">▼ Baja</span>` : `<span class="est estable">Estable</span>`;
+document.getElementById("t4").innerHTML = T4.map(([q, v, ev, sv, lp, lpi, el, sl, enc, cor, baj], i) => `<tr${i === 4 ? ' class="sel"' : ""}><td><b>${q}</b><span class="sub">zona ${i + 1}</span></td>
+  <td class="n">${v} %</td><td>${chip(ev, "sube")}${sv ? `<span class="sub">${sv}</span>` : ""}</td><td class="n">${lp} %</td><td class="n">${lpi} %</td><td>${chip(el, "baja")}${sl ? `<span class="sub">${sl}</span>` : ""}</td>
+  <td class="n">${nf(enc, 1)}</td><td class="n${cor >= 3 ? " rojo" : ""}">${cor}</td><td class="n${baj >= 3 ? " rojo" : ""}">${baj}</td></tr>`).join("");
+// ---------- M5
+const dias = Array.from({ length: 30 }, (_, k) => { const f = new Date(2026, 9, 3 + k); return f.getDate() + "/" + (f.getMonth() + 1); });
+const val = dias.map((_, k) => +(48 + 0.27 * k + 2.2 * (rnd(k * 1.3) - 0.5)).toFixed(1));
+const rv = (() => { const n = val.length, mx = (n - 1) / 2, my = val.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0; val.forEach((v, i) => { sxy += (i - mx) * (v - my); sxx += (i - mx) ** 2; }); const m = sxy / sxx; return val.map((_, i) => my + m * (i - mx)); })();
+const opc = (y, y2) => ({ animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+  scales: { x: { grid: { display: false }, ticks: { color: "#52514e", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }, y: { grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: (v) => v + y }, ...(y2 || {}) } } });
+new Chart(document.getElementById("gv"), { type: "line", data: { labels: dias, datasets: [
+  { data: val, borderColor: "#c0392b", backgroundColor: "#c0392b", pointRadius: 2.5, borderWidth: 1.6 },
+  { data: rv, borderColor: "#555", borderDash: [5, 4], pointRadius: 0, borderWidth: 1.4 },
+  { data: dias.map(() => 195), borderColor: "#9a9993", borderWidth: 1.2, pointRadius: 0, yAxisID: "y2" }] },
+  options: { ...opc(" %", { min: 35, max: 65 }), scales: { ...opc(" %").scales, y: { min: 35, max: 65, grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: (v) => v + " %" } },
+    y2: { position: "right", min: 150, max: 220, grid: { display: false }, ticks: { color: "#9a9993", callback: (v) => v + "°" } } } } });
+const lpr = dias.map((_, k) => +(72 - 0.06 * k + 2 * (rnd(k * 2.1) - 0.5)).toFixed(1)), lpi = dias.map((_, k) => +(66 - 0.5 * k + 2.5 * (rnd(k * 3.7) - 0.5)).toFixed(1));
+new Chart(document.getElementById("gl"), { type: "line", data: { labels: dias, datasets: [
+  { data: lpr, borderColor: "#eb6834", backgroundColor: "#eb6834", pointRadius: 2.2, borderWidth: 1.5 },
+  { data: lpi, borderColor: "#d29a00", backgroundColor: "#d29a00", pointRadius: 2.2, borderWidth: 1.5 },
+  { data: dias.map((_, k) => 66 - 0.5 * k), borderColor: "#555", borderDash: [5, 4], pointRadius: 0, borderWidth: 1.3 }] }, options: { ...opc(" %"), scales: { ...opc(" %").scales, y: { min: 40, max: 80, grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: (v) => v + " %" } } } } });
+const cort = dias.map((_, k) => ([8, 17, 22, 27].includes(k) ? 1 : 0)), norm = dias.map((_, k) => 3 + Math.round(1.4 * rnd(k * 5.1)) - (k % 7 === 0 ? 3 : 0));
+new Chart(document.getElementById("ge"), { type: "bar", data: { labels: dias, datasets: [
+  { data: norm.map((v) => Math.max(0, v)), backgroundColor: "#2a78d6", stack: "s" }, { data: cort, backgroundColor: "#c0392b", stack: "s" }] },
+  options: { ...opc(""), scales: { x: { stacked: true, grid: { display: false }, ticks: { color: "#52514e", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }, y: { stacked: true, grid: { color: "#ebeae6" }, ticks: { color: "#52514e", stepSize: 1 } } } } });
+document.getElementById("lect").innerHTML = `Para sostener los mismos <b>195°</b>, la válvula del quemador 5 pasó de abrir <b>48 % a 56 %</b> en 30 días (los demás quemadores siguen estables).
+  Al mismo tiempo la <b>llama piloto bajó de 66 % a 51 %</b> y hubo <b>4 encendidos cortos</b>. Juntas, apuntan a revisar el quemador 5: electrodo o sensor de llama, boquilla o presión de gas.
+  Si en esos días aumentó mucho la carga del horno, la válvula también sube: compáralo con los carritos por hora.`;
+</script>
+</body></html>

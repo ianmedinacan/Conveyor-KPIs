@@ -1,0 +1,480 @@
+﻿PAGINA DE KPI DEL CONVEYOR
+==========================
+
+Qué es
+  Una página web que muestra los KPI de la base "conveyor" (PostgreSQL):
+  en vivo, DJs del día (7:00 am a 7:00 am) y los 8 KPI del periodo.
+  Solo lee datos, con el usuario kpi_reader.
+  Turnos (en toda la página, Excel incluido): 1 = 07:00–16:30, 2 = 16:30–01:00, 3 = 01:00–07:00.
+  (Antes el turno 1 terminaba a las 15:30.)
+
+Instalar (en la compu que va a publicar la página)
+  1. Descomprime esta carpeta (por ejemplo en el Escritorio).
+  2. Abre appsettings.json con el Bloc de notas y escribe:
+       "Servidor"   : nombre de la compu del servidor PostgreSQL (o su IP)
+       "Contrasena" : contraseña del usuario kpi_reader
+     Guarda y cierra.
+  3. Si la compu no tiene el ".NET 10 SDK", instálalo desde
+       https://dotnet.microsoft.com/download/dotnet/10.0   (SDK, Windows x64)
+  4. Clic derecho en instalar_pagina.bat > "Ejecutar como administrador".
+  5. Abre desde cualquier compu:  http://NOMBRE-DE-ESTA-COMPU:8080
+
+En la página
+  Menú de máquinas  Pantalla de inicio: tarjeta "Conveyor" con estado de la línea, carritos,
+                 DJs del día y minutos en falla. Clic en "Entrar" para ver sus pestañas:
+                   Producción:    Tablero, Comparativo, Estaciones, Ubicación, Tendencias, Tiempos muertos.
+                   Mantenimiento: dos apartados (al tocar "Mantenimiento" se escoge con dos tarjetas):
+                     - Phoenix: Paros, Motores, Tendencias y Reportes (lo del conveyor).
+                     - GAT: hornos de Secado y Curado.
+                   Al entrar a un apartado sale una segunda barra (Phoenix | GAT) con sus pestañas.
+                   Arriba dice dónde estás (Conveyor / Mantenimiento / Phoenix); cada parte regresa ahí.
+                 El botón "Máquinas" (arriba a la izquierda) regresa al menú.
+                 Para abrir directo una pestaña (pantallas fijas, accesos directos):
+                   http://IP:8080/#tablero          (sin clave)
+                   http://IP:8080/#p=CLAVE&t=tablero (con la liga de un perfil)
+                 Pestañas: tablero, comparativo, estaciones, ubicacion, tendencias, tiempos, paros, motores, tendmaq,
+                 groover1, secado, curado. Además: #mantenimiento (escoger apartado), #phoenix, #gat y #reportes.
+  Groover 1     Tarjeta en el menú y pestaña "Estados" (telemetría, máquina 2). El estado sale de
+                 los focos: verde = corriendo, amarillo = set up, rojo = falla o paro de emergencia,
+                 los tres apagados = encendida sin uso. Si algún foco no ha mandado dato en
+                 keepalive_s + margen_vigencia_s (30 + 2 min) o el colector deja de latir = sin dato.
+                 "Sin dato" también se grafica (rayado) y cuenta en los %; la tarjeta Corriendo
+                 dice además el % sobre el tiempo con dato.
+                 El rojo parpadea en falla/paro: si se apaga y vuelve a prender en 5 s o menos,
+                 sigue contando como falla; solo un apagado de más de 5 s es cambio de estado
+                 ("SegundosParpadeoRojo" en MaquinasFocos; 0 = sin filtro).
+                 Hoy / Turno actual / Rango (hasta 92 días), pastel, un pastel por turno, línea de
+                 tiempo del día e histórico por día. Mismo día de producción y turnos que el conveyor.
+                 Liga directa: http://IP:8080/#groover1  (con perfil: #p=CLAVE&t=groover1).
+                 Para que un perfil la vea: Accesos… > columna "Groover 1 / Estados" > Guardar.
+                 El botón Accesos… está arriba a la derecha (menú, Conveyor y Groover), solo en
+                 la compu de la página. Sin la palomita, el perfil no ve la tarjeta ni sus datos.
+                 No necesita scripts nuevos (usa los permisos del script 15).
+                 Otra máquina con focos (ej. Groover 2): agrégala en "MaquinasFocos" de
+                 appsettings.json con su Clave (letras y números), Nombre, MaquinaId y sus 3 tags.
+  DJs sin plano  (NUEVO) Tablero, abajo de "DJs del día" (mismo día de producción y mismo selector de día).
+                 Lee la API del sistema de Planos HICH (http://PC:8765/api/errores y /api/estado); solo lee.
+                 - Cada DJ cuenta UNA vez aunque se repita en el registro; "Veces en el registro" dice cuántas.
+                   El motivo es el más reciente: No liberada, Cancelada, Falla de cierre, Completa u Otro.
+                 - Carritos cargados = los de esa DJ en "DJs del día" (base conveyor). 0 = HICH la reportó pero no
+                   aparece cargada en la base.
+                 - Clic en una DJ: sus renglones del registro (hora, carrito, carro, mensaje y detalle).
+                 PARA ACTIVARLO: cambiar_configuracion.bat y dentro de "Conveyor" agrega (con su coma):
+                        "UrlPlanos": "http://NOMBRE-O-IP-DE-LA-PC-DE-HICH:8765",
+                   Si HICH corre en otra PC, en esa PC el firewall de Windows debe permitir entrada al puerto 8765.
+                 Si HICH no contesta, solo este bloque muestra el aviso; el resto del Tablero sigue igual.
+  Tiempos muertos  (NUEVO) Conveyor > Producción > "Tiempos muertos" (liga directa http://IP:8080/#tiempos).
+                 Para registrar tiempos muertos con el gafete: se escanea el EID (se valida solo, con o sin Enter).
+                 - Solo los EID de la tabla tm_eid_autorizados (activos) abren y cierran; cualquiera de ellos cierra.
+                 - Un solo ticket abierto a la vez. Cerrado ya no se corrige. Nada se borra.
+                 - Abrir: motivo, área y comentario ("Otro" pide comentario); el inicio es la hora en que se abre.
+                   Cerrar: qué se hizo (obligatorio) y el motivo confirmado; el fin es la hora en que se cierra.
+                 - Los tickets son independientes de las fallas del PLC (no cambian Paros ni la disponibilidad).
+                 - Muestra: tickets del día, minutos de tiempo muerto, ticket más largo, motivo más común,
+                   minutos por motivo, la tabla de tickets y un reloj del ticket abierto.
+                 - Cada escaneo queda en tm_intentos (también los EID sin permiso).
+                 Las reglas las cuida la base (script 18_Tiempos_muertos.sql): la página solo manda los datos.
+                 PARA ACTIVARLA (una sola vez):
+                   1. En DBeaver, como postgres en la base conveyor: corre 18_Tiempos_muertos.sql (Alt + X).
+                   2. Ponle contraseña a tm_escritura desde DBeaver o psql con \password tm_escritura
+                      (no la mandes por correo ni chat).
+                   3. Da de alta los 2 EID en public.tm_eid_autorizados (eid, nombre, puesto, activo).
+                   4. cambiar_configuracion.bat: dentro de "Conveyor" agrega estas dos líneas (con su coma):
+                        "UsuarioTiempos": "tm_escritura",
+                        "ContrasenaTiempos": "LA_CONTRASEÑA_DE_tm_escritura",
+                      Guarda, cierra el Bloc de notas y presiona una tecla para reiniciar.
+                 Sin "ContrasenaTiempos" la pestaña se ve pero dice "Solo lectura" y no deja abrir ni cerrar.
+                 Si sigue en "Solo lectura": revisar_tiempos.bat (como administrador) dice qué archivo lee la
+                 página, si tiene la línea, reinicia y prueba. No muestra contraseñas.
+                 Para que un perfil la vea: Accesos… > columna "Tiempos muertos" > Guardar.
+  Resumen del turno  (NUEVO) Primera tarjeta del menú de máquinas: una hoja por turno (1, 2, 3) o el día completo
+                 con "Para atender" arriba y un bloque por máquina: Conveyor (disponibilidad, fallas, piezas, costo
+                 por pieza, DJs), Estaciones (uso, inactiva, ciclo promedio por carrito y carritos por hora, contra
+                 el turno anterior), Motores (predicción de Tendencias y próximo mantenimiento por horas), Hornos
+                 (promedio contra set point, zonas fuera de tolerancia, arranques, gas) y Groover. "Descargar PDF".
+                 Cada perfil ve solo los bloques de sus máquinas. En Accesos: columna "Resumen del turno / Ver".
+                 Liga: http://IP:8080/#resumen   Dirección nueva: /api/resumen/produccion?dia=AAAA-MM-DD&turno=1
+                 (Paros ahora también manda, por turno, fallas, carritos e inactiva con la línea operando.)
+  Groover 1 · por lógica  (NUEVO, de prueba) Copia de la Groover 1 que calcula el estado con los tags del
+                 PLC, SIN los focos, y lo compara contra los focos para ver qué lógica funciona mejor.
+                 Tarjeta junto a la Groover 1 y 3 pestañas: Estados (igual que la Groover 1), Comparar
+                 con los focos y Tags. Liga: http://localhost:8080/#groover1l
+                 Por ahora SOLO se ve en la compu de la página; para darla a un perfil: Accesos… >
+                 columna "Groover 1 · por lógica / Estados" > Guardar.
+                 Tags: se buscan por su CÓDIGO en telemetria.tags, máquina 2: heartbeat, bomba_hidraulica,
+                 ciclo_activo, esperando_pieza, falla_general, salida_llena; opcionales seguridad_ok,
+                 alm_bomba, alm_alineacion, alm_guias y paso_actual (opción 2). La pestaña Tags dice cuáles
+                 faltan o no tienen lecturas.
+                 Reglas (gana la primera): sin comunicación o latido sin cambiar más de 5 s = APAGADA ·
+                 falla_general = 1 (si no existe: seguridad_ok = 0 o algún alm_* = 1) = EN FALLA ·
+                 bomba = 0 = APAGADA · opción 1: ciclo = 1, espera = 0 y salida llena = 0 = CORRIENDO;
+                 opción 2: un paso que no es 0 ni de espera, con salida llena = 0 = CORRIENDO · lo demás =
+                 ENCENDIDA SIN USO. Cada instante con lecturas es una fila; dura hasta la siguiente, como
+                 máximo 5 s; lo que sobra de un hueco sale como "Sin registro". Es la misma lógica de
+                 SQL\10_Estados_groover.sql (las funciones de ese script son opcionales: la página no las usa).
+                 Comparar: % del tiempo en que cada opción dice lo mismo que los focos ("apagada" cuenta igual
+                 que focos apagados; el amarillo no se compara), en qué se confunde y las diferencias más
+                 largas con el valor de los tags. Rango hasta 31 días.
+                 Ajustes (pestaña Tags, solo en la compu de la página): segundos del latido y de la fila,
+                 pasos de "esperando pieza" (opción 2), si la falla también cuenta seguridad_ok/alm_* y si
+                 salida llena es sin uso. Se guardan en C:\KpiConveyor\groover_logica.json.
+                 Otra copia: sección "MaquinasLogica" de appsettings.json (Clave, Nombre, MaquinaId, ClaveFocos).
+  GAT (hornos)  Dentro del Conveyor > Mantenimiento (ya no es una tarjeta del menú de máquinas), con dos
+                 pestañas: "Secado" (máquina 3, lavado, 2 quemadores) y "Curado" (máquina 4, 7 quemadores).
+                 Su tarjeta en Mantenimiento dice cuántos quemadores están activos en cada uno y los
+                 encendidos de hoy. Cada pestaña (telemetría) muestra:
+                   - Ahora: un recuadro por quemador: ACTIVO (gas principal abierto, tag ..._MAIN_GAS_ON = 1),
+                     INACTIVO (= 0) o SIN DATO, desde qué hora, y el valor actual de cada señal en % y en mA:
+                     curado = válvula (MMTR_FEEDBACK_CU_BNR_n), llama piloto (CU_BNR_n_PILOT_INTENSITY) y
+                     llama de gas principal (CU_BNR_n_MG_INTENSITY); secado = válvula (MMTR_FEEDBACK_DO_BNR_n)
+                     y llamas UV1 / UV2 (UVx_FEEDBACK_DO_BNR_n).
+                   - Hoy / Turno actual / Rango (hasta 31 días): por quemador, tiempo activo, % activo,
+                     encendidos (veces que pasó de inactivo a activo) y promedio, mínimo y máximo de cada señal.
+                     Los promedios son por tiempo y SOLO con el quemador activo (apagado no dicen nada).
+                   - Gráfica de un quemador (8 h, 24 h, 7 días): señales en % con fondo verde cuando está activo.
+                     Clic en un recuadro de "Ahora" o en Q1..Q7.
+                   - Línea de tiempo del día (un renglón por quemador) e histórico por día (mapa de calor:
+                     horas activo, % activo, encendidos o el promedio / mínimo de cada señal).
+                   - Temperatura por zona (debajo de "Ahora"): un recuadro por zona (lazo PID) con la
+                     temperatura medida (PV, grande), "SP xx.x° · ±dif", la hora de la lectura, "sin dato
+                     vigente" o "no dada de alta". En ROJO si |PV − SP| > ToleranciaTemp (15°) y el quemador
+                     de esa zona está activo (zona n = quemador n); con el quemador apagado sale con borde
+                     punteado y "quemador apagado · no se marca". Gráfica de 8 h, 24 h o 7 días: "Todas" =
+                     la PV de cada zona; clic en una zona (o Z1..Zn) = su PV con el SP en línea punteada y
+                     la banda de tolerancia.
+                     ARRANQUES (NUEVO, en GAT > Tendencias > "Arranques: tiempo en llegar al set point"): cada vez
+                     que el horno arranca en frío (primer quemador después de 30 min o más con todos apagados), cuánto
+                     tarda el promedio de las zonas en entrar a ±15° del set point y quedarse 5 min; velocidad en °/min
+                     (compara arranques fríos y tibios), tendencia de la velocidad, zona más lenta, gráfica del arranque.
+                     Dirección: /api/hornos/curado/arranques?desde=AAAA-MM-DD&hasta=AAAA-MM-DD (máximo 92 días).
+                     PROMEDIO DEL HORNO (NUEVO): primer recuadro = promedio de la PV de las zonas con dato y su
+                     quemador activo (todas pesan igual; las apagadas o sin dato dicen "no entra"), contra el
+                     set point del área (es el mismo para todo curado y para todo secado; si las zonas no
+                     tuvieran el mismo, dice "SP promedio" y avisa), la zona más fría y la más caliente.
+                     En la gráfica, "Todas" agrega la línea negra del promedio y la punteada del set point;
+                     "Promedio" = promedio contra set point con la banda. El set point de ahora va marcado
+                     en el eje izquierdo ("SP 200.0°"; en una zona, el de esa zona). En cada punto entran las zonas cuyo
+                     quemador estuvo activo la mayor parte de esa cubeta.
+                     Tags (REAL, grados × 10, ya en telemetria.tags):
+                       secado (máquina 3): Program:Dry_Off.DO_PID_1.PV / .SP y DO_PID_2.PV / .SP
+                       curado (máquina 4): Program:Cure_Oven.CU_1_PID.PV / .SP y CU_2_PID ... CU_7_PID (.PV / .SP)
+                     La base manda un promedio por minuto de cada tag (7 días no traen millones de lecturas);
+                     se recalcula como mucho cada 30 s (8 h), 60 s (24 h) o 5 min (7 días).
+                     appsettings.json (opcional, en cada máquina de "MaquinasHornos"):
+                       "DivisorTemp": 10       crudo ÷ 10 = grados
+                       "UnidadTemp": "°"       lo que se escribe después del número (ej. "°C")
+                       "ToleranciaTemp": 15    grados de diferencia para marcar en rojo
+                       "Zonas": [ { "Nombre": "Zona 1", "TagPV": "...PV", "TagSP": "...SP" }, ... ]
+                     Sin "Zonas" se usan las de arriba (misma clave y máquina); "Zonas": [] la quita.
+                     Hasta 20 zonas; una zona sin TagPV se ignora. Los tags que no estén en telemetria.tags
+                     se avisan en la nota de la sección.
+                     Dirección: /api/hornos/curado/temperaturas?horas=24 (8, 24 o 168).
+                 Pestaña "Tendencias" del grupo (GAT > Tendencias, liga http://IP:8080/#tend-gat): SALUD DE LOS
+                 QUEMADORES de Secado o Curado en 15/30/60/90 días, por quemador y día, siempre con el quemador activo:
+                   - Válvula para sostener la temperatura: % de la válvula en los minutos EN RÉGIMEN (activo todo el
+                     minuto, desde hace 10 min o más, y su zona a ±ToleranciaTemp del set point; zona n = quemador n).
+                     Si sube con la misma temperatura, el quemador pierde eficiencia (o subió la carga / bajó el clima:
+                     si suben varios a la vez, la página lo dice).
+                   - Intensidad de cada llama (piloto y principal en curado, UV1 y UV2 en secado), % con el quemador activo.
+                   - Encendidos por día, encendidos cortos (activo menos de "MinutosEncendidoCorto", 2 min, y luego
+                     inactivo: posible disparo por falla de llama) y bajadas de llama (activo y una llama que no es el
+                     piloto abajo de "LlamaBajaPct", 20 %; minutos seguidos = una).
+                 Tendencia con la misma regla de Tendencias (señal ÷ ruido ≥ 2, 7 días o más). Clic en un quemador =
+                 sus gráficas por día y una lectura de dónde buscar. La base manda promedio y mínimo por minuto; los
+                 días cerrados se guardan en C:\KpiConveyor\hornos_salud.json (la primera vez tarda un poco).
+                 appsettings.json (opcional, en cada máquina): "MinutosEncendidoCorto": 2, "LlamaBajaPct": 20.
+                 Dirección: /api/hornos/curado/salud?desde=AAAA-MM-DD&hasta=AAAA-MM-DD (máximo 92 días).
+                 Escala: el PLC manda mA x 1000; 4000 = 4 mA = 0 %, 20000 = 20 mA = 100 % ("Min" y "Max" de cada
+                 señal en "MaquinasHornos" de appsettings.json). Si la válvula usa otra escala, cambia ahí su
+                 Min / Max. El recuadro muestra los mA para comparar con el PLC (pasa el mouse: valor crudo).
+                 Avisos opcionales por señal: "Bajo" / "Alto" en % (ej. "Bajo": 30 en la llama): con el
+                 quemador activo y la señal fuera, el recuadro se pone en rojo y la tabla dice cuánto tiempo.
+                 Otra señal (ej. Program:Cure_Oven.CU_BNR_{n}_MMTR_REFERENCE = % de válvula comandado, o
+                 CU_BNR_{n}_CONTROL.FLAME_DETECTED con "Tipo": "bool") se agrega en "Senales" cuando el colector
+                 ya la mande; {n} es el número del quemador. Los tags que no estén en telemetria.tags se avisan
+                 arriba de la pestaña y no se muestran.
+                 Si appsettings.json no trae "MaquinasHornos" (instalaciones anteriores), se usan estos mismos
+                 hornos de curado y secado.
+                 No necesita scripts nuevos (usa los permisos del script 15, igual que Groover 1).
+                 Ligas directas: http://IP:8080/#gat (abre Secado), #secado y #curado.
+                 Para que un perfil la vea: Accesos… > columnas "Conveyor · Mantenimiento · GAT" (Secado,
+                 Curado) > Guardar (se puede dar solo una de las dos; GAT muestra solo las permitidas).
+                 Un perfil que solo tiene GAT entra directo a GAT.
+                 Agrupar: en "MaquinasHornos" cada máquina con el mismo "Grupo" (ej. "GAT") va en el mismo
+                 apartado de Mantenimiento, con "Pestana" como nombre de su pestaña. Sin "Grupo", la máquina
+                 es su propio apartado.
+  Fijar          Guarda el costo por hora para todos (queda en C:\KpiConveyor\ajustes.json).
+                 Solo aparece en la compu donde está instalada la página ("FijarSoloLocal").
+                 Si en appsettings.json escribes "ClaveParaCambiarCosto", además la pide.
+  Filtros de datos  Solo en la compu donde está instalada la página: no contar lecturas
+                 fuera de rango (dwell, piezas por carrito, duración del ciclo, primera
+                 carga). Todos ven la nota "Filtros de datos activos". Requiere el script 13.
+  Ciclos largos  Bloque al final de Periodo: ciclos de carga a descarga de más de 2 h
+                 (se cambia con "MinutosCicloLargo" o con el selector). Requiere el script 11.
+  Descargar Excel  Baja el periodo: resumen, gráficas, detalle por día, DJs y eventos.
+  Excel (DJs)    Baja los DJs del día de producción que estás viendo.
+  Paros         Pestaña (telemetría): disponibilidad, minutos en falla y horno parado, fallas,
+                 MTTR, MTBF, estados por día, por turno, mapa de calor, línea de tiempo del día
+                 y las fallas más largas. Días de producción de 07:00 a 07:00. Requiere el script 14.
+                 NO OPERANDO (azul claro): sin falla ni apagado pero con TODOS los motores parados.
+                 Se muestra aparte (tarjeta, gráfica por día, tabla por turno, línea de tiempo y
+                 Excel) pero es TIEMPO DISPONIBLE: Disponibilidad = (operando + no operando) /
+                 (periodo − apagado − sin dato), igual que antes; el MTBF tampoco cambia.
+                 "Minutos operando" ahora son solo los de motores encendidos. Usa las lecturas de
+                 los motores (script 15); si no hay permiso, Paros funciona como antes sin este estado.
+  Estaciones    Pestaña (telemetría): carga y descarga lado a lado, con la misma estructura:
+                 uso, inactiva con la línea operando, tiempo activo por carrito, vacíos según el
+                 estado de la estación, carritos por hora y validación del tag.
+                 El stand by de descarga cuenta como "inactiva", igual que el stand de carga.
+                 Las estaciones solo cuentan tiempo con la máquina encendida (sin SHUT_DOWN).
+                 Botón "Hoy" = solo el día de producción actual; "Histórico por día" en cada estación.
+  Motores       Pestaña (telemetría): corriente de los 9 motores en velocímetros con umbrales
+                 bajo / amarillo / rojo, resumen por estado y gráfica por motor (8 h, 24 h, 7 días).
+                 Clic en un velocímetro o en "Motor 1 ... Motor 9" para cambiar la gráfica.
+                 Usa la misma conexión de la página (kpi_reader). Requiere el script 15.
+                 Prueba: http://localhost:8080/api/motores/prueba
+                 El PLC manda centésimas de ampere: se divide entre 100 ("DivisorCorrienteMotores"
+                 para lecturas, "DivisorUmbralesMotores" para umbrales y amp_marcha; 1 = no dividir).
+  Ubicación     Pestaña: dónde está cada carrito ahora (carriers_conveyor, solo ACTIVO con
+                 locación). Una tarjeta por locación con sus carritos: azul = con material,
+                 contorno = PASS, punteado = sin job. Buscar por DJ / dibujo / orden o por
+                 número de carrito (varios separados por coma); clic en un carrito = detalle.
+                 "DJs del turno" = el mismo conteo de la tabla de DJs del Tablero (job + item
+                 cargado, sin vacíos); no se reinicia. Consolidadas = job o dibujo que empieza con C.
+                 Se actualiza cada 5 s ("SegundosUbicacion"); una sola consulta para todos.
+                 "Nombres de locaciones…" solo en la compu de la página (se guarda para todos).
+                 No necesita scripts nuevos: kpi_reader ya lee carriers_conveyor.
+                 Reemplaza a dashboard_ubicacion_carritos.py (ya no hace falta correrlo).
+  Sonido de alarma  Botón en la barra de telemetría: suena cuando el colector no está OK
+                 (cada 30 s hasta que se arregle o le das "Silenciar"). Cada compu lo prende
+                 por su cuenta. El navegador pide un clic en la página después de abrirla.
+  Accesos…      Solo en la compu donde está instalada la página: perfiles y sus ligas.
+                 Cada perfil ve solo sus pestañas (ej. Producción: Tablero, Comparativo, Estaciones,
+                 Ubicación y Tendencias; Mantenimiento: Paros, Motores, Tendencias, Secado y Curado).
+                 Las columnas van agrupadas igual que la página: Conveyor · Producción, Conveyor ·
+                 Mantenimiento · Phoenix, Conveyor · Mantenimiento · GAT y Groover 1. Mover Ubicación a
+                 Producción no cambia los permisos: cada perfil sigue viendo lo mismo que antes. Los perfiles que ya
+                 existían NO ven Ubicación hasta que le pongas la palomita y le des Guardar. Se comparte con su liga
+                 http://IP:8080/#p=CLAVE (la clave va después del # para que ningún proxy o
+                 filtro de la red la bloquee; las ligas viejas con ?p= siguen sirviendo).
+                 "Nueva clave" cambia la liga (la vieja deja de servir).
+                 "Sin liga" = lo que ve quien abre sin clave (puede ser nada).
+                 El servidor solo entrega los datos de las pestañas del perfil.
+                 En la compu de la página (localhost) siempre se ve todo.
+                 Se guarda en C:\KpiConveyor\ajustes.json. La barra de telemetría la ven todos.
+  Barra de telemetría  Arriba de todas las pestañas: colector, hasta qué hora hay datos y si
+                 hay una falla, horno parado o apagado en curso. En el Tablero: tarjeta
+                 "Estado de la línea" y fallas durante los ciclos largos.
+                 El motor 4 (STOP_OVEN) se cuenta aparte: no cambia la disponibilidad.
+                 Estado en vivo (barra, tarjeta "Estado de la línea" y menú): sin apagado ni falla,
+                 la línea está OPERANDO si al menos un motor tiene corriente mayor que su amp_marcha;
+                 si todos están parados dice NO OPERANDO (en Paros se ve como tiempo disponible;
+                 disponibilidad y MTBF no cambian). Necesita el script 15 (si no, como antes).
+                 El colector manda los datos por lotes: "último lote hace N min" es normal.
+                 Solo se marca "sin dato" si el colector deja de latir.
+                 En appsettings.json (si no están, se usan estos valores):
+                   "MaquinaTelemetria" 1, "SegundosMicroparo" 60, "MinutosAbiertoSinCambio" 10,
+                   "SegundosLatidoMax" 120 (sin latir más que esto = colector caído),
+                   "MinutosAvisoSinEnvio" 30 (aviso si no llegan lotes en ese tiempo).
+  Vacíos y sin job  "Vacíos" = carritos con job PASS. "Sin job" = job vacío o NULL: se
+                 cuentan aparte (no son PASS). Ninguno de los dos cuenta como carrito con piezas.
+  Tendencias    Son DOS pestañas con el mismo cálculo (Paint Line):
+                   - Producción > Tendencias (de producción): ciclo carga→descarga, piezas, carritos
+                     con piezas, costo por pieza, % vacíos (PASS), % sin job, dwell y uso de las
+                     estaciones de carga y descarga.
+                   - Máquina > Tendencias (de mantenimiento): disponibilidad, minutos en falla, fallas
+                     por día, motor 4 (horno) parado y la corriente promedio en marcha de cada motor,
+                     con la PREDICCIÓN: en cuántos días llega cada motor a su umbral amarillo y rojo
+                     (o al bajo, si la corriente baja), con fecha y rango, y su gráfica con la recta
+                     alargada hasta el umbral.
+                 Cada indicador, día por día, contra su línea de tendencia de los últimos 15/30/60/90
+                 días, o de un RANGO que tú escoges (botón "Rango": "Desde" y "Hasta", de 3 a 92 días;
+                 la página avisa si el rango no sirve). El periodo es el mismo en las dos pestañas de
+                 Tendencias y la página se acuerda de si usabas "Rango". Dice si va "Sube · atención", "Baja · mejora", "Estable" (sin
+                 tendencia clara) o "Pocos días", y si el último día salió de lo normal.
+                 Usa los MISMOS cálculos que las demás pestañas (Tablero, Ciclos largos, Estaciones,
+                 Paros), con el costo fijo y los filtros de datos activos. Día calendario para los
+                 carritos; día de producción (07:00 a 07:00) para la telemetría y los motores.
+                 Tendencia = recta de mínimos cuadrados sobre los días CON DATOS (los días sin datos no
+                 cuentan). Ruido = desviación de los días contra la recta. Señal ÷ ruido = pendiente ÷
+                 su error: 2× o más = tendencia real (~95 %). Último día fuera de ±3 ruidos = aviso.
+                 Predicción de motores (solo con tendencia real): días = (umbral − tendencia del último
+                 día) ÷ pendiente, pasados a días de calendario con los días que trabajó la línea;
+                 rango con la pendiente ± 2 errores. Más de 365 días = "más de 1 año".
+                 Días que no cuentan: menos de 5 carritos/ciclos; telemetría con menos de 60 min
+                 disponibles; motores con menos de 3 h en marcha. En los motores, un día que se
+                 separa de la recta más de 3 ruidos se deja fuera de la recta (se dice cuál).
+                 No necesita scripts nuevos: usa los permisos de los scripts 03, 11, 14 y 15 (o el 04
+                 final). Si falta alguno, solo esa parte avisa y lo demás se ve.
+                 Se recalcula como mucho cada 5 minutos. Para que un perfil las vea: Accesos… >
+                 columnas "Tendencias (producción)" y "Tendencias (mantenimiento)" > Guardar.
+                 Ligas directas: http://IP:8080/#tendencias y http://IP:8080/#tendmaq
+                 VISTA SIMPLE (la que se ve siempre en Mantenimiento > Phoenix > Tendencias): aviso de los
+                 motores que llegan a rojo en 30 días o menos, los 4 indicadores de la línea (clic = su
+                 gráfica), una tabla con un renglón por motor ordenada por urgencia (semáforo, hoy,
+                 minigráfica, cómo va con su ritmo en A por semana, cuándo llega a amarillo y a rojo,
+                 variabilidad y último cambio) y la FICHA del motor escogido con 3 pestañas:
+                   - Corriente y predicción: la misma gráfica de siempre; con "Desde un cambio" la tendencia
+                     y la predicción se cuentan solo desde un cambio de la bitácora (reinicie o no), con
+                     una tabla antes / desde el cambio. Solo para analizar: no cambia la predicción oficial.
+                   - Picos y variabilidad: lo de ese motor.
+                   - Cambios: su bitácora con el efecto de cada cambio y "¿El cambio tuvo efecto?".
+                 Botones "Bitácora (n)" (abre la tabla completa) y "+ Registrar cambio" (solo en la compu
+                 de la página). La variabilidad se llena cuando terminan los picos ("calculando…").
+                 La dirección guarda el motor, la pestaña y el cambio para mandarla:
+                   http://IP:8080/#t=tendmaq&m=Corriente_Motor_3&f=camb   (f = picos o camb; &c= el cambio)
+                 "Vista completa (la de antes)" al final regresa la página como era (se deja por un tiempo).
+                 MANTENIMIENTO POR HORAS DE MARCHA: columna "Próximo mantenimiento" en la tabla de motores y panel
+                 debajo: horas en marcha de cada motor desde el día siguiente a su último cambio de cada tipo de la
+                 bitácora (un cambio de toda la línea cuenta para todos), contra su intervalo; rojo = vencido, ámbar =
+                 menos del 10 % para llegar, fecha estimada con las horas por día de las últimas 4 semanas.
+                 "Intervalos…" = cada cuántas horas toca cada tipo (vacío = sin intervalo) y el intervalo OBSERVADO en
+                 la bitácora (horas entre cambios del mismo tipo). Se cambian solo en la compu de la página (y con la
+                 clave, si hay); se guardan en C:\KpiConveyor\intervalos_mantenimiento.json.
+                 Direcciones: /api/motores/horas?desde=AAAA-MM-DD y /api/mantenimiento/intervalos.
+                 INTERVENCIONES Y PLANEACIÓN (NUEVO; solo con el permiso "Planeación": la compu de la página
+                 siempre lo tiene; a otro perfil se le da en Accesos, columna "Planeación" dentro de Phoenix. Quien no
+                 lo tiene ve todo como antes):
+                   - "+ Registrar" pide además ¿Por qué se hizo? (preventivo, por condición, correctivo, mejora) y deja
+                     marcar varios trabajos del mismo paro: se guarda un registro por trabajo con el mismo folio
+                     (vacío = INT-AAAA-NNN). Cada trabajo reinicia su contador de horas.
+                   - Pestaña "Cambios" de la ficha: una fila por intervención, con su motivo, corriente, variabilidad,
+                     pico, ritmo y la "firma" (qué medida se movió = qué tipo de trabajo ayudó; es una pista).
+                   - Pestaña "Planear": por trabajo, fecha por condición, por horas y observada; el sugerido es la
+                     más temprana y "empieza a planear" le resta la preparación. "Señales y preparación…" (solo en la
+                     compu de la página, con la clave si hay) se guarda en C:\KpiConveyor\plan_mantenimiento.json.
+                     Por omisión: baleros en curvas = variabilidad, lubricación = amarillo, tensión = solo horas;
+                     14 días de preparación para baleros y cadena nueva.
+                   - Al abrir "Bitácora": "¿Por qué se interviene?", intervenciones por mes según su motivo.
+                   Dirección: /api/mantenimiento/plan. Manual de análisis, capítulo 13.
+                 Ningún cálculo cambió; la variabilidad ahora usa la misma prueba exacta que el reporte
+                 (p < 0.05). Guía para interpretar cada cosa: documento "Guía para interpretar las
+                 Tendencias de mantenimiento".
+  Reportes      En Mantenimiento > Phoenix > Reportes: "Reporte de motores · Conveyor", un PDF con la
+                 evidencia estadística del comportamiento de la corriente de cada motor. El color marca solo lo
+                 significativo: en la columna Resultado, rojo = tendencia hacia un umbral y ámbar = ya fuera de
+                 su rango; además las barras de la gráfica y la recta de tendencia. Lo demás va en gris. Se escoge el periodo (última semana, últimos 30 días, mes pasado, este mes o un
+                 rango de 3 a 92 días), todos los motores o solo algunos, y qué páginas incluir. "Generar reporte"
+                 lo abre en una pestaña nueva; ahí "Descargar PDF" lo guarda en Descargas tal como se ve, en hojas
+                 carta horizontales (no se gira). "Imprimir" manda las mismas hojas a la impresora.
+                 Trae: hallazgos y conclusión estadística, tabla de evidencia de todos los motores (promedio,
+                 pendiente ± IC 95 %, cambio, R², señal ÷ ruido, confianza de la tendencia, primeros contra
+                 últimos 7 días, días atípicos), una página por motor con tendencia significativa (gráfica,
+                 promedios por semana, proyección a su umbral con rango de 95 %), y si se escogen: "Picos y
+                 variabilidad" (tabla de todos los motores y una hoja por motor, después de su hoja de evidencia;
+                 rojo = variabilidad que sube de forma significativa y 25 % o más, ámbar = minutos arriba del amarillo)
+                 y "Efecto de cada cambio de la bitácora" (corriente, variabilidad y picos antes → después, reinicie o
+                 no, con el RITMO), "Tendencia desde un cambio" (una hoja por motor con un cambio en el periodo:
+                 el último cambio de cada motor o uno escogido por motor; ritmo antes y después y cuándo llegaría
+                 a rojo con cada uno, junto a la predicción oficial, que no cambia), y el método. Lo que ya traía el reporte se queda igual. Mismos cálculos, días y umbrales que
+                 Tendencias. No guarda nada ni cambia nada del servidor. Lo ve quien tiene Tendencias de
+                 mantenimiento (no hay columna nueva en Accesos). Liga directa: http://IP:8080/#reportes
+  Bitácora      En Mantenimiento > Phoenix > Tendencias: los cambios a los motores (cadena nueva, baleros,
+                 lubricación, variador, cambio de producto...; 38 tipos en 6 grupos, con "Cambio de baleros en
+                 curvas" en Conveyor y carritos). Se llena: fecha y hora, tipo, motor(es) o toda la línea, si
+                 reinicia la tendencia (OBLIGATORIO: ya no viene escogido según el tipo, lo decide quien registra),
+                 qué se hizo, quién y la orden de trabajo (opcional). Si el cambio REINICIA, la recta de
+                 ese motor empieza el día de producción siguiente (lo de antes sale en gris) y
+                 necesita 7 días para volver a predecir ("Recién intervenido"). La tabla dice la
+                 corriente antes → después de cada cambio, el "Efecto (corriente)" y se baja a Excel.
+  Picos y variabilidad  En Mantenimiento > Phoenix > Tendencias, debajo de la corriente de motores: por motor,
+                 variabilidad (desviación de la corriente en marcha), su tendencia, pico en marcha, pico de
+                 arranque, minutos arriba del amarillo, arranques por hora, días con eventos y si avisó antes
+                 que el promedio. Clic en un motor = sus gráficas y días con eventos. Sale de las lecturas de
+                 cada segundo (telemetria.datos): la PRIMERA vez que se abre un periodo lee millones de lecturas
+                 y puede tardar unos minutos; los días cerrados quedan en C:\KpiConveyor\picos_motores.json y
+                 ya no se recalculan. No necesita scripts nuevos (mismos permisos que Motores).
+                 Dirección: /api/motores/picos?desde=AAAA-MM-DD&hasta=AAAA-MM-DD (máximo 92 días).
+                 Para TENDENCIAS, marcha y arranque por separado: pico típico en marcha (P99: el valor que solo
+                 se supera el 1 % del tiempo en marcha), picos por hora en marcha (veces que pasa de 1.4 × el
+                 promedio ÷ horas), pico típico de arranque (mediana de los arranques del día) y arranques
+                 fuertes (≥ 1.8 × el promedio). El pico más alto sigue igual (sirve para eventos). Los días ya
+                 guardados se completan solos la primera vez que se abren mientras haya lecturas crudas (~88
+                 días); los más viejos quedan sin estas medidas. La primera carga tarda más por eso.
+                 Al picar un motor: tres tarjetas (variabilidad, picos en marcha, arranques), cada una con un
+                 recuadro que dice qué muestra (rojo = revisar, ámbar = algo puntual, verde = sin cambio) y
+                 "Cómo leerla / Qué buscar". El pico típico solo dice "sube" si además cambió 5 % o más.
+  Ver gráficas en grande  Todas las gráficas de la página llevan un botón ⤢ en la esquina: se abre en grande con
+                 su explicación; se cierra con ✕, Esc o picando fuera.
+  ¿El cambio tuvo efecto?  Debajo de Picos y variabilidad: escoges un motor y un cambio de la bitácora (reinicie
+                 o no) y se ven hasta 14 días antes y 14 después, alineados en el día del cambio (ese día no
+                 cuenta): corriente, variabilidad y pico en marcha, con prueba de Welch y "salto en la recta"
+                 (serie de tiempo interrumpida). Resultado: Tuvo efecto / Se debe a la tendencia / Sin efecto
+                 claro / Preliminar (menos de 7 días después). Columna RITMO: qué tan rápido subía antes y ahora,
+                 por semana, y si cambió de verdad (cambio de pendiente, p < 0.05, con 5 días o más después);
+                 no cambia el resultado. Ej.: "Se debe a la tendencia" + "ritmo 4 veces más lento".
+  Manual (?)    Cada sección de Mantenimiento > Phoenix (Tendencias, predicción, bitácora, corriente, picos,
+                 efecto) y Reportes tiene un botón "?" que abre el manual de la teoría estadística (fórmulas,
+                 supuestos, referencias) en un panel a la derecha (wwwroot\manual.html).
+                 Se registra y se anula SOLO desde la compu de la página (y con la clave, si hay).
+                 Nada se borra: lo mal capturado se ANULA con un motivo.
+                 Se guarda en C:\KpiConveyor\bitacora_motores.json (el instalador no lo toca).
+  Comparativo    Pestaña: últimos 7/15/30 días contra los mismos días anteriores,
+                 con indicadores, gráficas y su propio "Descargar Excel".
+  Gas           En Mantenimiento > GAT > Gas (SOLO en la compu de la página, http://localhost:8080/#gas).
+                 Necesita el script 08_Telemetria_gas.sql en la base. Muestra:
+                 - Ahora: flujo de cada uno de los 9 quemadores (m³/h y CFH), costo por hora,
+                   consumo y costo de hoy y gas por pieza de hoy.
+                 - Hoy / Turno actual / Rango (hasta 31 días): consumo y costo por quemador.
+                 - Gráfica de flujo de 8 h, 24 h o 7 días (secado y curado apilados).
+                 - Histórico por día, semana (lun-dom), mes o año (hasta 1,100 días), con descarga
+                   en Excel (.xlsx) o CSV: total, por horno o por quemador.
+                 - Precio del gas: MXN por m³ (precio completo del recibo) con "vigente desde";
+                   cada día usa su precio. Factor de ajuste contra el recibo (1 = sin ajuste).
+                 Flujo = señal de la válvula (4-20 mA) -> curva de la válvula mariposa -> % del flujo
+                 máximo (5,200 CFH por quemador). Gas principal cerrado = 0. Sin lectura vigente = sin dato.
+                 El cálculo vive en la base: la tarea "job_gas" guarda el consumo de cada media hora
+                 para siempre (minuto :25 de cada hora); lo más reciente se calcula al momento.
+                 Precios y factor: C:\KpiConveyor\gas_precios.json (el instalador no lo toca;
+                 nada se borra, un precio mal capturado se ANULA).
+                 appsettings.json (opcional): "GasVisible": false la quita; "GasGrupo": "GAT" dice en qué grupo va.
+
+Otros archivos
+  revisar_pagina.bat        ¿Está corriendo? ¿Se conecta a la base?  (doble clic)
+  cambiar_configuracion.bat Cambiar servidor, contraseña o costo por hora (como admin)
+  desinstalar_pagina.bat    Quitar la página de esta compu (como admin)
+  diagnostico_pagina.bat    revisar_pagina.bat dice "La pagina no responde" aunque el servicio esté
+                            RUNNING: revisa archivos, servicio, puerto, errores de Windows y la
+                            arranca a mano 25 s para ver el error (como admin). Resultado en el Escritorio.
+  revisar_red.bat           Las demás compus no abren la página ("tardó demasiado en responder"):
+                            revisa el firewall de Windows y lo arregla si se puede (como admin,
+                            en la compu de la página). Deja el resultado en el Escritorio.
+  revisar_tailscale.bat     Si usan Tailscale (VPN) para ver la página desde el celular u otra red:
+                            revisa en la compu de la página que esté instalado, conectado, que no se
+                            desconecte solo y que la página conteste por la IP 100.x (doble clic).
+  probar_desde_esta_compu.bat  Se copia y se corre en la compu que NO abre la página (doble clic,
+                            pegar la liga): dice si es el firewall de la compu de la página, la
+                            red de la empresa o el proxy del navegador, y qué pedirle a TI.
+
+Dónde queda instalada
+  C:\KpiConveyor  (KpiConveyor.exe, appsettings.json, ajustes.json, bitacora_motores.json, gas_precios.json,
+                  picos_motores.json, hornos_salud.json, intervalos_mantenimiento.json, plan_mantenimiento.json, groover_logica.json y la carpeta wwwroot)
+                  Respalda ajustes.json, bitacora_motores.json, gas_precios.json, intervalos_mantenimiento.json y
+                  plan_mantenimiento.json de vez en cuando.
+  Corre como el servicio de Windows "KPI Conveyor (pagina web)": arranca sola
+  al prender la compu, aunque nadie inicie sesión, y se reinicia sola si falla.
+
+Código
+  Program.cs     arranque, direcciones /api/... y validación de parámetros
+  ConveyorDb.cs  SINGLETON con la conexión a PostgreSQL, las consultas y la cache
+  Telemetria.cs  consultas de la telemetría (Paros, Estaciones, estado de la línea)
+  Motores.cs     consultas y modelos de la pestaña Motores (corriente)
+  Ubicacion.cs   consulta de la pestaña Ubicación (carriers_conveyor y DJs del turno)
+  Tendencias.cs  consultas de las pestañas Tendencias (un valor por día de cada indicador)
+  Bitacora.cs    bitácora de cambios a los motores (bitacora_motores.json)
+  Focos.cs       máquinas de focos (Groover 1): lecturas de los focos y cálculo de estados
+  GrooverLogica.cs  copia de la Groover 1 por lógica: estados con los tags del PLC y comparación (groover_logica.json)
+  Hornos.cs      máquinas de hornos (curado, secado): quemadores activos, válvula y llama
+  HornosTemperaturas.cs  temperatura por zona de los hornos (PV y SP de cada lazo PID)
+  HornosSalud.cs salud de los quemadores por día (hornos_salud.json)
+  HornosArranques.cs  arranques de los hornos: tiempo y velocidad para llegar al set point
+  Resumen.cs     resumen del turno: piezas y costo por pieza de un turno (lo demás lo arma resumen.js)
+  Mantenimiento.cs  horas en marcha por día, intervalos de mantenimiento (intervalos_mantenimiento.json) y
+                 señales y preparación para planear (plan_mantenimiento.json)
+  Picos.cs       picos y variabilidad por motor y día (lecturas de cada segundo; picos_motores.json)
+  Gas.cs         pestaña Gas: ahora, días y turnos, gráfica e histórico (lee telemetria.fn_gas_*)
+  GasPrecios.cs  precios del gas y factor de ajuste (gas_precios.json)
+  Ajustes.cs     SINGLETON con el costo por hora fijo (ajustes.json)
+  Excel.cs, Reportes.cs, Comparativo.cs  archivos de Excel que se descargan
+  wwwroot\       la página (index.html, app.css, app.js, motores.js, ubicacion.js, focos.js, hornos.js, gas.js, tendencias.js,
+                 picos.js, logica.js (Groover por lógica), resumen.js (resumen del turno), simple.js (vista simple de Tendencias), hornos_tend.js (GAT > Tendencias), ayuda.js, manual.html, reportes.js, Chart.js local) y el reporte (reporte.html y reporte.js)

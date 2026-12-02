@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de análisis · Mantenimiento · KPI Conveyor</title>
+<!-- Manual de la teoría estadística de Mantenimiento › Phoenix (Tendencias, predicción, reporte, picos y variabilidad,
+     efecto de los cambios). Se abre desde los botones «?» (ayuda.js) en un panel, con ?embebido. Archivo estático: no usa el servidor. -->
+<style>
+:root{--tx:#1b1b1a;--tx2:#52514e;--tx3:#7a7974;--borde:#e4e3df;--fondo:#f4f4f2;--az:#2a78d6;--suave:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx);background:#fff}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+nav{background:var(--fondo);border-right:1px solid var(--borde);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto;font-size:13px}
+nav h1{font-size:15px;margin:0 0 2px}nav .s{color:var(--tx3);font-size:12px;margin-bottom:12px}
+nav ol{margin:0;padding-left:20px}nav li{margin:3px 0}nav a{color:var(--tx);text-decoration:none}nav a:hover{color:var(--az)}
+main{padding:26px 42px 60px;max-width:940px}
+section{margin-bottom:40px;scroll-margin-top:10px}
+h2{font-size:21px;margin:0 0 4px}h3{font-size:15.5px;margin:22px 0 4px}.cap{color:var(--tx3);font-size:12.5px;margin:0 0 14px}
+p{margin:6px 0 10px}ul.l{margin:4px 0 10px 18px;padding:0}ul.l li{margin-bottom:4px}
+.f{font-family:Cambria,"Cambria Math",Georgia,serif;font-size:16px;background:var(--suave);border:1px solid var(--borde);border-radius:8px;padding:10px 16px;margin:8px 0 12px;display:block;overflow-x:auto}
+.f small{font-family:"Segoe UI",Arial,sans-serif;font-size:12px;color:var(--tx2);display:block;margin-top:4px}
+.var{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:6px 0 12px}.var b{font-family:Cambria,Georgia,serif;font-size:15px}
+.ej{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13.2px}
+.ej b.t{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#1d5aa6;margin-bottom:2px}
+.ojo{border-left:3px solid #c9a227;background:#fffbea;padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13.2px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 12px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:12px;border-bottom:1px solid var(--borde);padding:5px 8px;vertical-align:bottom}
+td{border-bottom:1px solid #ebeae6;padding:5px 8px;vertical-align:top}
+.refs li{font-size:13px}
+@media print{nav{display:none}.layout{display:block}main{max-width:none;padding:0}}
+body.embebido .layout{display:block}body.embebido nav{display:none}body.embebido main{padding:16px 22px 60px;max-width:none}
+@media (max-width:760px){.layout{display:block}nav{display:none}main{padding:16px}}
+</style></head><body>
+<div class="layout">
+<nav>
+  <h1>Manual de análisis</h1><div class="s">Mantenimiento › Phoenix · la teoría detrás de cada número de la pestaña y del reporte</div>
+  <ol>
+    <li><a href="#datos">Los datos</a></li>
+    <li><a href="#tendencia">Tendencia y señal ÷ ruido</a></li>
+    <li><a href="#prediccion">Predicción a amarillo y rojo</a></li>
+    <li><a href="#reporte">Pruebas del reporte</a></li>
+    <li><a href="#picos">Picos y variabilidad</a></li>
+    <li><a href="#efecto">Efecto de los cambios de la bitácora</a></li>
+    <li><a href="#descartados">Modelos probados y descartados</a></li>
+    <li><a href="#limites">Supuestos generales y límites</a></li>
+    <li><a href="#refs">Referencias</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+    <li><a href="#horas">Mantenimiento por horas de marcha</a></li>
+    <li><a href="#quemadores">Salud de los quemadores (GAT)</a></li>
+    <li><a href="#planear">Intervenciones y planeación</a></li>
+    <li><a href="#arranques">Arranques de los hornos</a></li>
+    <li><a href="#resumen">Resumen del turno</a></li>
+    <li><a href="#tiempos">Tiempos muertos</a></li>
+  </ol>
+</nav>
+<main>
+
+<!-- ============================================================ 1 -->
+<section id="datos">
+  <h2>1. Los datos</h2>
+  <p class="cap">Dónde se usa: todo lo de Mantenimiento › Phoenix (Tendencias, tabla de predicción, picos y variabilidad, efecto de los cambios, reporte).</p>
+  <h3>1.1 De dónde salen</h3>
+  <p>El PLC manda la corriente de salida de cada variador (tags <i>Corriente_Motor_1</i> a <i>9</i>) en centésimas de ampere; la página la divide entre 100 («DivisorCorrienteMotores»). El colector de telemetría la guarda en la base cada vez que cambia más que su banda muerta, y además una lectura de respaldo cada ~30 min (keepalive). En marcha suele haber una lectura por segundo.</p>
+  <p>Cada lectura vale hasta la siguiente; si no llega otra, vence a los <i>keepalive + margen</i> segundos (30 + 2 min) y ese tiempo cuenta como «sin dato».</p>
+  <h3>1.2 Día de producción</h3>
+  <p>Todo se agrupa por día de producción, de 07:00 a 07:00 del día siguiente (hora de la planta). Un dato de las 03:00 del martes pertenece al lunes.</p>
+  <h3>1.3 «En marcha» y promedio en marcha</h3>
+  <p>Un motor está en marcha cuando su corriente es mayor que su <b>amp_marcha</b> (umbral configurado para cada motor). Los tiempos parado no entran en ningún promedio: si entraran, un día con más paros parecería un motor «más sano».</p>
+  <span class="f">x̄ = Σ xᵢ·Δtᵢ ⁄ Σ Δtᵢ<small>Promedio ponderado por tiempo: xᵢ = valor de la lectura, Δtᵢ = cuánto tiempo valió (hasta la siguiente lectura o hasta vencer). Solo lecturas en marcha.</small></span>
+  <table><thead><tr><th>Medida</th><th>Fuente</th><th>Para qué</th></tr></thead><tbody>
+    <tr><td>Corriente promedio del día (Tendencias, predicción)</td><td>histórico por hora (telemetria.v_historico), ponderado por el tiempo en marcha de cada hora</td><td>tendencia de la corriente y días a los umbrales</td></tr>
+    <tr><td>Promedio, variabilidad y picos (Picos y variabilidad, efecto de los cambios)</td><td>lecturas crudas de cada segundo (telemetria.datos)</td><td>lo que el promedio no deja ver; antes contra después de cada cambio</td></tr>
+  </tbody></table>
+  <div class="ojo"><b>Por eso</b> el promedio de un día puede diferir unas milésimas entre las dos secciones: una usa promedios por hora y la otra cada lectura. Las conclusiones no cambian.</div>
+  <h3>1.4 Días que cuentan</h3>
+  <ul class="l">
+    <li>Solo días con <b>3 h o más en marcha</b>. Los medios días y los arranques tienen más ruido (calentamiento, transitorios).</li>
+    <li>Los días sin datos (fines de semana, paros largos) no cuentan y <b>no se rellenan</b>: la recta usa solo días reales.</li>
+    <li>Las lecturas crudas duran ~91 días en la base. Picos y variabilidad de los días cerrados se guardan en <i>picos_motores.json</i> (junto a la página) para no volver a leer millones de lecturas.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="tendencia">
+  <h2>2. Tendencia y señal ÷ ruido</h2>
+  <p class="cap">Dónde se usa: tarjetas de Tendencias de mantenimiento, «Corriente de motores», tabla de predicción, tendencia de la variabilidad y Reporte de motores.</p>
+  <p>Para saber si un indicador «viene subiendo» no basta con ver el primero y el último día: un día malo puede engañar. Se traza la <b>recta que mejor pasa por todos los días</b> y luego se revisa si su inclinación es más grande que el ruido normal de ese indicador.</p>
+  <h3>2.1 La recta (mínimos cuadrados)</h3>
+  <span class="f">y = a + m · t</span>
+  <div class="var"><b>y</b><span>valor del indicador ese día (por ejemplo, la corriente promedio en marcha)</span><b>t</b><span>número de día con datos (0, 1, 2…); los días sin datos no cuentan</span><b>m</b><span>pendiente: cuánto sube (o baja) por día con datos</span><b>a</b><span>valor de la recta en el día 0</span></div>
+  <span class="f">m = Σ (t − t̄)(y − ȳ) ⁄ Σ (t − t̄)²  &nbsp;&nbsp;&nbsp;  a = ȳ − m·t̄</span>
+  <h3>2.2 Ruido</h3>
+  <p>Cuánto se separan los días de la recta en un día normal. Es la banda azul de las gráficas (±1σ).</p>
+  <span class="f">σ = √( Σ eᵢ² ⁄ (n − 2) )<small>eᵢ = valor del día − valor de la recta ese día · n = días con datos · se divide entre n − 2 porque la recta ya usó dos números (a y m).</small></span>
+  <h3>2.3 Señal ÷ ruido y el 95 %</h3>
+  <span class="f">ee(m) = σ ⁄ √Σ (t − t̄)²  &nbsp;&nbsp;&nbsp;  señal ÷ ruido = m ⁄ ee(m)</span>
+  <table><thead><tr><th>Señal ÷ ruido</th><th>Qué dice la página</th><th>Qué significa</th></tr></thead><tbody>
+    <tr><td>2× o más</td><td>«Sube» o «Baja»</td><td>tendencia real: si en realidad no hubiera tendencia, una inclinación así saldría por azar menos de ~5 % de las veces</td></tr>
+    <tr><td>menos de 2×</td><td>«Estable»</td><td>puede ser solo ruido; no quiere decir que no cambie, sino que <i>todavía</i> no se puede afirmar</td></tr>
+    <tr><td>menos de 7 días</td><td>«Pocos días»</td><td>no se califica: con tan pocos puntos cualquier recta engaña</td></tr>
+  </tbody></table>
+  <h3>2.4 Días atípicos y último día</h3>
+  <ul class="l">
+    <li>En los motores, si con 7 días o más un día se separa de la recta más de 3σ, se deja fuera y se recalcula (siempre que queden 7 días). Así un atoramiento o un arranque largo no inclina toda la tendencia. La página dice qué días quitó.</li>
+    <li>«Último día fuera de lo normal» usa la misma regla, pero solo avisa: el día sí se muestra.</li>
+  </ul>
+  <h3>2.5 Derivación y supuestos</h3>
+  <p>Los coeficientes minimizan S(a, m) = Σ (yᵢ − a − m·tᵢ)². Igualando a cero las derivadas parciales se obtienen las ecuaciones normales:</p>
+  <span class="f">Σ y = n·a + m·Σ t  &nbsp;&nbsp;&nbsp;  Σ t·y = a·Σ t + m·Σ t²<small>De ahí m = S<sub>ty</sub> ⁄ S<sub>tt</sub> y a = ȳ − m·t̄, con S<sub>ty</sub> = Σ(t − t̄)(y − ȳ) y S<sub>tt</sub> = Σ(t − t̄)².</small></span>
+  <p>Con el modelo y = α + β·t + ε (ε independientes, media 0, varianza σ²), la pendiente cumple E(m) = β y Var(m) = σ²/S<sub>tt</sub>; el cociente (m − β)/ee(m) sigue una <b>t de Student con n − 2 grados de libertad</b>. «Señal ÷ ruido» es ese cociente con β = 0 (hipótesis «no hay tendencia»).</p>
+  <table><thead><tr><th>Supuesto</th><th>Qué pide</th><th>Qué pasa si no se cumple aquí</th></tr></thead><tbody>
+    <tr><td>Linealidad</td><td>que el cambio sea más o menos parejo en el periodo</td><td>un desgaste que se acelera queda subestimado al final; conviene periodos de 30–60 días</td></tr>
+    <tr><td>Independencia</td><td>que el error de un día no dependa del anterior</td><td>los días seguidos se parecen (autocorrelación positiva): ee(m) sale chico y el 95 % es optimista</td></tr>
+    <tr><td>Varianza constante</td><td>ruido parecido en todo el periodo</td><td>si un motor se vuelve irregular, la recta sigue siendo insesgada pero su error es menos confiable</td></tr>
+    <tr><td>Normalidad</td><td>errores con forma de campana</td><td>con 20 días o más la prueba t aguanta bien; los atípicos se quitan con la regla de 3σ</td></tr>
+  </tbody></table>
+  <div class="ojo"><b>Detalle técnico:</b> la página usa el corte fijo de 2× (el valor de t al 95 % con muchos días). Con pocos días el valor exacto es mayor, así que la confianza real de «2×» es algo menor: 10 días → 92 %; 15 → 93 %; 22 → 94 %; 60 → 95 %. El <b>reporte</b> usa el valor exacto t<sub>0.975, n−2</sub> (2.31 con 10 días, 2.09 con 22).</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="prediccion">
+  <h2>3. Predicción a amarillo y rojo</h2>
+  <p class="cap">Dónde se usa: tabla «Motores: ¿en cuántos días llega a amarillo y a rojo?», detalle de cada motor y hojas de evidencia del reporte.</p>
+  <h3>3.1 Cruce con el umbral</h3>
+  <p>Solo se calcula si la tendencia es real (señal ÷ ruido ≥ 2) y va hacia el umbral. Se alarga la recta desde su valor en el último día:</p>
+  <span class="f">días con datos = (U − ŷ<sub>último</sub>) ⁄ m  &nbsp;&nbsp;&nbsp;  días de calendario = días con datos × k<small>U = umbral (amarillo, rojo o, si la corriente baja, el umbral bajo) · ŷ<sub>último</sub> = valor de la recta en el último día · k = días de calendario ÷ días con datos del periodo (incluye fines de semana y paros).</small></span>
+  <p>Si ŷ<sub>último</sub> ya pasó el umbral dice «ya está en amarillo/rojo». Más de 365 días = «más de 1 año».</p>
+  <h3>3.2 Rango</h3>
+  <span class="f">pronto = (U − ŷ<sub>último</sub>) ⁄ (m + 2·ee) × k  &nbsp;&nbsp;&nbsp;  tarde = (U − ŷ<sub>último</sub>) ⁄ (m − 2·ee) × k</span>
+  <p>Es el rango que deja la incertidumbre de la pendiente (≈ 95 %). Si m − 2·ee ≤ 0, el límite tardío no existe («o más tarde»): con esa incertidumbre la corriente podría no estar subiendo.</p>
+  <h3>3.3 Lo que este rango no incluye</h3>
+  <p>El intervalo de predicción completo de una recta, para un día futuro t*, es:</p>
+  <span class="f">ŷ(t*) ± t<sub>0.975, n−2</sub> · σ · √( 1 + 1/n + (t* − t̄)² ⁄ S<sub>tt</sub> )<small>Incluye la incertidumbre del nivel (1/n), de la pendiente ((t* − t̄)²/S<sub>tt</sub>) y el ruido de un día cualquiera (el 1).</small></span>
+  <p>La página usa solo la parte de la pendiente porque la pregunta es «cuándo cruza la <i>tendencia</i>», no «cuándo un día suelto pasa el umbral» (eso ocurre antes, por el ruido). El cruce es un cociente U/m: su incertidumbre es asimétrica (más larga hacia «tarde»), por eso el rango no es simétrico.</p>
+  <div class="ojo"><b>Supuesto fuerte:</b> extrapolar una recta supone que el motor sigue en las mismas condiciones (carga, velocidad, lubricación). Un mantenimiento o un cambio de producto cambian la fecha. Más allá de ~2 veces la duración del periodo analizado, la extrapolación es poco confiable.</div>
+  <h3>3.4 Reinicio por bitácora</h3>
+  <p>Si un cambio de la bitácora <b>reinicia la tendencia</b> (lo escoge quien lo registra), la recta de ese motor usa solo los días de producción <b>después</b> del día del cambio; los anteriores salen en gris y no cuentan. Hasta juntar 7 días dice «Recién intervenido» y no predice. Un cambio que no reinicia queda anotado y no altera la predicción.</p>
+  <h3>3.5 «Desde un cambio» (solo para analizar)</h3>
+  <p>En la ficha del motor (y en el reporte, si se escoge) se puede contar la tendencia desde cualquier cambio de la bitácora, reinicie o no. Es el <b>mismo cálculo</b> de los capítulos 2 y 3 aplicado a otros días:</p>
+  <ul class="l">
+    <li><b>Desde el cambio:</b> los días de producción después del día del cambio y hasta el día del siguiente cambio de ese motor (o el último día). Mismo filtro de días atípicos (más de 3 ruidos, si quedan 7).</li>
+    <li><b>Antes:</b> del cambio anterior de ese motor (o del inicio del periodo) hasta el día del cambio, incluido.</li>
+    <li>Se compara la pendiente de los dos lados, pasada a A por semana de calendario: m ⁄ k × 7, con k = días de calendario por día con datos.</li>
+    <li>La predicción desde el cambio solo se calcula con 7 días o más después y si no hubo otro cambio después (si lo hubo, ese lado ya terminó y proyectarlo no tiene sentido). «Con el ritmo de antes» proyecta la recta de antes desde su último día; si esa fecha ya pasó, dice «ya estaría en rojo».</li>
+  </ul>
+  <div class="ojo"><b>No cambia nada oficial.</b> La tabla, el aviso, el semáforo y la predicción del reporte siguen usando la regla del 3.4. «Desde un cambio» es una comparación: dos rectas ajustadas por separado, sin una prueba formal de que sus pendientes sean distintas (eso lo hace el «Ritmo» del 6.5).</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="reporte">
+  <h2>4. Pruebas del reporte</h2>
+  <p class="cap">Dónde se usa: Reporte de motores · Conveyor (Mantenimiento › Phoenix › Reportes).</p>
+  <p>El reporte usa la misma recta, los mismos días y los mismos umbrales que Tendencias, y agrega pruebas formales.</p>
+  <h3>4.1 Valor p de la pendiente y «confianza»</h3>
+  <span class="f">p = P( |T<sub>n−2</sub>| ≥ |m ⁄ ee(m)| )  &nbsp;&nbsp;&nbsp;  confianza = 1 − p<small>T<sub>n−2</sub> = t de Student con n − 2 grados de libertad. Se calcula exacto con la función beta incompleta: p = I<sub>ν/(ν+t²)</sub>(ν/2, 1/2), ν = n − 2.</small></span>
+  <p>p es la probabilidad de ver una inclinación así (o mayor) <i>si en realidad no hubiera tendencia</i>. No es la probabilidad de que la tendencia sea falsa.</p>
+  <h3>4.2 Intervalo de 95 % de la pendiente</h3>
+  <span class="f">m ± t<sub>0.975, n−2</sub> · ee(m)</span>
+  <h3>4.3 R²</h3>
+  <span class="f">R² = 1 − Σ eᵢ² ⁄ Σ (yᵢ − ȳ)²</span>
+  <p>Qué parte de la variación entre días explica la recta. Un R² bajo con p chico es normal: la tendencia es real pero pequeña frente al ruido diario.</p>
+  <h3>4.4 Primeros contra últimos días (Welch)</h3>
+  <p>Promedio de los primeros k días contra los últimos k (k = 7, o menos si hay pocos días), con la prueba de Welch (capítulo 6.1). Confirma la tendencia sin depender de que sea una recta.</p>
+  <h3>4.5 Clasificación</h3>
+  <table><thead><tr><th>Resultado</th><th>Cuándo</th></tr></thead><tbody>
+    <tr><td>Tendencia significativa hacia un umbral (rojo)</td><td>tendencia real que cruza su umbral en 1 año o menos</td></tr>
+    <tr><td>Ya fuera de su rango (ámbar)</td><td>el último día ya está en amarillo, rojo o abajo del bajo</td></tr>
+    <tr><td>Sin tendencia significativa</td><td>variación normal o tendencia leve que no llega en 1 año</td></tr>
+    <tr><td>Sin datos suficientes</td><td>recién intervenido, menos de 7 días o sin umbrales</td></tr>
+  </tbody></table>
+  <p>Color solo en lo significativo; lo demás va en gris. En la página de picos y variabilidad del reporte: rojo = variabilidad que sube de forma significativa <b>y</b> 25 % o más; ámbar = minutos arriba del amarillo.</p>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="picos">
+  <h2>5. Picos y variabilidad</h2>
+  <p class="cap">Dónde se usa: «Picos y variabilidad de los motores» en Tendencias de mantenimiento y sus páginas del reporte.</p>
+  <p>El promedio del día es muy estable (ruido de 2–4 mA en motores de ~1.3 A). Eso es bueno para ver tendencias lentas, pero <b>esconde eventos cortos</b>: un atoramiento de 2 minutos al 40 % arriba casi no mueve el promedio, y en el pico se ve clarísimo.</p>
+  <h3>5.1 Variabilidad (desviación estándar ponderada por tiempo)</h3>
+  <span class="f">s = √( Σ xᵢ²·Δtᵢ ⁄ Σ Δtᵢ − x̄² )<small>Solo lecturas en marcha, sin los primeros segundos de cada arranque. Es la desviación «poblacional» del tiempo en marcha (no se divide entre n − 1 porque no son muestras independientes sino tiempo continuo).</small></span>
+  <p>Una cadena con un punto duro, falta de lubricación, un balero gastado o mala alineación hacen que la corriente suba y baje cada vez que pasa por ahí: la variabilidad crece, muchas veces <b>antes</b> que el promedio.</p>
+  <h3>5.2 Picos y arranques</h3>
+  <table><thead><tr><th>Medida</th><th>Cómo</th></tr></thead><tbody>
+    <tr><td>Arranque</td><td>la corriente pasa de ≤ amp_marcha a &gt; amp_marcha sin hueco de datos entre las dos lecturas</td></tr>
+    <tr><td>Segundos de arranque</td><td>los primeros <i>bloqueo_arranque_s</i> segundos de cada arranque (mínimo 5 s)</td></tr>
+    <tr><td>Pico en marcha</td><td>máximo de la corriente fuera de los segundos de arranque</td></tr>
+    <tr><td>Pico de arranque</td><td>máximo dentro de los segundos de arranque (el variador lo limita)</td></tr>
+    <tr><td>Minutos arriba del amarillo</td><td>tiempo con la corriente arriba de su umbral amarillo, fuera del arranque</td></tr>
+    <tr><td>Arranques por hora</td><td>arranques ÷ horas en marcha (uso, no salud)</td></tr>
+    <tr><td>Evento</td><td>día con minutos arriba del amarillo, un pico en marcha ≥ 1.4 × el promedio del día o un arranque ≥ 1.8 × el promedio</td></tr>
+  </tbody></table>
+  <h3>5.2b Pico típico y picos por hora (para ver tendencias)</h3>
+  <p>El pico más alto del día es <b>una sola lectura</b>: un atorón o un ruido lo mueve todo el día, y sale más alto en los días con más horas de marcha solo porque hubo más oportunidades. Sirve para ver <b>eventos</b>; para ver si los picos <b>vienen subiendo</b> se usan estas medidas, siempre separando marcha y arranque:</p>
+  <table><thead><tr><th>Medida</th><th>Cómo</th><th>Para qué</th></tr></thead><tbody>
+    <tr><td>Pico típico en marcha (P99)</td><td>el valor que la corriente solo supera el 1 % del tiempo en marcha (ponderado por tiempo, sin los segundos de arranque)</td><td>tendencia: sube poco a poco cuando la cadena o los baleros empiezan a pegar</td></tr>
+    <tr><td>Picos por hora en marcha</td><td>veces que la corriente pasa de 1.4 × el promedio del día (fuera del arranque) ÷ horas en marcha; dos pasadas a menos de 10 s cuentan como una</td><td>un desgaste se nota antes como «cada vez más seguido» que como «cada vez más alto»</td></tr>
+    <tr><td>Pico típico de arranque</td><td>mediana de los picos de cada arranque del día</td><td>tendencia de los arranques sin que un arranque raro la mueva</td></tr>
+    <tr><td>Arranques fuertes</td><td>arranques cuyo pico es ≥ 1.8 × el promedio del día</td><td>cuántos arranques salen pesados (carga, cadena frenada, variador)</td></tr>
+  </tbody></table>
+  <p>En la tabla, «Sube / Baja» del pico típico usa la misma prueba que la variabilidad (5.3). Los días guardados antes de esta versión se completan solos mientras la base tenga sus lecturas crudas (~88 días); los más viejos se quedan sin estas medidas y aparecen como hueco.</p>
+  <p>Al escoger un motor, cada gráfica trae un recuadro con lo que dice: <b>rojo</b> = el pico típico subió (p &lt; 0.05 y 5 % o más) o los picos son 1.5 veces más seguidos; <b>ámbar</b> = sin tendencia pero con golpes aislados (✕ rojas: arriba del amarillo o de 1.4 × el promedio), o una variabilidad que subió 25 % o más sin confirmarse; <b>verde</b> = sin cambio. En arranques, rojo también si 10 % o más de los arranques de los últimos 7 días fueron fuertes (y no venía igual desde el inicio).</p>
+  <h3>5.3 Tendencia de la variabilidad</h3>
+  <p>La misma recta del capítulo 2 sobre la variabilidad de cada día. Para que la página y el reporte digan lo mismo, «Sube» / «Baja» usa la <b>prueba exacta</b>: p de la t de la pendiente con n − 2 grados de libertad, p &lt; 0.05, con 7 días o más (con pocos días es algo más estricta que el corte fijo de 2×). En el reporte, además, p exacto, intervalo de 95 % y Welch de los primeros contra los últimos 7 días. No hay umbral de variabilidad, así que no se calcula «días para llegar».</p>
+  <h3>5.4 «¿Avisó antes que el promedio?»</h3>
+  <p>Con los primeros 6 días se calcula el rango normal de cada medida (media + 3 desviaciones). El primer día (del 7.º en adelante) que una medida sale de ese rango es su «aviso». «Sí» = el pico o la variabilidad avisaron antes que el promedio; «Mismo día» = a la vez.</p>
+  <div class="ojo"><b>Límites:</b> (1) Si el colector guarda poco (la tabla avisa cuando hay más de 30 s entre lecturas), los picos cortos no se ven. (2) Una variabilidad mayor también puede venir de más paros y arranques o de otra carga; si sube en varios motores de la misma cadena a la vez, apunta a la cadena (lubricación, tensión), no a un motor. (3) La regla de «avisó antes» depende de que la primera semana sea normal.</div>
+  <div class="ej"><b class="t">Ejemplo con tus datos</b>Motor 4, 1–29 oct: la variabilidad pasó de 63 a 149 mA (+138 %), el 22/10 arrancó con 7.03 A (2.0 × su promedio) y estuvo 2.8 min arriba del amarillo; el promedio del día solo llegó a 3.44 A.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="efecto">
+  <h2>6. Efecto de los cambios de la bitácora</h2>
+  <p class="cap">Dónde se usa: «¿El cambio tuvo efecto?», columna «Efecto» de la bitácora y páginas «Efecto de los cambios» del reporte.</p>
+  <p>Para cada cambio registrado (reinicie o no la tendencia) se comparan los días de antes y de después en tres medidas: corriente promedio en marcha, variabilidad y pico en marcha.</p>
+  <table><thead><tr><th>Días que se comparan</th><th></th></tr></thead><tbody>
+    <tr><td>Antes</td><td>hasta 14 días de producción previos al día del cambio</td></tr>
+    <tr><td>Después</td><td>hasta 14 días desde el día siguiente (el día del cambio no cuenta: una parte es de antes y otra de después)</td></tr>
+    <tr><td>Límites</td><td>no se cruza el cambio anterior ni el siguiente del mismo motor; los días con menos de 3 h en marcha no cuentan; solo dentro del periodo escogido</td></tr>
+  </tbody></table>
+  <h3>6.1 Antes contra después (prueba de Welch)</h3>
+  <span class="f">Δ = x̄<sub>d</sub> − x̄<sub>a</sub>  &nbsp;&nbsp;&nbsp;  t = Δ ⁄ √( s²<sub>a</sub>⁄n<sub>a</sub> + s²<sub>d</sub>⁄n<sub>d</sub> )<small>s² = varianza de los días de cada lado · n = días de cada lado.</small></span>
+  <span class="f">ν = ( s²<sub>a</sub>⁄n<sub>a</sub> + s²<sub>d</sub>⁄n<sub>d</sub> )² ⁄ [ (s²<sub>a</sub>⁄n<sub>a</sub>)²⁄(n<sub>a</sub>−1) + (s²<sub>d</sub>⁄n<sub>d</sub>)²⁄(n<sub>d</sub>−1) ]<small>Grados de libertad de Welch–Satterthwaite; p sale de t con ν grados de libertad.</small></span>
+  <p>Se usa Welch (y no la prueba t clásica) porque no supone que antes y después varíen igual, y un mantenimiento puede cambiar justo eso.</p>
+  <div class="ojo"><b>Su punto débil:</b> si la corriente ya venía subiendo, el promedio de después sale más alto aunque el cambio no haya hecho nada. Por eso hay una segunda prueba.</div>
+  <h3>6.2 Salto en la recta (serie de tiempo interrumpida)</h3>
+  <span class="f">y = β₀ + β₁·(t − t₀) + β₂·D + β₃·(t − t₀)·D<small>t₀ = día del cambio · D = 0 antes y 1 después · t en días de calendario.</small></span>
+  <div class="var"><b>β₁</b><span>la tendencia que ya traía el motor</span><b>β₂</b><span><b>el salto en el momento del cambio, ya sin la tendencia</b> — el «salto en la recta», con su p</span><b>β₃</b><span>cuánto cambió la pendiente</span></div>
+  <p>Se ajusta por mínimos cuadrados (β = (XᵀX)⁻¹Xᵀy); t = β₂ ⁄ ee(β₂) con n − k grados de libertad (k = 4). Con menos de 5 días después no hay con qué estimar una pendiente nueva y se usa la misma para los dos lados (sin β₃, k = 3).</p>
+  <h3>6.3 Cómo se decide el resultado</h3>
+  <table><thead><tr><th>Resultado</th><th>Cuándo</th></tr></thead><tbody>
+    <tr><td><b>Tuvo efecto · bajó / subió</b></td><td>el salto β₂ es real (p &lt; 0.05) y va en la misma dirección que la diferencia de promedios, con 7 días o más después</td></tr>
+    <tr><td><b>Preliminar</b></td><td>menos de 7 días después: se muestra, no se concluye</td></tr>
+    <tr><td><b>Se debe a la tendencia, no al cambio</b></td><td>el promedio cambió (Welch real) pero el salto no</td></tr>
+    <tr><td><b>Sin efecto claro</b></td><td>ninguna de las dos es real</td></tr>
+    <tr><td><b>Faltan días</b></td><td>menos de 3 días antes o 2 después</td></tr>
+  </tbody></table>
+  <div class="ojo"><b>Significativo no es lo mismo que grande.</b> En motores muy estables (ruido de 2 mA) un salto de 10 mA (−0.8 %) puede salir «real». Revisa siempre la magnitud y el porcentaje junto al resultado.</div>
+  <h3>6.4 Supuestos y detalles</h3>
+  <ul class="l">
+    <li><b>Autocorrelación:</b> los días seguidos se parecen y los p salen algo optimistas. Por eso no se concluye con menos de 7 días después y se pide que salto y promedio coincidan.</li>
+    <li><b>Varias pruebas a la vez:</b> 3 medidas por cambio. Con p &lt; 0.05 cada una, la probabilidad de al menos un falso «real» llega a ~14 % (1 − 0.95³). No se corrige (por ejemplo, con Bonferroni) para no esconder efectos reales; pesa más cuando corriente y variabilidad coinciden.</li>
+    <li><b>Ventana de 14 días:</b> balance entre tener suficientes días y no mezclar otros cambios.</li>
+    <li><b>Causalidad:</b> la prueba dice que algo cambió en esa fecha, no que el cambio sea la causa. Si ese día hubo cambio de producto, un paro largo u otro mantenimiento, se mezclan: conviene registrar también los cambios de operación.</li>
+  </ul>
+  <h3>6.5 Ritmo (cambio de pendiente)</h3>
+  <p>Con 5 días o más después, el modelo del 6.2 estima β₃: cuánto cambió la pendiente. El renglón «Ritmo» da la pendiente antes (β₁) y después (β₁ + β₃), por semana, y su p (t = β₃ ⁄ ee(β₃), n − 4 grados de libertad). Con p &lt; 0.05 dice «N veces más lento / más rápido», «dejó de subir» o «empezó a subir»; si no, «sin cambio claro».</p>
+  <p>El ritmo <b>no cambia el resultado</b> del 6.3; lo complementa. Un cambio puede salir «Se debe a la tendencia» (el promedio siguió subiendo) y a la vez «ritmo 4 veces más lento»: el mantenimiento no bajó el nivel, pero frenó el desgaste.</p>
+  <div class="ojo"><b>Cuidado con pocos días.</b> β₃ con 5 o 6 días después tiene error grande; con ventanas cortas un día raro mueve mucho la pendiente. Mismas advertencias del 6.4 (autocorrelación y varias pruebas a la vez).</div>
+  <div class="ej"><b class="t">Ejemplo</b>Lubricación el 13/10 en el motor 4: el promedio pasó de 2.76 a 3.15 A (p &lt; 0.001), pero el salto en la recta fue de solo +0.08 A (p = 0.58). Resultado: <b>se debe a la tendencia</b> — la corriente ya venía subiendo y la lubricación no la frenó.</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="descartados">
+  <h2>7. Modelos probados y descartados</h2>
+  <p class="cap">Se probaron con los datos reales del 1 al 29 de octubre de 2026 antes de decidir. Quedan documentados para repetir la prueba cuando cambien las condiciones.</p>
+  <h3>7.1 Regresión múltiple con el voltaje del variador</h3>
+  <span class="f">I = b₀ + b₁·día + b₂·V   &nbsp;&nbsp;&nbsp;   b<sub>simple</sub> = b₁ + b₂·δ<small>δ = cuánto cambia el voltaje por día. Si el voltaje no tiene tendencia (δ ≈ 0), la pendiente ajustada es igual a la simple.</small></span>
+  <ul class="l">
+    <li>En un variador el voltaje de salida sigue a la frecuencia (V/Hz): dice a qué velocidad va el motor, no si está gastado. La línea corre a velocidad casi fija.</li>
+    <li>El voltaje cambió entre 0.02 % y 0.15 % de un día a otro (tags desde el 27/10/2026): no puede explicar nada de la corriente.</li>
+    <li>Riesgo: si el variador ajusta el voltaje según la carga, el voltaje es consecuencia del mismo desgaste y ajustar por él lo escondería.</li>
+    <li>Conclusión: no se usa. Repetir la prueba si la línea cambia de velocidad o con 2–3 meses de voltaje.</li>
+  </ul>
+  <h3>7.2 Regresión con la carga de la línea</h3>
+  <p>I = b₀ + b₁·día + b₂·carga, con carritos con piezas y con piezas por día. La carga explicó de 0 % a 8 % del ruido, nunca fue significativa (señal ÷ ruido &lt; 2), el rango de días cambió entre −2 % y +3 % y la predicción de días nuevos (ajuste con 15 días, prueba con los 7 siguientes) salió igual o peor. No se usa.</p>
+  <h3>7.3 Variables derivadas</h3>
+  <ul class="l">
+    <li><b>P = V × I:</b> con voltaje fijo es la corriente por una constante; como variable para predecir la corriente es circular.</li>
+    <li><b>ΔI = I(t) − I(t−1):</b> su promedio es (I<sub>último</sub> − I<sub>primero</sub>)/(n − 1): solo usa dos días. La recta usa todos.</li>
+    <li><b>Promedio móvil:</b> pega los días entre sí (autocorrelación) y la prueba de señal ÷ ruido daría tendencias «reales» falsas.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="limites">
+  <h2>8. Supuestos generales y límites</h2>
+  <ul class="l">
+    <li><b>Asociación, no causa.</b> Ninguna prueba de esta pestaña demuestra causas; dicen qué cambió, cuánto y con qué confianza.</li>
+    <li><b>Autocorrelación.</b> Los valores diarios de un motor no son independientes (temperatura, producto, lubricación duran varios días). Los p son algo optimistas; una forma de revisarlo es el estadístico de Durbin–Watson sobre los residuos (cerca de 2 = sin autocorrelación).</li>
+    <li><b>Muchas pruebas a la vez.</b> Con 9 motores y una prueba al 95 % cada uno, por azar se espera ~0.45 «tendencias reales» falsas por periodo. Una tendencia aislada y débil se confirma con más días o con otra medida.</li>
+    <li><b>Extrapolación.</b> La predicción supone que todo sigue igual. Sirve para priorizar, no como fecha exacta.</li>
+    <li><b>Umbrales.</b> Los umbrales amarillo, rojo y bajo vienen de la configuración de cada motor; si están «aprendiendo», el reporte lo dice y no predice.</li>
+    <li><b>Datos faltantes.</b> Un colector caído o una banda muerta grande quitan días o esconden picos; la página lo avisa.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="refs">
+  <h2>9. Referencias</h2>
+  <ul class="l refs">
+    <li>Montgomery, D. C., Runger, G. C. <i>Applied Statistics and Probability for Engineers</i>. Wiley. Caps. 10 (inferencia con dos muestras) y 11 (regresión lineal simple).</li>
+    <li>Draper, N. R., Smith, H. (1998). <i>Applied Regression Analysis</i>, 3.ª ed. Wiley. Caps. 1–3 (mínimos cuadrados, inferencia, residuos).</li>
+    <li>NIST/SEMATECH. <i>e-Handbook of Statistical Methods</i>. Secciones 1.3.5.3 (prueba t de dos muestras), 4.1 y 4.4 (ajuste y validación del modelo).</li>
+    <li>Welch, B. L. (1947). The generalization of «Student's» problem when several different population variances are involved. <i>Biometrika</i>, 34(1–2), 28–35.</li>
+    <li>Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. <i>Biometrics Bulletin</i>, 2(6), 110–114.</li>
+    <li>Wagner, A. K., Soumerai, S. B., Zhang, F., Ross-Degnan, D. (2002). Segmented regression analysis of interrupted time series studies in medication use research. <i>Journal of Clinical Pharmacy and Therapeutics</i>, 27(4), 299–309.</li>
+    <li>Durbin, J., Watson, G. S. (1950). Testing for serial correlation in least squares regression. I. <i>Biometrika</i>, 37(3/4), 409–428.</li>
+    <li>Press, W. H., Teukolsky, S. A., Vetterling, W. T., Flannery, B. P. <i>Numerical Recipes</i>. Cambridge University Press. Cap. 6 (función beta incompleta, usada para los valores p).</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="glosario">
+  <h2>10. Glosario</h2>
+  <table><tbody>
+    <tr><td><b>amp_marcha</b></td><td>corriente a partir de la cual un motor se considera en marcha</td></tr>
+    <tr><td><b>Atípico</b></td><td>día que se separa de la recta más de 3 ruidos (3σ)</td></tr>
+    <tr><td><b>Autocorrelación</b></td><td>que el valor de un día se parezca al del día anterior más de lo que daría el azar</td></tr>
+    <tr><td><b>Banda muerta</b></td><td>cambio mínimo para que el colector guarde una lectura nueva</td></tr>
+    <tr><td><b>bloqueo_arranque_s</b></td><td>segundos de cada arranque que no cuentan como pico en marcha (mínimo 5)</td></tr>
+    <tr><td><b>Día de producción</b></td><td>de 07:00 a 07:00 del día siguiente, hora de la planta</td></tr>
+    <tr><td><b>Error estándar (ee)</b></td><td>cuánto variaría la pendiente si se repitiera el periodo con otros días parecidos</td></tr>
+    <tr><td><b>Grados de libertad</b></td><td>número de datos menos los números que ya se estimaron con ellos</td></tr>
+    <tr><td><b>Intervalo de 95 %</b></td><td>rango que, con el método usado, contiene el valor real 95 de cada 100 veces</td></tr>
+    <tr><td><b>Keepalive</b></td><td>lectura de respaldo que manda el colector aunque no haya cambio (~30 min)</td></tr>
+    <tr><td><b>p (valor p)</b></td><td>probabilidad de ver un resultado así o más extremo si no hubiera efecto; p &lt; 0.05 = «real» al 95 %</td></tr>
+    <tr><td><b>Ponderado por tiempo</b></td><td>cada lectura pesa según cuánto tiempo valió</td></tr>
+    <tr><td><b>R²</b></td><td>parte de la variación entre días que explica la recta</td></tr>
+    <tr><td><b>Ruido (σ)</b></td><td>separación típica de los días respecto a la recta</td></tr>
+    <tr><td><b>Señal ÷ ruido</b></td><td>pendiente ÷ su error estándar (el estadístico t)</td></tr>
+    <tr><td><b>Serie de tiempo interrumpida</b></td><td>regresión que separa la tendencia de antes del salto en el momento de un cambio</td></tr>
+    <tr><td><b>Variabilidad</b></td><td>desviación estándar de la corriente en marcha dentro de un día</td></tr>
+    <tr><td><b>Welch</b></td><td>prueba de diferencia de promedios que no supone varianzas iguales</td></tr>
+  </tbody></table>
+</section>
+
+
+<!-- ============================================================ 11 -->
+<section id="horas">
+  <h2>11. Mantenimiento por horas de marcha</h2>
+  <p class="lead">Cuenta el uso real de cada motor desde su último mantenimiento de cada tipo, en lugar del calendario.</p>
+  <h3>11.1 Horas en marcha</h3>
+  <p>Las mismas de Tendencias: segundos por hora con el motor en marcha (<code>telemetria.v_historico</code>), sumados por día de producción (07:00 a 07:00).</p>
+  <span class="f">H(motor, tipo) = Σ horas en marcha de los días de producción después del día del último cambio de ese tipo<small>Un cambio de «toda la línea» cuenta para todos los motores. El día del cambio no se cuenta (misma regla que la tendencia); subestima como mucho un día.</small></span>
+  <h3>11.2 Intervalo, avance y fecha</h3>
+  <div class="var"><b>avance</b><span>H ÷ intervalo (el que se escribe en «Intervalos…», por tipo, igual para todos los motores)</span><b>faltan</b><span>intervalo − H (negativo = vencido)</span><b>fecha</b><span>hoy + faltan ÷ (horas en marcha de los últimos 28 días ÷ 28)</span></div>
+  <p>Rojo con avance ≥ 100 %; ámbar con ≥ 90 %. La fecha supone que el motor sigue trabajando las mismas horas por día que en las últimas 4 semanas.</p>
+  <h3>11.3 Intervalo observado</h3>
+  <p>Para cada tipo: las horas en marcha entre dos cambios seguidos del mismo tipo en el mismo motor, en todos los motores; se dan el promedio, el mínimo, el máximo y cuántas veces. Sirve para escoger el intervalo con lo que de verdad se ha hecho, no para decir cuál es el bueno: si los cambios se hicieron por calendario, el observado solo refleja ese calendario.</p>
+  <div class="ojo"><b>Límite:</b> las horas no ven la severidad (carga, temperatura, contaminación). Un motor con la corriente subiendo puede necesitar el mantenimiento antes de su intervalo: por eso la tabla de motores muestra las dos cosas.</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="quemadores">
+  <h2>12. Salud de los quemadores (GAT)</h2>
+  <p class="lead">Tres señales que el PLC ya tiene, vistas día por día y siempre con el quemador activo: el esfuerzo de la válvula para sostener la temperatura, la intensidad de la llama y los encendidos. Dicen qué cambió y en qué quemador; no dan la causa exacta.</p>
+  <h3>12.1 Válvula para sostener la temperatura</h3>
+  <p><b>Base física: balance de energía.</b> En una zona estable, el calor que entra iguala al que sale:</p>
+  <span class="f">Q̇<sub>gas</sub> · η = Q̇<sub>carga</sub> + Q̇<sub>paredes</sub> + Q̇<sub>gases de salida</sub><small>Q̇<sub>gas</sub> = flujo de gas × poder calorífico; η = eficiencia de combustión. Con el mismo set point, carga y clima, el lado derecho casi no cambia.</small></span>
+  <p>El PID abre la válvula lo necesario para que PV = SP. Esa salida (el «esfuerzo de control») es una forma estándar de vigilar que un lazo o su proceso se degradan. Se usa la posición real de la válvula (<code>MMTR_FEEDBACK</code>), no la orden.</p>
+  <ul class="l">
+    <li><b>Minuto en régimen:</b> quemador activo todo el minuto, activo desde hace 10 min o más (fuera del arranque) y |PV − SP| ≤ ToleranciaTemp en la zona del quemador (zona n = quemador n). Si la máquina no tiene esa zona, solo cuentan las dos primeras condiciones.</li>
+    <li><b>Valor del día:</b> promedio de la válvula (en % de su rango) en los minutos en régimen; el día cuenta con 30 min o más en régimen.</li>
+    <li><b>Por qué sube:</b> pasa menos gas por cada % (presión baja, filtro o boquilla tapada, válvula gastada); el gas calienta menos (relación aire/gas, quemador sucio: baja η); la zona pierde más (aislamiento, puertas, extracción); o hay más carga o más frío.</li>
+  </ul>
+  <div class="ojo"><b>Confusores:</b> la carga del horno y la temperatura ambiente cambian el lado derecho del balance. Por eso se compara cada quemador contra sí mismo y contra los demás del mismo día: si suben varios a la vez (la mitad o más), la causa es común y no de un quemador.</div>
+  <h3>12.2 Intensidad de la llama</h3>
+  <p>Los sensores de llama (UV, o de ionización) dan una señal proporcional a la radiación o la conducción de la llama; el control de llama dispara el quemador si baja de su límite. Una señal que baja con los días avisa antes del disparo: visor o lente sucio, tubo UV que envejece, electrodo gastado, o llama más débil o desplazada. Valor del día: promedio de la señal (en % de su rango) en los minutos activos (30 min o más).</p>
+  <ul class="l">
+    <li><b>Piloto:</b> si baja, revisa el encendido (electrodo de ignición, gas del piloto). El piloto no cuenta para las bajadas de llama (algunos pilotos se apagan al probar la llama principal).</li>
+    <li><b>Dos sensores en el mismo quemador (secado: UV1 y UV2):</b> si baja uno y el otro no, es el sensor o su visor, no la llama.</li>
+    <li>El % absoluto depende de cada sensor: cada uno se compara contra sí mismo.</li>
+  </ul>
+  <h3>12.3 Encendidos, encendidos cortos y bajadas de llama</h3>
+  <ul class="l">
+    <li><b>Encendido:</b> paso de inactivo a activo (gas principal abierto).</li>
+    <li><b>Encendido corto:</b> activo menos de MinutosEncendidoCorto (2 min) y luego inactivo. Si los quemadores no ciclan por temperatura, suele ser un disparo por falla de llama (las normas de hornos, como NFPA 86, limitan a segundos la prueba de llama). Si sí ciclan por temperatura, un ciclo corto puede ser normal: ajusta MinutosEncendidoCorto.</li>
+    <li><b>Bajada de llama:</b> minuto activo en el que el mínimo de una llama (no el piloto) quedó abajo de LlamaBajaPct (20 %); minutos seguidos cuentan como una. Se mide con el mínimo de cada minuto: una caída de un segundo cuenta.</li>
+    <li>En rojo con 3 o más en el periodo: lo que importa es que se repita.</li>
+  </ul>
+  <h3>12.4 Tendencia y lectura</h3>
+  <p>La misma recta y la misma regla del capítulo 2 (señal ÷ ruido ≥ 2, ~95 %, con 7 días o más). La lectura combina las tres señales:</p>
+  <table><thead><tr><th>Lo que se ve</th><th>Dónde buscar</th></tr></thead><tbody>
+    <tr><td>Sube la válvula de un quemador y los demás no</td><td>ese quemador: lado gas o combustión</td></tr>
+    <tr><td>Suben varios a la vez</td><td>algo común: carga, clima, presión de gas de la planta, extracción</td></tr>
+    <tr><td>Sube la válvula y baja la llama</td><td>suministro de gas o combustión de ese quemador</td></tr>
+    <tr><td>Sube la válvula y la llama sigue igual</td><td>pérdidas de la zona o actuador de la válvula</td></tr>
+    <tr><td>Baja la llama y la válvula sigue igual</td><td>sensor o visor sucio</td></tr>
+    <tr><td>Encendidos cortos que se repiten</td><td>encendido: electrodo, piloto, sensor</td></tr>
+  </tbody></table>
+  <h3>12.5 Datos y límites</h3>
+  <ul class="l">
+    <li>La base manda el promedio y el mínimo de cada minuto de cada señal; el activo se lee crudo. Cada minuto sin lectura vale la última mientras siga vigente (keepalive + margen). Los días cerrados se guardan en hornos_salud.json.</li>
+    <li>El promedio por minuto suaviza: no sirve para ver la dinámica del lazo (oscilación, sobretiro); para eso habría que leer cada segundo.</li>
+    <li>Para confirmar: análisis de gases de combustión (O₂, CO), presión de gas en el quemador y revisión del visor y del electrodo.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="planear">
+  <h2>13. Intervenciones y planeación</h2>
+  <p class="lead">Registrar todo lo que se hizo en un mismo paro como una sola intervención, leer qué trabajo ayudó (la «firma»), calcular cuándo toca la próxima y ver por qué se interviene. Solo lo ve quien tiene el permiso «Planeación» (la compu de la página siempre; a otro perfil se le da en Accesos).</p>
+  <h3>13.1 Intervención y motivo</h3>
+  <ul class="l">
+    <li><b>Intervención:</b> todo lo del mismo paro. Se guarda un registro por trabajo con el mismo folio (vacío = la página pone INT-AAAA-NNN) y la misma marca de intervención. Cada trabajo reinicia su contador de horas; el efecto se evalúa una vez, para la intervención.</li>
+    <li><b>Motivo:</b> preventivo (tocaba por tiempo u horas), por condición (lo pidió una señal), correctivo (después de una falla), mejora (cambio de diseño o de pieza). Los registros de antes quedan «sin clasificar».</li>
+  </ul>
+  <h3>13.2 Firma del cambio</h3>
+  <p>Con el mismo antes/después del capítulo 6 (Welch y serie interrumpida), se ve <b>qué</b> medida se movió:</p>
+  <table><thead><tr><th>Lo que se movió (p &lt; 0.05)</th><th>Firma</th><th>Apunta a</th></tr></thead><tbody>
+    <tr><td>Bajó la variabilidad y el nivel casi no (menos de 3 %)</td><td>fricción que va y viene</td><td>baleros, curvas, ruedas</td></tr>
+    <tr><td>Bajó el nivel y la variabilidad no</td><td>carga o arrastre constante</td><td>lubricación, tensión, alineación</td></tr>
+    <tr><td>Bajaron los dos</td><td>ayudó en las dos cosas</td><td>—</td></tr>
+    <tr><td>Sin salto, pero el ritmo bajó</td><td>el desgaste avanza más lento</td><td>—</td></tr>
+    <tr><td>Subió el nivel o la variabilidad</td><td>quedó peor</td><td>revisar el trabajo</td></tr>
+  </tbody></table>
+  <div class="ojo"><b>Límite:</b> con un solo evento no se puede separar el efecto de cada trabajo; la firma es una pista. Se confirma comparando con otras veces que se hizo el trabajo solo.</div>
+  <h3>13.3 Planear la próxima</h3>
+  <p>Para cada trabajo con intervalo, con señal o ya hecho en el motor, tres fechas; el <b>sugerido</b> es la más temprana:</p>
+  <div class="var"><b>por condición</b><span>cuándo la señal escogida dice que ya toca, con la tendencia desde el último cambio de ese tipo</span><b>por horas</b><span>intervalo − horas desde el último cambio (capítulo 11)</span><b>observado</b><span>lo que ha durado antes: con 3 ciclos o más, el mínimo (sin los ciclos de menos del 30 % de la mediana, que son trabajos repetidos); con 1 o 2, el promedio, solo de referencia</span><b>empieza a planear</b><span>sugerido − días de preparación (piezas y paro)</span></div>
+  <p>Señales (se escogen por tipo de trabajo en «Señales y preparación…», solo en la compu de la página):</p>
+  <ul class="l">
+    <li><b>amarillo:</b> la predicción del capítulo 3 con los días desde el último cambio de ese tipo (si después hubo otro cambio, la tendencia oficial).</li>
+    <li><b>variabilidad:</b> nivel de antes = promedio de la variabilidad de los 7 días antes del cambio. Se ajusta la recta a los días después y se calcula cuándo llega a ese nivel: días = (nivel de antes − valor de la recta hoy) ÷ pendiente × días de calendario por día con datos. El rango usa pendiente ± 2 errores estándar. Solo si la variabilidad sube de verdad (señal ÷ ruido ≥ 2); si no, «no se acerca».</li>
+    <li><b>ritmo:</b> avisa cuando la pendiente desde el cambio regresa a la de antes; no da fecha.</li>
+    <li><b>ninguna:</b> solo por horas.</li>
+  </ul>
+  <p>Con menos de 7 días después del cambio dice «Esperando datos (n de 7)». Las fechas en horas usan las horas por día de las últimas 4 semanas.</p>
+  <h3>13.4 ¿Por qué se interviene?</h3>
+  <p>Intervenciones por mes según su motivo (una intervención de varios trabajos cuenta una vez), últimos 12 meses con registros. Si el correctivo baja y el «por condición» sube, el plan va adelante de las fallas.</p>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="arranques">
+  <h2>14. Arranques de los hornos: tiempo en llegar al set point</h2>
+  <p class="lead">Cada vez que un horno arranca en frío, cuánto tarda en llegar a su temperatura y si cada vez calienta más lento. Va en GAT › Tendencias › «Arranques».</p>
+  <h3>14.1 Qué es un arranque</h3>
+  <ul class="l">
+    <li><b>Arranque:</b> el primer quemador se enciende después de 30 min o más con todos los quemadores apagados (o sin dato). Los apagones más cortos se cuentan dentro del mismo arranque.</li>
+    <li><b>Promedio del horno:</b> promedio por minuto de la PV de las zonas (todas pesan igual, ÷ DivisorTemp); set point = promedio de sus SP. Cada minuto sin lectura vale el anterior.</li>
+    <li><b>Llega:</b> el primer minuto en que el promedio entra a ± ToleranciaTemp (15°) del set point y se queda ahí 5 minutos seguidos. Se busca en las 3 h después del arranque.</li>
+  </ul>
+  <div class="var"><b>tiempo</b><span>minutos desde el arranque hasta que llega</span><b>velocidad</b><span>(promedio al llegar − promedio al arrancar) ÷ minutos, en °/min</span><b>zona más lenta</b><span>la última zona en llegar a 15° de su set point</span></div>
+  <p>Se compara la <b>velocidad</b> y no solo los minutos porque un horno tibio (después de un paro corto) llega más rápido sin que esté mejor. «Ya estaba en temperatura» = al arrancar ya estaba dentro de tolerancia (no se cuenta); «se apagó antes de llegar» y «no llegó en 3 h» se muestran pero no entran al promedio.</p>
+  <h3>14.2 Tendencia</h3>
+  <p>La misma recta y la misma regla del capítulo 2 sobre la velocidad de cada arranque que llegó (señal ÷ ruido ≥ 2, con 7 arranques o más). «▼ Más lento» = calienta cada vez más lento. En ámbar: un arranque 10 % o más lento que el promedio del periodo.</p>
+  <div class="ojo"><b>Por qué se hace lento:</b> quemador sucio o boquilla tapada, válvula o actuador gastado, baja presión de gas, más pérdidas (aislamiento, puertas, extracción) o más carga fría. Si siempre es la misma zona la que se queda atrás, apunta a ese quemador o a esa zona; si son todas a la vez, a algo común (gas, clima, carga).</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="resumen">
+  <h2>15. Resumen del turno</h2>
+  <p class="lead">Una hoja por turno (o el día completo) con lo importante de cada máquina. No calcula nada nuevo: usa las mismas consultas y cálculos de cada pestaña.</p>
+  <ul class="l">
+    <li><b>Turnos:</b> 1 = 07:00–16:30, 2 = 16:30–01:00, 3 = 01:00–07:00; día completo = 07:00 a 07:00. Un turno en curso va hasta el último dato.</li>
+    <li><b>Conveyor:</b> disponibilidad, minutos en falla y fallas (Paros), piezas y costo por pieza (misma función del Tablero, con el turno como periodo), DJs del día.</li>
+    <li><b>Estaciones:</b> uso, minutos inactiva con la línea operando, <b>ciclo promedio = minutos activa ÷ carritos</b> y carritos por hora con la máquina encendida; se compara contra el turno anterior (o el día anterior).</li>
+    <li><b>Motores:</b> la predicción de Tendencias con los 30 días que terminan ese día, y el próximo mantenimiento por horas de marcha.</li>
+    <li><b>Hornos:</b> promedio de las zonas activas contra el set point, minutos de cada zona fuera de tolerancia con su quemador activo (la temperatura se guarda 7 días para esto), arranques del turno y gas (si se ve la pestaña Gas).</li>
+    <li><b>Groover:</b> tiempo en cada estado, fallas y la más larga; con la Groover por lógica, la coincidencia del día.</li>
+  </ul>
+  <table><thead><tr><th>«Para atender» cuando…</th><th>Regla</th></tr></thead><tbody>
+    <tr><td>Conveyor</td><td>disponibilidad &lt; 90 % o una falla de 10 min o más</td></tr>
+    <tr><td>Estaciones</td><td>el ciclo por carrito sube más de 10 % contra el turno anterior</td></tr>
+    <tr><td>Motores</td><td>ya en rojo o rojo en 30 días o menos; mantenimiento por horas vencido</td></tr>
+    <tr><td>Hornos</td><td>una zona 10 min o más fuera de tolerancia; un arranque 10 % más lento que su promedio de 30 días, o que no llegó</td></tr>
+    <tr><td>Groover</td><td>3 fallas o más, o una de 10 min o más</td></tr>
+  </tbody></table>
+  <p>Cada perfil ve solo los bloques de las máquinas que tiene en Accesos. «Descargar PDF» copia la hoja tal como se ve (siempre en claro).</p>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="tiempos">
+  <h2>16. Tiempos muertos</h2>
+  <p class="lead">Conveyor › Producción › Tiempos muertos. Sirve para registrar y justificar los tiempos muertos con el gafete de una de las personas autorizadas. Los tickets son independientes de las fallas del PLC: no cambian la disponibilidad ni los Paros.</p>
+  <ul class="l">
+    <li><b>Quién:</b> solo los EID dados de alta y activos en <code>tm_eid_autorizados</code> (dos personas). Cualquiera de ellas puede cerrar un ticket que abrió la otra. Cada escaneo, con permiso o sin él, queda en <code>tm_intentos</code>.</li>
+    <li><b>Abrir:</b> se escanea el gafete cuando no hay ticket abierto. El gafete se valida solo (con o sin Enter del lector). Inicio = la hora en que se abre el ticket. Motivo de la lista, área y comentario; con «Otro» el comentario es obligatorio.</li>
+    <li><b>Cerrar:</b> se escanea el gafete con el ticket abierto. «Qué se hizo» es obligatorio y se confirma el motivo (si el real fue otro, se escoge; la tabla muestra los dos). La hora de fin es la del cierre.</li>
+    <li><b>Reglas:</b> un solo ticket abierto a la vez; un ticket cerrado ya no se corrige; nada se borra. Las cuida la base (triggers del script 18), no la página.</li>
+  </ul>
+  <table><thead><tr><th>En la pantalla</th><th>Cómo se calcula</th></tr></thead><tbody>
+    <tr><td>Tickets del día</td><td>tickets que empezaron en el día de producción (07:00 a 07:00); el abierto siempre se ve</td></tr>
+    <tr><td>Tiempo muerto justificado</td><td>suma de minutos de esos tickets (el abierto, hasta ahora)</td></tr>
+    <tr><td>Ticket más largo</td><td>el ticket del día con más minutos</td></tr>
+    <tr><td>Por motivo</td><td>minutos por el motivo confirmado al cerrar (o el de apertura si sigue abierto)</td></tr>
+  </tbody></table>
+  <p>La pantalla se actualiza sola cada 15 s.</p>
+</section>
+</main></div>
+<script>if (location.search.includes("embebido")) document.body.classList.add("embebido");</script>
+</body></html>

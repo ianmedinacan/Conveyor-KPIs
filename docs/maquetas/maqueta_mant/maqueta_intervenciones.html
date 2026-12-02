@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Intervenciones y planeación</title>
+<script src="lib/chart.umd.min.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--rojo:#c0392b;--amb:#9a6400;--ver:#178a6e}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1300px;margin:0 auto;padding:22px 26px 26px}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h2{font-size:16px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 4px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.nuevo{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.subnav{display:flex;gap:22px;border-bottom:1px solid var(--borde);margin:-4px 0 14px;padding:0 4px;font-size:13.5px;color:var(--tx2)}
+.subnav span{padding:8px 2px}.subnav .on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--az)}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:5px 12px;font-size:12.5px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+.btn{display:inline-block;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--az);color:#fff}
+.btn2{display:inline-block;border:1px solid var(--borde);border-radius:6px;padding:5px 11px;font-size:12.5px;background:#fff}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--az);color:var(--az);font-weight:700;font-size:12px;vertical-align:1px;margin-left:6px}
+.aviso{background:#fdecea;border:1px solid #f3c7c1;color:#7d2219;border-radius:8px;padding:9px 13px;margin:12px 0;font-size:12.8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.mt{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.mt .l{font-size:12px;color:var(--tx2)}.mt .v{font-size:17px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:12.8px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:bottom}
+td{padding:7px 8px;border-bottom:1px solid var(--rej);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+tr.sel td{background:#eef4fc}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--az)}
+.sem{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.sem.r{background:var(--rojo)}.sem.a{background:#d29a00}.sem.v{background:#3aa57f}.sem.g{background:#b9b7b1}
+.est{display:inline-block;font-size:11.5px;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.est.sube{background:#fdecea;color:#9b2a1f}.est.estable{background:#f0efec;color:#52514e}.est.baja{background:#e6f4ee;color:#11684f}.est.int{background:#e8f0fb;color:#1d5aa6}
+.conf{font-size:11px;color:var(--tx3);margin-left:6px}
+.rojo{color:var(--rojo);font-weight:600}.amb{color:var(--amb);font-weight:600}
+canvas.sp{width:110px;height:28px;display:block}
+.cola{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 12px;border:1px dashed var(--borde);border-radius:8px;font-size:12.5px;color:var(--tx2)}
+/* ficha */
+.fcab{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.kpis{display:flex;gap:0;margin-top:10px;border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.kpis div{flex:1;padding:8px 12px;border-left:1px solid var(--rej)}.kpis div:first-child{border-left:0}
+.kpis .l{font-size:11.5px;color:var(--tx2)}.kpis .v{font-size:16px;font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--borde);margin:14px 0 12px}
+.tabs span{padding:7px 14px;font-size:13px;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .on{color:var(--tx);font-weight:600;border-bottom-color:var(--az)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#f5f9fe;border:1px solid #d9e6f7;border-radius:8px;padding:9px 12px}
+.sel-f{border:1px solid #9cbfe9;background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;min-width:360px;display:inline-flex;justify-content:space-between;gap:8px}
+.chip{font-size:11.5px;border:1px solid var(--borde);background:#fff;border-radius:12px;padding:2px 9px;color:var(--tx2)}
+.lienzo{position:relative;height:290px;margin-top:10px}.lienzo.m{height:210px}.lienzo.s{height:170px}
+.dos{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:12px}.dos2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.comp td:first-child{color:var(--tx2)}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:10px 13px;border-radius:0 6px 6px 0;font-size:12.8px;line-height:1.55}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.8px;color:var(--tx2);margin-top:6px}.ley i{display:inline-block;width:16px;height:3px;vertical-align:3px;margin-right:5px}
+.lista-c{font-size:12px;color:var(--tx2);margin:6px 0 0;padding-left:18px}
+.evb{display:inline-block;border:1px solid var(--borde);background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;margin-right:6px}.evb.on{border-color:var(--az);box-shadow:0 0 0 2px #cfe0f6;font-weight:600}
+/* celular */
+.tel{width:390px;margin:0 auto;background:var(--fondo);border:10px solid #222;border-radius:30px;padding:14px 12px;height:760px;overflow:hidden}
+.tc{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:9px;border-left:4px solid var(--borde)}
+.tc.r{border-left-color:var(--rojo)}.tc.a{border-left-color:#d29a00}.tc.v{border-left-color:#3aa57f}.tc.g{border-left-color:#b9b7b1}
+.tc .f{display:flex;justify-content:space-between;align-items:baseline}.tc b{font-size:14px}.tc .v2{font-size:18px;font-weight:600}
+/* reporte */
+.hoja{background:#fff;border:1px solid var(--borde);width:1120px;margin:14px auto 0;padding:34px 44px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hoja h2{font-size:21px}.hoja .lin{border-bottom:1.5px solid #222;padding-bottom:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end}
+.hoja .kv{display:grid;grid-template-columns:200px 1fr;gap:5px 10px;font-size:13.5px}.hoja .kv span:nth-child(odd){color:var(--tx2)}.hoja .kv span:nth-child(even){font-weight:600}
+.hoja h4{font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 8px;font-weight:600}
+.hoja .ref{border-left:4px solid #888;padding:6px 14px;font-size:13.5px;line-height:1.55;margin-top:14px}
+.opc label{display:block;margin:7px 0;font-size:14px}.opc .sub2{margin:2px 0 6px 26px;color:var(--tx3);font-size:12.5px}
+.rad{margin:6px 0 4px 26px;font-size:13.5px;display:flex;gap:18px}
+.marcob{border:2px dashed var(--az);border-radius:10px;padding:6px 10px;margin:6px -10px}
+</style></head><body>
+
+<style>
+.dlg{width:820px;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:18px 22px;margin:6px auto}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.campo{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--tx2)}
+.inp{border:1px solid #c9c7c1;border-radius:6px;padding:6px 9px;background:#fff;color:var(--tx);font-size:13px}
+fieldset{border:1px solid var(--borde);border-radius:8px;padding:8px 12px;margin:8px 0}legend{font-size:12.5px;color:var(--tx2);padding:0 4px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.8px;margin:3px 14px 3px 0}
+.box{display:inline-block;width:14px;height:14px;border:1.5px solid #8a8883;border-radius:3px;position:relative}.box.on{background:var(--az);border-color:var(--az)}.box.on:after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rad{display:inline-block;width:14px;height:14px;border:1.5px solid #8a8883;border-radius:50%;position:relative}.rad.on{border-color:var(--az)}.rad.on:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--az)}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tx3);margin:6px 0 2px}
+.info{background:#f5f9fe;border:1px solid #d9e6f7;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-top:8px}
+.trab td{padding:5px 8px}.sub2 td{background:#fafaf8;font-size:12px;color:var(--tx2)}
+.firma{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 12px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:8px}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:#f0efec;color:#52514e;margin-right:4px}
+.tag.cond{background:#e8f0fb;color:#1d5aa6}.tag.corr{background:#fdecea;color:#9b2a1f}.tag.prev{background:#e6f4ee;color:#11684f}.tag.mej{background:#f3ecfb;color:#5b3aa6}
+.lienzo.pp{height:250px}
+.plan td{vertical-align:top}.plan .sub{display:block}
+</style></head><body>
+
+<!-- ============================================== I1. REGISTRAR UNA INTERVENCIÓN -->
+<section class="pant" id="i1" style="width:900px">
+  <span class="marca">Maqueta · Tendencias › + Registrar cambio · ahora una intervención puede tener varios trabajos</span>
+  <div class="dlg">
+    <h3>Registrar una intervención</h3>
+    <p class="nota">Lo que tiene * es obligatorio. Una intervención = todo lo que se hizo en el mismo paro.</p>
+    <div class="fila"><label class="campo">Fecha y hora *<span class="inp">17/10/2026 08:15</span></label><label class="campo">Folio / orden de trabajo<span class="inp">OT-4655</span><span class="n3">Vacío = la página le pone uno (INT-2026-031)</span></label></div>
+    <fieldset><legend>¿Por qué se hizo? * <span class="nuevo">NUEVO</span></legend>
+      <span class="chk"><span class="rad"></span>Preventivo <span class="n3">(tocaba por tiempo u horas)</span></span>
+      <span class="chk"><span class="rad on"></span>Por condición <span class="n3">(lo pidió una señal: corriente, variabilidad, ruido…)</span></span><br>
+      <span class="chk"><span class="rad"></span>Correctivo <span class="n3">(después de una falla)</span></span>
+      <span class="chk"><span class="rad"></span>Mejora <span class="n3">(cambio de diseño o de pieza)</span></span>
+    </fieldset>
+    <fieldset><legend>Motor(es) *</legend>
+      <span class="chk"><span class="box"></span>Toda la línea</span><span class="chk"><span class="box on"></span>Motor 3</span><span class="chk"><span class="box"></span>Motor 4</span><span class="chk"><span class="box on"></span>Motor 5</span><span class="chk"><span class="box"></span>…</span>
+    </fieldset>
+    <fieldset><legend>Trabajos que se hicieron * (uno o varios) <span class="nuevo">NUEVO</span></legend>
+      <div class="grp">Conveyor y carritos</div>
+      <span class="chk"><span class="box on"></span>Cambio de baleros en curvas</span><span class="chk"><span class="box on"></span>Lubricación de cadena</span><span class="chk"><span class="box on"></span>Revisión de tensión de cadena</span><span class="chk"><span class="box"></span>Ruedas / trolleys</span>
+      <div class="grp">Motor y transmisión</div>
+      <span class="chk"><span class="box"></span>Baleros del motor</span><span class="chk"><span class="box"></span>Alineación</span><span class="chk"><span class="box"></span>…</span>
+    </fieldset>
+    <fieldset><legend>¿Reinicia la tendencia? * (una vez para toda la intervención)</legend>
+      <span class="chk"><span class="rad on"></span>Sí — la predicción empieza de nuevo</span><span class="chk"><span class="rad"></span>No — solo se anota</span></fieldset>
+    <div class="fila"><label class="campo">Qué se hizo *<span class="inp">Curvas 1 y 2: baleros nuevos; lubricación general; tensión ajustada 3 mm</span></label><label class="campo">Quién lo hizo *<span class="inp">J. Pérez</span></label></div>
+    <div class="info">Se guardan <b>3 trabajos</b> con el folio <b>OT-4655</b>: cada uno reinicia su contador de horas de marcha (lubricación, baleros, tensión) y el efecto se evalúa <b>una sola vez para la intervención</b>.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><span class="btn2">Cancelar</span><span class="btn">Guardar intervención</span></div>
+  </div>
+</section>
+
+<!-- ============================================== I2. PESTAÑA CAMBIOS AGRUPADA -->
+<section class="pant" id="i2">
+  <span class="marca">Maqueta · ficha del motor › Cambios · una fila por intervención, con sus trabajos y la «firma»</span>
+  <div class="panel">
+    <h3>Motor 3 · cambios</h3>
+    <table style="margin-top:6px">
+      <thead><tr><th>Fecha</th><th>Intervención</th><th>Por qué</th><th class="n">Corriente</th><th class="n">Variabilidad</th><th class="n">Pico en marcha</th><th>Ritmo</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr class="sel"><td>sáb 17/10 08:15</td><td><b>OT-4655 · 3 trabajos</b><span class="sub">baleros en curvas + lubricación + tensión</span></td><td><span class="tag cond">Por condición</span></td>
+          <td class="n">6.22 → 6.20 A<span class="sub">−0.3 % · sin salto</span></td><td class="n"><b>18.9 → 13.6 mA</b><span class="sub">−28 % · p = 0.002</span></td><td class="n">6.71 → 6.38 A<span class="sub">−5 % · p = 0.01</span></td>
+          <td><b>4 veces más lento</b><span class="sub">+0.32 → +0.08 A/sem</span></td><td><span class="est baja">Tuvo efecto</span><span class="sub">variabilidad y picos</span></td></tr>
+        <tr class="sub2"><td></td><td colspan="7">↳ Cambio de baleros en curvas · Lubricación de cadena · Revisión de tensión de cadena — cada uno reinició su contador de horas</td></tr>
+        <tr><td>mar 13/10 09:00</td><td><b>Lubricación de cadena</b><span class="sub">toda la línea · 1 trabajo</span></td><td><span class="tag prev">Preventivo</span></td>
+          <td class="n">6.02 → 6.08 A</td><td class="n">18.1 → 18.7 mA</td><td class="n">6.40 → 6.52 A</td><td><span class="n3">sin cambio claro</span></td><td><span class="est estable">Sin efecto claro</span></td></tr>
+      </tbody></table>
+    <div class="firma"><b>Firma del cambio del 17/10:</b> bajó mucho la <b>variabilidad</b> (−28 %) y los picos, pero el nivel casi no → por la firma, lo que más ayudó fue probablemente el <b>cambio de baleros en curvas</b> (no se puede separar con un solo evento). La lubricación del 13/10, sola, no cambió nada: eso refuerza que no fue la lubricación.</div>
+  </div>
+</section>
+
+<!-- ============================================== I3. PLANEAR LA PRÓXIMA -->
+<section class="pant" id="i3">
+  <span class="marca">Maqueta · ficha del motor › Corriente y predicción › «Planear la próxima» (o en el panel de horas de marcha)</span>
+  <div class="panel">
+    <div class="cab"><div><h2>Motor 3 · planear la próxima intervención <span class="nuevo">NUEVO</span></h2>
+      <p class="nota">Por cada trabajo, cuándo toca según la condición del motor, según su intervalo y según lo que ha durado antes. El sugerido es el más temprano de los tres; «empieza a planear» resta el tiempo de preparación (piezas y paro).</p></div>
+      <span class="btn2">Señales y preparación…</span></div>
+    <table class="plan" style="margin-top:10px">
+      <thead><tr><th>Trabajo</th><th>Señal escogida</th><th>Por condición<span class="sub">con el ritmo desde el cambio</span></th><th>Por horas<span class="sub">intervalo</span></th><th>Observado<span class="sub">horas entre cambios</span></th><th>Sugerido</th><th>Empieza a planear<span class="sub">preparación</span></th></tr></thead>
+      <tbody id="tp"></tbody></table>
+    <div class="dos" style="margin-top:12px">
+      <div><h3>Baleros en curvas: variabilidad desde el cambio y su proyección</h3><div class="lienzo pp"><canvas id="gp"></canvas></div>
+        <div class="ley"><span><i style="background:#9a9993"></i>Antes del cambio</span><span><i style="background:#2a78d6"></i>Desde el cambio</span><span><i style="height:0;border-top:2px dashed #2a78d6"></i>Proyección (banda = rango)</span><span><i style="height:0;border-top:2px dashed #c0392b"></i>Señal: nivel de antes del cambio</span></div></div>
+      <div><h3>Cómo se calculó</h3><div class="caja-r" id="lp"></div>
+        <ul class="lista-c"><li>Mientras haya menos de 7 días después del cambio dice «esperando datos».</li><li>Si la señal no sube de verdad, dice «no se acerca» y manda el intervalo por horas.</li><li>Con 3 cambios o más, el observado usa el mínimo, para que no se pase ninguno.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================== I4. REPORTE: CÓMO SE HACE EL MANTENIMIENTO -->
+<section class="pant" id="i4">
+  <span class="marca">Maqueta · reporte (o panel de la bitácora) · ¿por qué se interviene?</span>
+  <div class="panel">
+    <h2>¿Por qué se interviene? Trabajos por mes</h2>
+    <p class="nota">Cada barra es el total de trabajos del mes, dividido por el motivo. Si el correctivo baja con los meses, el plan va adelante de las fallas.</p>
+    <div class="dos" style="margin-top:10px;grid-template-columns:1.4fr 1fr">
+      <div class="lienzo pp"><canvas id="gr"></canvas></div>
+      <table><thead><tr><th>Mes</th><th class="n">Trabajos</th><th class="n">Correctivo</th><th class="n">Por condición</th></tr></thead>
+        <tbody><tr><td>jul 2026</td><td class="n">14</td><td class="n rojo">43 %</td><td class="n">7 %</td></tr><tr><td>ago 2026</td><td class="n">16</td><td class="n rojo">38 %</td><td class="n">13 %</td></tr>
+          <tr><td>sep 2026</td><td class="n">13</td><td class="n">23 %</td><td class="n">23 %</td></tr><tr><td>oct 2026</td><td class="n">17</td><td class="n">12 %</td><td class="n">35 %</td></tr></tbody></table>
+    </div>
+    <div class="ley" style="margin-top:6px"><span><i style="background:#c0392b"></i>Correctivo</span><span><i style="background:#2a78d6"></i>Por condición</span><span><i style="background:#3aa57f"></i>Preventivo</span><span><i style="background:#8a6fd1"></i>Mejora</span></div>
+  </div>
+</section>
+
+<script>
+function rnd(s) { let x = Math.sin(s) * 10000; return x - Math.floor(x); }
+const filas = [
+  ["Cambio de baleros en curvas", "Variabilidad vuelve al nivel de antes (18.9 mA)", "~2 300 h<span class='sub'>≈ 17 mar 2027 · entre 1 500 y 3 300 h</span>", "3 000 h", "<span class='n3'>1 solo cambio</span>", "<b>~2 300 h</b><span class='sub'>por condición</span>", "<b>≈ 3 mar 2027</b><span class='sub'>2 semanas antes</span>"],
+  ["Lubricación de cadena", "Corriente llega a amarillo", "<span class='n3'>ya está en amarillo</span>", "400 h<span class='sub'>faltan 108 h</span>", "380 h<span class='sub'>6 veces · mínimo 290 h</span>", "<b class='amb'>~290 h</b><span class='sub'>mínimo observado</span>", "<b class='rojo'>ya</b><span class='sub'>quedan ~0 días</span>"],
+  ["Revisión de tensión de cadena", "Ritmo de subida vuelve al de antes", "<span class='n3'>esperando datos: 6 de 7 días</span>", "1 000 h<span class='sub'>faltan 880 h</span>", "960 h<span class='sub'>3 veces · mínimo 870 h</span>", "<b>~870 h</b><span class='sub'>mínimo observado</span>", "<b>≈ 14 dic</b><span class='sub'>1 semana antes</span>"],
+];
+document.getElementById("tp").innerHTML = filas.map((f) => `<tr><td><b>${f[0]}</b></td>${f.slice(1).map((x) => `<td>${x}</td>`).join("")}</tr>`).join("");
+// proyección de la variabilidad
+const lab = Array.from({ length: 190 }, (_, k) => k), KC = 14;
+const v = lab.map((k) => k < KC ? 15 + 0.28 * k + 1.2 * (rnd(k) - 0.5) : k <= 28 ? 13.6 + 0.035 * (k - KC) + 0.9 * (rnd(k * 2) - 0.5) : null);
+const sem = (w) => w;  // semanas
+const proj = lab.map((k) => (k >= 28 ? 13.6 + 0.035 * (k - KC) : null));
+const hi = lab.map((k) => (k >= 28 ? Math.min(20, 13.6 + 0.05 * (k - KC)) : null)), lo = lab.map((k) => (k >= 28 ? 13.6 + 0.025 * (k - KC) : null));
+new Chart(document.getElementById("gp"), { type: "line", data: { labels: lab, datasets: [
+  { data: lab.map((k, i) => (k < KC ? v[i] : null)), borderColor: "#9a9993", backgroundColor: "#9a9993", pointRadius: 2.4, borderWidth: 1.4 },
+  { data: lab.map((k, i) => (k > KC ? v[i] : null)), borderColor: "#2a78d6", backgroundColor: "#2a78d6", pointRadius: 2.4, borderWidth: 1.6 },
+  { data: hi, borderWidth: 0, pointRadius: 0, fill: "+1", backgroundColor: "rgba(42,120,214,.12)" },
+  { data: lo, borderWidth: 0, pointRadius: 0 },
+  { data: proj, borderColor: "#2a78d6", borderDash: [6, 4], borderWidth: 1.6, pointRadius: 0 },
+  { data: lab.map(() => 18.9), borderColor: "#c0392b", borderDash: [4, 3], borderWidth: 1.4, pointRadius: 0 }] },
+  options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    scales: { x: { grid: { display: false }, ticks: { color: "#52514e", autoSkip: false, maxRotation: 0, callback: (x) => (x === KC ? "cambio" : x > KC && (x - KC) % 28 === 0 ? "+" + (x - KC) / 7 + " sem" : "") } },
+              y: { min: 12, max: 20, grid: { color: "#ebeae6" }, ticks: { color: "#52514e", callback: (x) => x + " mA" } } } } });
+document.getElementById("lp").innerHTML = `<b>Señal</b>: volver a cambiar baleros en curvas cuando la variabilidad regrese a <b>18.9 mA</b>, el nivel que tenía justo antes del cambio.<br>
+  <b>Ritmo desde el cambio</b>: +0.25 mA por semana (Seguro, 14 días con datos). Desde el cambio le faltan 5.3 mA → <b>~22 semanas</b>.<br>
+  <b>En horas</b>: 22 semanas × 6 días × 19.8 h por día ≈ 2 560 h desde el cambio; ya lleva ~240 → <b>~2 300 h más</b> (≈ 17 mar 2027). El rango usa el ritmo ± 2 errores: entre 1 500 y 3 300 h.<br>
+  <b>Sugerido</b>: el más temprano entre condición (~2 300 h), intervalo (3 000 h) y observado (aún sin datos) → <b>~2 300 h</b>. Con 2 semanas de preparación: <b>empieza a planear ≈ 3 mar 2027</b>.`;
+// reporte
+new Chart(document.getElementById("gr"), { type: "bar", data: { labels: ["jul", "ago", "sep", "oct"], datasets: [
+  { label: "Correctivo", data: [6, 6, 3, 2], backgroundColor: "#c0392b", stack: "s" },
+  { label: "Por condición", data: [1, 2, 3, 6], backgroundColor: "#2a78d6", stack: "s" },
+  { label: "Preventivo", data: [7, 8, 6, 8], backgroundColor: "#3aa57f", stack: "s" },
+  { label: "Mejora", data: [0, 0, 1, 1], backgroundColor: "#8a6fd1", stack: "s" }] },
+  options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: "#ebeae6" }, ticks: { stepSize: 4 } } } } });
+</script>
+</body></html>

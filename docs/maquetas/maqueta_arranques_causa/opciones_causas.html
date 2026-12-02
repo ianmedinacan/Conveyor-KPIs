@@ -1,0 +1,68 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones · cómo mostrar las causas</title>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e4e3df;--f:#f3f2ee;--sup:#fff;--mal:#b3141a;--ok:#1e6b3a;--mor:#6b4fd8;--c-frio:#2a78d6;--c-falla:#d0312d;--c-sin:#8a8984}
+*{box-sizing:border-box}body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#f7f6f3;margin:0;padding:18px;max-width:1100px}
+.m{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mor);margin:0 0 6px}.m span{font-weight:400;text-transform:none;color:var(--t2);letter-spacing:0}
+.panel{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:22px}
+h3{margin:0 0 10px;font-size:15px}.nota{color:var(--t2);font-size:12.5px}
+/* A: ranking */
+.rk{display:grid;grid-template-columns:200px 1fr 300px;gap:6px 14px;align-items:center}
+.rk .n{font-weight:700;font-size:13.5px}.rk .bar{height:22px;background:var(--f);border-radius:5px;overflow:hidden}.rk .bar i{display:block;height:100%;border-radius:5px}
+.rk .q{font-size:12.5px;color:var(--t2)}.rk .p{font-weight:700}
+/* B: de cada 10 */
+.diez{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.diez i{width:34px;height:34px;border-radius:50%;display:block}
+.fr{font-size:16px;margin:0 0 6px}.fr b{font-size:18px}
+.lb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lb div{font-size:12.5px;color:var(--t2);border-left:4px solid var(--k);padding-left:8px}.lb b{color:var(--t);display:block;font-size:13px}
+/* C: semana contra semana */
+table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;border-bottom:1.5px solid var(--b);padding:6px 8px}td{border-bottom:1px solid #efeee9;padding:8px;vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.c{display:inline-flex;align-items:center;gap:6px;font-weight:700}.c::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k)}
+.sube{color:var(--mal);font-weight:700}.igual{color:var(--t2);font-weight:600}.baja{color:var(--ok);font-weight:700}
+.spk{display:inline-flex;gap:2px;align-items:flex-end;height:22px}.spk i{width:6px;background:var(--k);border-radius:1px;display:block;opacity:.85}
+@media (max-width:800px){.rk{grid-template-columns:1fr}.lb{grid-template-columns:1fr}}
+</style></head><body>
+<p class="m">Tres formas de mostrar las causas <span>· mismos datos inventados (124 arranques fuertes) · escoge una</span></p>
+
+<p class="m">Opción A · ranking con qué revisar</p>
+<div class="panel">
+  <h3>¿Por qué arrancó fuerte?</h3>
+  <div class="rk">
+    <div class="n">En frío</div><div class="bar"><i style="width:56%;background:var(--c-frio)"></i></div><div class="q"><span class="p">56 %</span> · revisar lubricación y rampa del variador</div>
+    <div class="n">Después de falla o atorón</div><div class="bar"><i style="width:27%;background:var(--c-falla)"></i></div><div class="q"><span class="p">27 %</span> · revisar dónde se atora la cadena</div>
+    <div class="n">Sin causa clara</div><div class="bar"><i style="width:17%;background:var(--c-sin)"></i></div><div class="q"><span class="p">17 %</span> · si sube: freno, reductor, baleros</div>
+  </div>
+  <p class="nota" style="margin:10px 0 0">Ordenado de la causa más común a la menos común. Se ve de un golpe cuál pesa más y qué hacer con cada una.</p>
+</div>
+
+<p class="m">Opción B · "de cada 10 arranques fuertes"</p>
+<div class="panel">
+  <p class="fr">De cada <b>10</b> arranques fuertes, <b style="color:var(--c-frio)">6</b> son en frío, <b style="color:var(--c-falla)">3</b> después de una falla y <b style="color:#55544f">1</b> sin causa clara.</p>
+  <div class="diez"><i style="background:var(--c-frio)"></i><i style="background:var(--c-frio)"></i><i style="background:var(--c-frio)"></i><i style="background:var(--c-frio)"></i><i style="background:var(--c-frio)"></i><i style="background:var(--c-frio)"></i><i style="background:var(--c-falla)"></i><i style="background:var(--c-falla)"></i><i style="background:var(--c-falla)"></i><i style="background:var(--c-sin)"></i></div>
+  <div class="lb">
+    <div style="--k:var(--c-frio)"><b>En frío</b>parado 2 h o más · revisar lubricación y rampa</div>
+    <div style="--k:var(--c-falla)"><b>Después de falla</b>falla en los 10 min antes · revisar dónde se atora</div>
+    <div style="--k:var(--c-sin)"><b>Sin causa clara</b>si van subiendo: freno, reductor, baleros</div>
+  </div>
+  <p class="nota" style="margin:10px 0 0">Una frase que se entiende sin números grandes. Bueno para quien solo quiere la idea.</p>
+</div>
+
+<p class="m">Opción C · ¿cuál va empeorando? (esta semana contra la anterior)</p>
+<div class="panel">
+  <h3>Arranques fuertes por causa</h3>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Causa</th><th class="num">Por día<br><span class="nota">semana anterior</span></th><th class="num">Por día<br><span class="nota">esta semana</span></th><th>Cómo va</th><th>Últimos 14 días</th><th>Qué revisar</th></tr></thead>
+    <tbody>
+      <tr><td><span class="c" style="--k:var(--c-frio)">En frío</span></td><td class="num">2.1</td><td class="num"><b>3.3</b></td><td><span class="sube">▲ sube 57 %</span></td>
+        <td><span class="spk" style="--k:var(--c-frio)"><i style="height:9px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:9px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:13px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:18px"></i><i style="height:13px"></i><i style="height:18px"></i></span></td>
+        <td class="nota">lubricación y rampa del variador</td></tr>
+      <tr><td><span class="c" style="--k:var(--c-falla)">Después de falla</span></td><td class="num">1.3</td><td class="num"><b>1.3</b></td><td><span class="igual">● igual</span></td>
+        <td><span class="spk" style="--k:var(--c-falla)"><i style="height:5px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:5px"></i></span></td>
+        <td class="nota">dónde se atora la cadena</td></tr>
+      <tr><td><span class="c" style="--k:var(--c-sin)">Sin causa clara</span></td><td class="num">0.9</td><td class="num"><b>0.7</b></td><td><span class="baja">▼ baja</span></td>
+        <td><span class="spk" style="--k:var(--c-sin)"><i style="height:5px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:2px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:2px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:2px"></i><i style="height:5px"></i><i style="height:5px"></i></span></td>
+        <td class="nota">freno, reductor, baleros</td></tr>
+    </tbody></table></div>
+  <p class="nota" style="margin:10px 0 0">En vez de totales, dice qué causa está creciendo. Es lo más útil para mantenimiento, porque lo que importa es lo que empeora.</p>
+</div>
+</body></html>

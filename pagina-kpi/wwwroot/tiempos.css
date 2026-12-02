@@ -1,0 +1,52 @@
+/* Tiempos muertos (Conveyor › Producción) — tiempos.js */
+.tm-dia { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tm-dia input { font: inherit; border: 1px solid var(--borde); border-radius: 7px; padding: 5px 8px; background: var(--superficie); color: var(--texto); }
+.tm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin-top: 12px; align-items: start; }
+@media (max-width: 900px) { .tm-grid { grid-template-columns: 1fr; } }
+.tm-scan { border: 2px dashed var(--acento); border-radius: 10px; padding: 16px; text-align: center; background: color-mix(in srgb, var(--acento) 8%, var(--superficie)); }
+.tm-scan.cerrar { border-color: var(--mal); background: color-mix(in srgb, var(--mal) 6%, var(--superficie)); }
+.tm-scan.bloq { border-color: var(--borde); background: var(--superficie); }
+.tm-scan .ic { font: 700 26px/1 monospace; letter-spacing: -2px; color: var(--texto); }
+.tm-scan b { display: block; font-size: 16px; margin: 6px 0 2px; }
+.tm-scan input { margin-top: 10px; width: 100%; max-width: 280px; font: 600 22px/1.2 Consolas, monospace; text-align: center; letter-spacing: .12em; padding: 9px; border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); color: var(--texto); }
+.tm-scan input:disabled { opacity: .55; }
+.tm-msg { margin-top: 10px; border-radius: 8px; padding: 7px 11px; font-weight: 600; }
+.tm-msg.ok { background: color-mix(in srgb, var(--ok) 14%, var(--superficie)); color: var(--ok); }
+.tm-msg.mal { background: color-mix(in srgb, var(--mal) 12%, var(--superficie)); color: var(--mal); }
+.tm-msg.info { background: color-mix(in srgb, var(--acento) 10%, var(--superficie)); color: var(--texto); font-weight: 500; }
+.tm-ab { border: 2px solid var(--mal); border-radius: 10px; padding: 12px 14px; margin-top: 12px; background: color-mix(in srgb, var(--mal) 7%, var(--superficie)); }
+.tm-ab .cab { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.tm-ab .r { font: 700 30px/1 Consolas, monospace; color: var(--mal); font-variant-numeric: tabular-nums; }
+.tm-ab dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 13px; }
+.tm-ab dt { color: var(--texto-2); } .tm-ab dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.tm-sin { margin-top: 12px; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; color: var(--texto-2); }
+.tm-det { margin-top: 12px; border-left: 4px solid var(--e-falla, var(--mal)); border-radius: 0 8px 8px 0; padding: 8px 12px; background: color-mix(in srgb, var(--e-falla, var(--mal)) 10%, var(--superficie)); font-size: 13px; }
+.tm-c { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.tm-c.ab { background: color-mix(in srgb, var(--mal) 14%, var(--superficie)); color: var(--mal); }
+.tm-c.ce { background: color-mix(in srgb, var(--ok) 14%, var(--superficie)); color: var(--ok); }
+.tm-br { display: grid; grid-template-columns: 170px 1fr 70px; gap: 8px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+.tm-br i { display: block; height: 13px; border-radius: 4px; background: var(--serie-1, var(--acento)); min-width: 2px; }
+.tm-br span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.tm-tabla td { vertical-align: top; }
+.tm-tabla td.txt { color: var(--texto-2); min-width: 180px; max-width: 340px; overflow-wrap: anywhere; }
+.tm-tabla tr.abierto td { background: color-mix(in srgb, var(--mal) 5%, transparent); }
+.tm-mot { display: flex; flex-wrap: wrap; gap: 6px; }
+.tm-mot button { font: inherit; font-size: 13px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+.tm-mot button[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); font-weight: 600; box-shadow: inset 0 0 0 1px var(--acento); }
+.tm-campo { margin: 10px 0; }
+.tm-campo > label, .tm-campo > .lbl { display: block; font-size: 12.5px; color: var(--texto-2); font-weight: 600; margin-bottom: 4px; }
+.tm-campo select, .tm-campo textarea { font: inherit; width: 100%; border: 1px solid var(--borde); border-radius: 7px; padding: 7px 9px; background: var(--superficie); color: var(--texto); box-sizing: border-box; }
+.tm-campo textarea { min-height: 64px; resize: vertical; }
+.tm-quien { border-radius: 8px; padding: 7px 11px; font-weight: 600; background: color-mix(in srgb, var(--ok) 14%, var(--superficie)); color: var(--ok); margin: 8px 0; }
+.tm-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tm-prim, .tm-rojo { border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.tm-prim { background: var(--acento); color: var(--acento-texto, #fff); }
+.tm-rojo { background: var(--mal); color: #fff; }
+.tm-prim:disabled, .tm-rojo:disabled { opacity: .55; cursor: default; }
+.tm-err { margin-top: 8px; color: var(--mal); font-weight: 600; }
+.tm-modal { width: min(640px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.tm-tabla td .nota { font-size: 12px; }
+.tm-tabla td:nth-child(3), .tm-tabla td:nth-child(4) { white-space: nowrap; }
+.tm-tickets { margin-top: 12px; }
+.tm-eid-fila { display: flex; gap: 8px; justify-content: center; align-items: stretch; margin-top: 10px; flex-wrap: wrap; }
+.tm-eid-fila input { margin-top: 0 !important; }

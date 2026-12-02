@@ -1,0 +1,111 @@
+{
+ "_ayuda": [
+  "Equivalencias de nombres comerciales que NO traen codigo RAL.",
+  "El script busca aqui cuando la descripcion no tiene RAL.",
+  "",
+  "Cada entrada puede resolverse de dos formas:",
+  "   'ral': 'RAL 7035'   -> toma el hex de colores_ral.json",
+  "   'hex': '#5B6770'    -> usa ese hex directo",
+  "",
+  "Las que dicen POR CONFIRMAR estan VACIAS a proposito: son colores",
+  "corporativos de cliente y nadie fuera de la planta sabe su valor real.",
+  "Mientras esten vacias, el tablero las muestra en gris con '?'.",
+  "Llenalas con quien maneje pintura, no a ojo."
+ ],
+ "colores": {
+  "TRAFFIC YELLOW": {
+   "ral": "RAL 1023",
+   "origen": "aparece como 'RAL 1023 GL SD Traffic Yellow' en la lista interna"
+  },
+  "JET BLACK": {
+   "ral": "RAL 9005",
+   "origen": "nombre oficial de RAL 9005"
+  },
+  "SLATE GRAY": {
+   "ral": "RAL 7015",
+   "origen": "lista interna"
+  },
+  "CAPRI BLUE": {
+   "ral": "RAL 5019",
+   "origen": "lista interna"
+  },
+  "SILVER GRAY": {
+   "ral": "RAL 7001",
+   "origen": "lista interna"
+  },
+  "GENTIAN BLUE": {
+   "ral": "RAL 5010",
+   "origen": "lista interna"
+  },
+  "SIGNAL BLUE": {
+   "ral": "RAL 5005",
+   "origen": "lista interna"
+  },
+  "CARMINE RED": {
+   "ral": "RAL 3002",
+   "origen": "lista interna"
+  },
+  "WHITE ALLUMINUM": {
+   "ral": "RAL 9006",
+   "origen": "lista interna (asi viene escrito)"
+  },
+  "WHITE ALUMINUM": {
+   "ral": "RAL 9006",
+   "origen": "variante bien escrita"
+  },
+  "BASALT GRAY": {
+   "ral": "RAL 7012",
+   "origen": "lista interna"
+  },
+  "AZ GRAY": {
+   "ral": "RAL 7040",
+   "hex": "#AFBCC8",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "BOX BLACK": {
+   "ral": "RAL 9005",
+   "hex": "#0A0A0A",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "INTEL GRAY": {
+   "ral": "RAL 7005",
+   "hex": "#6E6F71",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "LOWES BLUE": {
+   "ral": "RAL 5005",
+   "hex": "#004990",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "UPS SILVER": {
+   "ral": "RAL 9006",
+   "hex": "#C0C0C0",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "SIGMA GRAY": {
+   "ral": "RAL 7037",
+   "hex": "#757574",
+   "origen": "POR CONFIRMAR - color de cliente"
+  },
+  "SAFETY YELLOW": {
+   "ral": "RAL 1003",
+   "hex": "#F4A900",
+   "origen": "POR CONFIRMAR - hay varios amarillos de seguridad"
+  },
+  "SAFETY ORANGE": {
+   "ral": "RAL 2010",
+   "hex": "#FF6600",
+   "origen": "POR CONFIRMAR - codigo interno 0595003"
+  },
+  "GRAY": {
+   "ral": "RAL 7005",
+   "hex": "#808080",
+   "origen": "POR CONFIRMAR - codigo interno 0595003"
+  },
+  "GREY": {
+   "ral": "RAL 7005",
+   "hex": "#808080",
+   "origen": "Duplicado con E para evitar errores de escritura"
+  }
+ }
+}

@@ -1,0 +1,149 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Maqueta · respaldo, arranque de hornos y resumen del turno</title>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e4e3df;--f:#f3f2ee;--sup:#fff;--ac:#2a78d6;--ok:#178a6e;--mal:#d0312d;--am:#d29a00;--mor:#6b4fd8}
+*{box-sizing:border-box}body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#f7f6f3;margin:0;padding:18px;width:1280px}
+.m{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mor);margin:0 0 8px}.m span{font-weight:400;text-transform:none;color:var(--t2);letter-spacing:0}
+.sec{margin-bottom:28px}
+.panel{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{margin:0 0 2px;font-size:19px}h3{margin:0 0 4px;font-size:15px}.nota{color:var(--t2);font-size:12.5px}.sub{display:block;font-size:11.5px;color:var(--t3)}
+.tiles{display:grid;gap:10px}.t4{grid-template-columns:repeat(4,1fr)}.t5{grid-template-columns:repeat(5,1fr)}.t6{grid-template-columns:repeat(6,1fr)}
+.tile{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:10px 12px}.tile .l{font-size:12px;color:var(--t2)}.tile .v{font-size:22px;font-weight:700;line-height:1.2}.tile .s{font-size:12px;color:var(--t3)}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;border-bottom:1.5px solid var(--b);padding:6px 8px}td{border-bottom:1px solid #efeee9;padding:6px 8px;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}.ok{color:var(--ok);font-weight:700}.mal{color:var(--mal);font-weight:700}.amb{color:#a87400;font-weight:700}
+.btn{display:inline-block;border:0;background:var(--ac);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600}
+.btn2{display:inline-block;border:1px solid var(--b);background:var(--sup);border-radius:7px;padding:6px 12px;font:inherit;font-size:13px}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos3{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 9px;border-radius:999px;background:#e5f4e4;color:#1f7a45;font-weight:600}.pill.am{background:#f9eeda;color:#a87400}.pill.r{background:#fbebeb;color:#c22a26}.pill.g{background:var(--f);color:var(--t2)}
+.dlg{width:760px;background:var(--sup);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:18px 20px;border:1px solid var(--b)}
+.campo{display:grid;grid-template-columns:230px 1fr;gap:6px 14px;align-items:center;margin:10px 0}.campo label{color:var(--t2);font-size:13px}
+.inp{border:1px solid var(--b);border-radius:6px;padding:6px 9px;background:var(--f);font-size:13px}
+.ruta{font-family:Consolas,monospace;font-size:12px}
+.paso{display:flex;gap:10px;margin:6px 0}.paso > b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;align-items:center;justify-content:center;font-size:12px;flex:none}
+.new{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--mor);color:#fff;font-weight:700;margin-left:6px;vertical-align:2px}
+.ley{display:flex;gap:14px;font-size:12px;color:var(--t2);margin-top:4px}.ley i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:5px}
+.seg{display:inline-flex;border:1px solid var(--b);border-radius:8px;overflow:hidden}.seg span{padding:5px 12px;font-size:13px}.seg .on{background:var(--ac);color:#fff;font-weight:600}
+.hoja{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:18px 22px}
+.hcab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b2a4a;padding-bottom:10px;margin-bottom:12px}
+.hcab h2{color:#0b2a4a}.blq{border:1px solid var(--b);border-radius:8px;padding:10px 12px}.blq h3{display:flex;justify-content:space-between;align-items:center}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}.k div{background:var(--f);border-radius:6px;padding:6px 8px}.k b{display:block;font-size:17px}.k span{font-size:11.5px;color:var(--t2)}
+ul{margin:4px 0 0;padding-left:18px}li{margin:2px 0;font-size:13px}
+.atn{background:#fbebeb;border-left:4px solid var(--mal);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+</style></head><body>
+
+<!-- ======================= M1 RESPALDO ======================= -->
+<div class="sec" id="m1">
+<div class="m">M1 · Respaldo semanal <span>— en Accesos… › pestaña nueva «Respaldo» (solo en la compu de la página)</span></div>
+<div class="dos3">
+<div class="dlg">
+  <h3>Respaldo semanal <span class="new">NUEVO</span></h3>
+  <p class="nota">La página (el servicio KpiConveyor) arma cada semana un .zip con sus datos y lo guarda en una carpeta de esta compu (o de la red). Así, si la compu falla, la bitácora y los ajustes no se pierden.</p>
+  <div class="campo">
+    <label>Carpeta del respaldo</label><div><span class="inp ruta">C:\KpiConveyor\respaldos</span> <span class="btn2">Cambiar…</span> <span class="nota">mejor una carpeta de red u otro disco</span></div>
+    <label>Cuándo</label><div><span class="inp">Lunes</span> a las <span class="inp">06:40</span> <span class="nota">(antes de que entre el turno 1)</span></div>
+    <label>Cuántos respaldos guardar</label><div><span class="inp">12</span> <span class="nota">semanas · los más viejos se borran de esa carpeta</span></div>
+    <label>Qué lleva</label><div class="nota">bitácora de motores · accesos y perfiles · intervalos · plan de mantenimiento · precios del gas · ajustes de la Groover por lógica · <b>no</b> lleva appsettings.json (tiene la contraseña)</div>
+  </div>
+  <div class="fila" style="justify-content:space-between;margin-top:6px"><span class="btn2">Hacer un respaldo ahora</span><span class="fila"><span class="btn2">Cerrar</span><span class="btn">Guardar</span></span></div>
+</div>
+<div class="panel">
+  <h3>Últimos respaldos</h3>
+  <table><thead><tr><th>Fecha</th><th class="num">Tamaño</th><th>Estado</th></tr></thead><tbody>
+  <tr><td>lun 02/11 06:40</td><td class="num">184 KB</td><td><span class="pill">✓ copiado</span></td></tr>
+  <tr><td>lun 26/10 06:40</td><td class="num">171 KB</td><td><span class="pill">✓ copiado</span></td></tr>
+  <tr><td>lun 19/10 06:40</td><td class="num">—</td><td><span class="pill r">✗ la carpeta de red no respondió</span></td></tr>
+  <tr><td>lun 12/10 06:40</td><td class="num">158 KB</td><td><span class="pill">✓ copiado</span></td></tr></tbody></table>
+  <p class="nota" style="margin-top:8px">Nombre: <span class="ruta">KpiConveyor_respaldo_2026-11-02.zip</span>. Si falla, la barra de arriba de la página lo avisa en la compu de la página. Para regresar un respaldo: <b>restaurar_respaldo.bat</b>.</p>
+  <h3 style="margin-top:12px">Proyecto futuro</h3>
+  <p class="nota">Subirlo directo a un canal de Teams (por OneDrive sincronizado o con un permiso de TI). Mientras, la carpeta se puede copiar a Teams a mano cuando haga falta.</p>
+</div>
+</div>
+</div>
+
+<!-- ======================= M2 ARRANQUE HORNOS ======================= -->
+<div class="sec" id="m2">
+<div class="m">M2 · Tiempo de los hornos en llegar a temperatura <span>— GAT › Tendencias, debajo de la salud de los quemadores (curado y secado)</span></div>
+<div class="panel">
+  <div class="fila" style="justify-content:space-between"><div><h2>Curado · arranques <span class="new">NUEVO</span></h2>
+    <span class="nota">Cada vez que el horno arranca en frío: cuánto tarda el promedio de las zonas en entrar a ±15° del set point (y quedarse ahí 5 min).</span></div>
+    <div class="seg"><span>Secado</span><span class="on">Curado</span></div></div>
+  <div class="tiles t5" style="margin-top:10px">
+    <div class="tile"><span class="l">Último arranque</span><div class="v">41 min</div><span class="s">hoy 06:02 → 06:43 · de 58° a 190°</span></div>
+    <div class="tile"><span class="l">Velocidad de calentamiento</span><div class="v">3.2 °/min</div><span class="s">no depende de qué tan frío estaba</span></div>
+    <div class="tile"><span class="l">Promedio 30 días</span><div class="v">36 min</div><span class="s">14 arranques · 3.7 °/min</span></div>
+    <div class="tile"><span class="l">Tendencia</span><div class="v amb">▼ más lento</div><span class="s">−0.06 °/min por semana · señal÷ruido 2.4</span></div>
+    <div class="tile"><span class="l">Zona que más tarda</span><div class="v">Zona 5</div><span class="s">llega 12 min después que las demás</span></div>
+  </div>
+  <div class="dos" style="margin-top:12px">
+    <div class="panel" style="margin:0"><h3>Arranque de hoy · 06:02</h3><span class="nota">Promedio de las zonas y la zona 5 (la más lenta) contra el set point</span>
+      <svg id="g1" width="590" height="230"></svg>
+      <div class="ley"><span><i style="background:#1d1d1b"></i>Promedio</span><span><i style="background:#178a6e"></i>Zona 5</span><span><i style="background:#8a8984;height:2px"></i>Set point ± 15°</span><span><i style="background:#6b4fd8"></i>Entra a tolerancia</span></div></div>
+    <div class="panel" style="margin:0"><h3>Velocidad de cada arranque · 30 días</h3><span class="nota">Cada punto = un arranque. Si la recta baja, el horno calienta cada vez más lento.</span>
+      <svg id="g2" width="590" height="230"></svg>
+      <div class="ley"><span><i style="background:#2a78d6;height:8px;width:8px;border-radius:50%"></i>°/min de cada arranque</span><span><i style="background:#52514e"></i>Tendencia</span></div></div>
+  </div>
+  <h3 style="margin-top:12px">Arranques</h3>
+  <table><thead><tr><th>Arranque</th><th class="num">Temp. inicial</th><th class="num">Set point</th><th class="num">Tiempo a tolerancia</th><th class="num">Velocidad</th><th>Zona más lenta</th><th>Quemadores</th></tr></thead><tbody>
+  <tr><td>lun 02/11 06:02</td><td class="num">58°</td><td class="num">190°</td><td class="num"><b>41 min</b></td><td class="num amb">3.2 °/min</td><td>Zona 5 · 53 min</td><td>7 de 7 activos</td></tr>
+  <tr><td>vie 30/10 13:15 <span class="sub">después de un paro de 2 h</span></td><td class="num">142°</td><td class="num">190°</td><td class="num">14 min</td><td class="num">3.4 °/min</td><td>Zona 5 · 19 min</td><td>7 de 7</td></tr>
+  <tr><td>lun 26/10 06:05</td><td class="num">55°</td><td class="num">190°</td><td class="num">37 min</td><td class="num">3.6 °/min</td><td>Zona 5 · 46 min</td><td>7 de 7</td></tr>
+  <tr><td>lun 19/10 06:00</td><td class="num">61°</td><td class="num">190°</td><td class="num">33 min</td><td class="num ok">3.9 °/min</td><td>Zona 3 · 38 min</td><td>7 de 7</td></tr></tbody></table>
+  <p class="nota" style="margin-top:6px">Arranque = el primer quemador se enciende después de 30 min o más con todos apagados. Se compara la <b>velocidad</b> (°/min) y no solo los minutos, porque un horno tibio llega más rápido. Si una zona se queda atrás siempre, suele ser ese quemador (boquilla, válvula, llama) o pérdidas en esa zona.</p>
+</div>
+</div>
+
+<!-- ======================= M3 RESUMEN DEL TURNO ======================= -->
+<div class="sec" id="m3">
+<div class="m">M3 · Resumen del turno <span>— pestaña nueva en el menú de máquinas (y PDF); por turno o el día completo (07:00 a 07:00); cada perfil ve solo sus máquinas</span></div>
+<div class="fila" style="margin-bottom:10px"><div class="seg"><span>Turno 1</span><span class="on">Turno 2</span><span>Turno 3</span><span>Día completo</span></div><span class="inp">lun 02/11/2026</span><span class="btn">Descargar PDF</span><span class="nota">Turno 2 · 16:30–01:00 · cerrado</span></div>
+<div class="hoja">
+  <div class="hcab"><div><h2>Resumen del turno 2 · lunes 2 de noviembre</h2><span class="nota">16:30 a 01:00 · KPI Conveyor · Paint Line y GAT</span></div><span class="nota">Generado 01:05</span></div>
+  <div class="atn"><b>Para atender:</b> Motor 4 llega a rojo en ~18 días · Curado zona 5 estuvo 47 min fuera de tolerancia · Groover 1: 3 fallas (la más larga 15 min) · la descarga tardó 13 % más por carrito · el arranque del curado fue el más lento del mes.</div>
+  <div class="dos">
+    <div class="blq"><h3>Conveyor <span class="pill">Disponibilidad 96.8 %</span></h3>
+      <div class="k"><div><b>18 min</b><span>en falla · 4 fallas</span></div><div><b>2,871</b><span>piezas</span></div><div><b>2.38</b><span>$ por pieza</span></div><div><b>6</b><span>DJs</span></div></div>
+      <ul><li>Falla más larga: 7 min a las 19:42 (estación de descarga)</li><li>Carritos vacíos 7.1 % · sin job 2.3 %</li></ul></div>
+    <div class="blq"><h3>Estaciones de carga y descarga <span class="pill">Uso 72 % · 66 %</span></h3>
+      <table><thead><tr><th></th><th class="num">Uso</th><th class="num">Inactiva con la línea operando</th><th class="num">Ciclo promedio<span class="sub">tiempo activo por carrito</span></th><th class="num">Carritos por hora</th></tr></thead><tbody>
+      <tr><td><b>Carga</b></td><td class="num">72.4 %</td><td class="num">2 h 31 min</td><td class="num"><b>2.9 min</b><span class="sub">turno anterior 2.8</span></td><td class="num">15.2</td></tr>
+      <tr><td><b>Descarga</b></td><td class="num">66.1 %</td><td class="num">3 h 10 min</td><td class="num"><b>3.4 min</b><span class="sub amb">turno anterior 3.0 ▲</span></td><td class="num">14.9</td></tr></tbody></table>
+      <ul><li>Descarga tardó 13 % más por carrito que el turno anterior</li></ul></div>
+    <div class="blq"><h3>Motores <span class="pill am">2 en atención</span></h3>
+      <ul><li><b>Motor 4:</b> 4.12 A, en amarillo · rojo en ~18 días · variabilidad ▲</li><li><b>Motor 3:</b> sube +0.09 A/sem · amarillo en ~40 días</li><li>Próximo mantenimiento: lubricación de cadena en 164 h (≈ 13 nov)</li><li>Sin picos sobre el amarillo en el turno</li></ul></div>
+    <div class="blq"><h3>Hornos (GAT) <span class="pill r">1 zona fuera</span></h3>
+      <div class="k"><div><b>188.6°</b><span>curado promedio · SP 190°</span></div><div><b>119.8°</b><span>secado · SP 120°</span></div><div><b>412 m³</b><span>gas · $3,696</span></div><div><b>41 min</b><span>arranque del curado</span></div></div>
+      <ul><li>Curado zona 5: 47 min fuera de ±15° con su quemador activo</li><li>Quemador 5 de curado: la válvula sube (atención)</li></ul></div>
+    <div class="blq"><h3>Groover 1 <span class="pill">Corriendo 71 %</span></h3>
+      <div class="k"><div><b>6 h 44 min</b><span>corriendo</span></div><div><b>1 h 52 min</b><span>sin uso</span></div><div><b>27 min</b><span>en falla · 3</span></div><div><b>12 min</b><span>apagada</span></div></div>
+      <ul><li>Falla más larga: 15 min a las 22:10</li><li>Lógica vs focos: 95 % igual</li></ul></div>
+  </div>
+  <p class="nota" style="margin-top:10px">Cada número lleva a su pestaña en la página. El PDF sale igual que esta hoja (1 página). Proyecto futuro: mandarlo solo a Teams al cerrar cada turno.</p>
+</div>
+</div>
+
+<script>
+// gráfica 1: arranque
+(function(){ const s=document.getElementById('g1'), W=590,H=230,L=44,R=10,T=10,B=26, t0=0,t1=70, y0=40,y1=220;
+ const X=t=>L+(t-t0)/(t1-t0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+ let h='';
+ for(let v=50;v<=210;v+=40){h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecebe6"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#8a8984">${v}°</text>`;}
+ for(let t=0;t<=70;t+=10){h+=`<text x="${X(t)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#8a8984">${t?'+'+t+' min':'06:02'}</text>`;}
+ h+=`<rect x="${L}" y="${Y(205)}" width="${W-L-R}" height="${Y(175)-Y(205)}" fill="rgba(120,120,120,.10)"/><line x1="${L}" x2="${W-R}" y1="${Y(190)}" y2="${Y(190)}" stroke="#8a8984" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+ const curva=(k,ret)=>{let p=[];for(let t=0;t<=70;t+=1){const v=58+(190-58)*(1-Math.exp(-Math.max(0,t-ret)/k));p.push(`${X(t)},${Y(v+(t>45?Math.sin(t)*0.8:0))}`);}return p.join(' ');};
+ h+=`<polyline points="${curva(17,3)}" fill="none" stroke="#178a6e" stroke-width="2"/><polyline points="${curva(13.5,0)}" fill="none" stroke="#1d1d1b" stroke-width="3"/>`;
+ h+=`<line x1="${X(41)}" x2="${X(41)}" y1="${T}" y2="${H-B}" stroke="#6b4fd8" stroke-width="1.5"/><rect x="${X(41)+4}" y="${Y(120)-11}" width="128" height="20" rx="4" fill="#6b4fd8"/><text x="${X(41)+10}" y="${Y(120)+3}" font-size="11.5" fill="#fff" font-weight="600">06:43 · 41 min</text>`;
+ h+=`<rect x="2" y="${Y(190)-10}" width="${L-6}" height="19" rx="4" fill="#5f5e5a"/><text x="5" y="${Y(190)+4}" font-size="10.5" fill="#fff" font-weight="600">SP 190°</text>`;
+ s.innerHTML=h;})();
+// gráfica 2: velocidad por arranque
+(function(){ const s=document.getElementById('g2'), W=590,H=230,L=44,R=10,T=10,B=26, y0=2.8,y1=4.4;
+ const d=[3.95,4.02,3.88,3.9,3.81,3.7,3.86,3.62,3.74,3.55,3.6,3.48,3.4,3.2], n=d.length;
+ const X=i=>L+20+i/(n-1)*(W-L-R-70), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+ let h='';
+ for(let v=3.0;v<=4.21;v+=0.4){h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecebe6"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#8a8984">${v.toFixed(1)}</text>`;}
+ ['05/10','12/10','19/10','26/10','02/11'].forEach((t,i)=>h+=`<text x="${X(i*(n-1)/4)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#8a8984">${t}</text>`);
+ const xm=(n-1)/2, ym=d.reduce((a,b)=>a+b)/n; let sxy=0,sxx=0; d.forEach((v,i)=>{sxy+=(i-xm)*(v-ym);sxx+=(i-xm)**2}); const m=sxy/sxx,b=ym-m*xm;
+ h+=`<line x1="${X(0)}" x2="${X(n-1)}" y1="${Y(b)}" y2="${Y(b+m*(n-1))}" stroke="#52514e" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+ d.forEach((v,i)=>h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===n-1?6:4.5}" fill="${i===n-1?'#d29a00':'#2a78d6'}"/>`);
+ h+=`<text x="${X(n-1)-8}" y="${Y(d[n-1])+20}" font-size="11.5" text-anchor="end" fill="#a87400" font-weight="600">hoy 3.2 °/min</text>`;
+ s.innerHTML=h;})();
+</script>
+</body></html>

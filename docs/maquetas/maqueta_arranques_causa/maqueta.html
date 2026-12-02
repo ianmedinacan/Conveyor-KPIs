@@ -1,0 +1,151 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · arranques uno por uno y causa probable</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e4e3df;--f:#f3f2ee;--sup:#fff;--ac:#2a78d6;--ok:#1e6b3a;--mal:#b3141a;--am:#7a5600;--mor:#6b4fd8;
+  --c-frio:#2a78d6;--c-falla:#d0312d;--c-carga:#e08a00;--c-solo:#6b4fd8;--c-sin:#7a7974}
+*{box-sizing:border-box}body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#f7f6f3;margin:0;padding:18px;max-width:1320px}
+.m{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mor);margin:0 0 8px}.m span{font-weight:400;text-transform:none;color:var(--t2);letter-spacing:0}
+.sec{margin-bottom:26px}
+.panel{background:var(--sup);border:1px solid var(--b);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{margin:0 0 2px;font-size:19px}h3{margin:0 0 4px;font-size:15px}h4{margin:10px 0 4px;font-size:13px}.nota{color:var(--t2);font-size:12.5px}.sub{display:block;font-size:11.5px;color:var(--t3)}
+.ruta{font-size:13px;color:var(--t2)}.ruta b{color:var(--ac)}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(5,1fr);margin:10px 0}
+.tile{background:var(--sup);border:1px solid var(--b);border-left:4px solid var(--b);border-radius:10px;padding:9px 12px}.tile .l{font-size:12px;color:var(--t2);font-weight:600}.tile .v{font-size:22px;font-weight:700;line-height:1.2}.tile .s{font-size:12px;color:var(--t3)}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;border-bottom:1.5px solid var(--b);padding:6px 8px;vertical-align:bottom}td{border-bottom:1px solid #efeee9;padding:6px 8px;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rojo{color:var(--mal);font-weight:700}
+.ver{border-left:4px solid var(--mal);background:#fdeaea;border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0}.ver b{color:var(--mal);display:block;font-size:14px}.ver span{display:block;color:var(--t2);font-size:13px}
+.dos{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.lz{position:relative;height:260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.chip{border:1px solid var(--b);background:var(--sup);border-radius:999px;padding:3px 11px;font-size:12.5px;cursor:pointer}.chip.on{border-color:var(--ac);background:#e7eff9;color:#245b94;font-weight:600}
+.c{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.c::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.c-frio{background:#e7eff9;color:#245b94}.c-falla{background:#fdeaea;color:#b3141a}.c-carga{background:#fff3d4;color:#7a5600}.c-solo{background:#efeaff;color:#5a3fc0}.c-sin{background:#efeeeb;color:#55544f}
+.reglas{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}.regla{border:1px solid var(--b);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--t2)}.regla .c{margin-bottom:4px;white-space:normal}
+.ojo{border:1px dashed #c9c7c0;border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--t2);background:#fbfaf7}
+.btn2{display:inline-block;border:1px solid var(--ac);color:var(--ac);background:var(--sup);border-radius:7px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600}
+.carta{border:1px solid var(--b);border-radius:8px;padding:8px 10px;width:330px;font-size:12px;color:var(--t2)}.carta b{color:var(--t)}
+.flecha{color:var(--mor);font-weight:700}
+@media (max-width:900px){.tiles,.reglas{grid-template-columns:repeat(2,minmax(0,1fr))}.dos{grid-template-columns:1fr}}
+</style></head><body>
+
+<p class="m">Maqueta <span>· datos inventados para ver cómo quedaría · no cambia nada de lo que ya hay</span></p>
+
+<div class="sec">
+  <p class="m">1 · Dónde va</p>
+  <div class="panel">
+    <div class="ruta">Mantenimiento › Phoenix › <b>Tendencias</b> › Picos y variabilidad › <b>pica un motor</b> › debajo de sus tres gráficas: <b>«Arranques uno por uno»</b></div>
+    <div style="display:flex;gap:18px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <div class="carta"><b>Arranques por día</b> (tarjeta que ya existe)<br>▲ Muchos arranques fuertes · 14 % en los últimos 7 días<br><br><span class="btn2">Ver los arranques uno por uno ↓</span></div>
+      <span class="flecha">→ baja a la sección nueva, ya filtrada a los arranques fuertes de ese motor</span>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <p class="m">2 · La sección nueva</p>
+  <div class="panel">
+    <h3>Motor 4 · arranques uno por uno <span class="nota" style="font-weight:400" id="cab"></span></h3>
+
+    <div class="ver" id="ver"></div>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="dos">
+      <div><h4>Pico de cada arranque contra el tiempo que estuvo parado antes</h4>
+        <div class="lz"><canvas id="g1"></canvas></div>
+        <p class="nota"><b>Qué buscar:</b> si los puntos de la derecha (paros largos) están más arriba, el problema es arrancar en frío. Si los puntos altos están en todos lados, es algo que pasa siempre (mecánico o variador). Arriba de la línea roja = arranque fuerte.</p></div>
+      <div><h4>Arranques fuertes por hora del día</h4>
+        <div class="lz"><canvas id="g2"></canvas></div>
+        <p class="nota"><b>Qué buscar:</b> barras altas justo al empezar el turno = arranque en frío. Repartidas en el día y rojas = después de fallas o atorones.</p></div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div style="overflow:auto"><table>
+      <thead><tr><th>Día y hora</th><th class="num">Pico</th><th class="num">× el promedio</th><th class="num">Parado antes</th><th>Qué pasó antes<span class="sub">del conveyor (Paros), 10 min antes</span></th><th class="num">Carritos<span class="sub">en la línea</span></th><th>Otros motores<span class="sub">de la misma cadena</span></th><th>Causa probable</th><th>Por qué</th></tr></thead>
+      <tbody id="tb"></tbody></table></div>
+    <p class="nota" id="pie"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Cómo decide la causa probable</h3>
+    <p class="nota">Se revisan en este orden y se queda la primera que se cumpla. Es una <b>pista</b> para saber dónde buscar, no un diagnóstico: se confirma en campo.</p>
+    <div class="reglas">
+      <div class="regla"><span class="c c-falla">Después de falla o atorón</span><br>Hubo una falla o un paro por atorón del conveyor en los 10 min antes del arranque.</div>
+      <div class="regla"><span class="c c-frio">En frío</span><br>Estuvo parado 2 h o más (normalmente el primer arranque del turno o después de un fin de semana).</div>
+      <div class="regla"><span class="c c-carga">Con carga</span><br>Había más carritos en la línea que en 3 de cada 4 arranques de ese motor.</div>
+      <div class="regla"><span class="c c-solo">Arrancó antes que los demás</span><br>Los otros motores de la cadena arrancaron 3 s o más después: este jaló la cadena solo.</div>
+      <div class="regla"><span class="c c-sin">Sin causa clara</span><br>Ninguna de las anteriores. Si son muchos o van subiendo: freno, reductor, baleros, punto duro o rampa del variador.</div>
+    </div>
+  </div>
+
+  <div class="ojo"><b>De dónde sale:</b> de lo que ya guarda la base, sin tags nuevos: lecturas de cada segundo de la corriente (arranques y paro antes), estados del conveyor (fallas y atorones de Paros) y carritos en la línea (Ubicación). <b>Límites:</b> solo hasta donde hay lecturas crudas (~88 días); si en esa hora no hay dato de carritos, esa regla no se usa. Los 10 min, las 2 h, el 3 de cada 4 y los 3 s se pueden ajustar.</div>
+</div>
+
+<script>
+const CAUSAS = { frio: ["En frío", "--c-frio"], falla: ["Después de falla o atorón", "--c-falla"], carga: ["Con carga", "--c-carga"], solo: ["Arrancó antes que los demás", "--c-solo"], sin: ["Sin causa clara", "--c-sin"] };
+const col = (k) => getComputedStyle(document.documentElement).getPropertyValue(CAUSAS[k][1]).trim();
+// datos inventados (siempre los mismos)
+let sem = 7; const rnd = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+const prom = 3.2, arr = [];
+for (let d = 5; d <= 29; d++) {
+  const n = 40 + Math.floor(rnd() * 15);
+  for (let i = 0; i < n; i++) {
+    const turno = i === 0 ? 7 : i === Math.floor(n / 2) ? 16.5 : 7 + rnd() * 17.5;
+    const primero = i === 0 || i === Math.floor(n / 2);
+    const parado = primero ? 120 + rnd() * 600 : Math.exp(rnd() * 4.2) * 0.6;
+    const falla = !primero && rnd() < 0.02, carga = !primero && !falla && rnd() < 0.02, solo = !primero && !falla && !carga && rnd() < 0.012;
+    let x = 1.25 + rnd() * 0.35 + (primero ? 0.55 + rnd() * 0.6 : 0) + (falla ? 0.7 + rnd() * 0.7 : 0) + (carga ? 0.45 + rnd() * 0.4 : 0) + (solo ? 0.5 + rnd() * 0.4 : 0);
+    if (!primero && !falla && !carga && !solo && rnd() < 0.012) x += 0.55 + rnd() * 0.3;
+    const causa = falla ? "falla" : parado >= 120 ? "frio" : carga ? "carga" : solo ? "solo" : "sin";
+    const h = Math.floor(turno), mi = Math.floor((turno - h) * 60);
+    arr.push({ d, h: h % 24, mi, x, pico: x * prom, parado, causa, fuerte: x >= 1.8, carritos: carga ? 58 + Math.floor(rnd() * 8) : 38 + Math.floor(rnd() * 14),
+      otros: solo ? "arrancaron 4–6 s después" : "a la vez (± 1 s)",
+      antes: falla ? ["Falla · atorón en curva 3 (6 min)", "Falla · paro de emergencia estación 2", "Atorón en descarga (3 min)"][Math.floor(rnd() * 3)] : "–" });
+  }
+}
+const f = arr.filter((a) => a.fuerte);
+const porque = (a) => ({ frio: `estuvo parado ${a.parado >= 120 ? Math.round(a.parado / 60 * 10) / 10 + " h" : ""}${a.h === 7 || a.h === 16 ? " · primer arranque del turno" : ""}`,
+  falla: "falla del conveyor 10 min antes", carga: `${a.carritos} carritos (normal: 38–52)`, solo: "los demás motores arrancaron después", sin: "ninguna regla se cumple" }[a.causa]);
+const fmtP = (m) => (m >= 120 ? (Math.round(m / 6) / 10) + " h" : m >= 1 ? Math.round(m) + " min" : Math.round(m * 60) + " s");
+// encabezado, veredicto y tarjetas (salen de los mismos datos)
+const nf = (n) => n.toLocaleString("es-MX"), pc = (n) => Math.round((100 * n) / f.length);
+const media = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+document.getElementById("cab").textContent = `· 05/10 a 29/10 · ${nf(arr.length)} arranques · ${f.length} fuertes (≥ 1.8 × el promedio)`;
+const deC = (k) => f.filter((a) => a.causa === k), nFrio = deC("frio").length;
+document.getElementById("ver").innerHTML = `<b>▲ La causa más común de los arranques fuertes: arrancar en frío</b>
+  <span>${nFrio} de ${f.length} (${pc(nFrio)} %) fueron después de 2 h o más parado, casi todos el primer arranque del turno (07:00 y 16:30).</span>
+  <span><b style="display:inline;color:var(--t);font-size:13px">Qué revisar:</b> lubricación (grasa que no se endurezca en frío), arrancar con la cadena vacía o una rampa más suave en el primer arranque.</span>`;
+document.getElementById("tiles").innerHTML = Object.keys(CAUSAS).map((k) => { const v = deC(k);
+  return `<div class="tile" style="border-left-color:${col(k)}"><div class="l">${CAUSAS[k][0]}</div><div class="v">${v.length}</div>
+    <div class="s">${pc(v.length)} % de los fuertes${v.length ? ` · ${media(v.map((a) => a.x)).toFixed(1)} × el promedio` : ""}${k === "sin" ? " · si sube: mecánico o variador" : ""}</div></div>`; }).join("");
+// gráfica 1: dispersión
+new Chart(document.getElementById("g1"), { type: "scatter", data: { datasets: [
+  ...Object.keys(CAUSAS).map((k) => ({ label: CAUSAS[k][0], data: f.filter((a) => a.causa === k).map((a) => ({ x: a.parado, y: a.x })), backgroundColor: col(k), pointRadius: 4 })),
+  { label: "No fuertes", data: arr.filter((a, i) => !a.fuerte && i % 3 === 0).map((a) => ({ x: a.parado, y: a.x })), backgroundColor: "rgba(140,140,135,.25)", pointRadius: 2 },
+  { type: "line", label: "1.8 × el promedio", data: [{ x: 0.3, y: 1.8 }, { x: 900, y: 1.8 }], borderColor: "#d0312d", borderDash: [4, 4], borderWidth: 1.2, pointRadius: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
+    scales: { x: { type: "logarithmic", min: 0.3, max: 900, title: { display: true, text: "tiempo parado antes del arranque" }, ticks: { callback: (v) => ([0.5, 1, 5, 15, 60, 120, 480].includes(v) ? fmtP(v) : "") } },
+              y: { min: 1, title: { display: true, text: "veces el promedio" }, ticks: { callback: (v) => v.toFixed(1) + " ×" } } } } });
+// gráfica 2: por hora del día
+const horas = Array.from({ length: 24 }, (_, i) => (i + 7) % 24);
+new Chart(document.getElementById("g2"), { type: "bar", data: { labels: horas.map((h) => String(h).padStart(2, "0") + ":00"), datasets:
+  Object.keys(CAUSAS).map((k) => ({ label: CAUSAS[k][0], data: horas.map((h) => f.filter((a) => a.causa === k && a.h === h).length), backgroundColor: col(k) })) },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+    scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 } }, y: { stacked: true, title: { display: true, text: "arranques fuertes" }, ticks: { precision: 0 } } } } });
+// tabla con filtros
+let filtro = "fuertes";
+function pintar() {
+  const cuenta = (k) => f.filter((a) => a.causa === k).length;
+  const ch = [["fuertes", `Solo fuertes (${f.length})`], ["todos", `Todos (${arr.length})`], ...Object.keys(CAUSAS).map((k) => [k, `${CAUSAS[k][0]} (${cuenta(k)})`])];
+  document.getElementById("chips").innerHTML = ch.map(([k, t]) => `<span class="chip${k === filtro ? " on" : ""}" data-k="${k}">${t}</span>`).join("");
+  document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { filtro = c.dataset.k; pintar(); }));
+  const l = (filtro === "todos" ? arr : filtro === "fuertes" ? f : f.filter((a) => a.causa === filtro)).slice().sort((a, b) => b.d - a.d || b.h - a.h || b.mi - a.mi);
+  document.getElementById("tb").innerHTML = l.slice(0, 12).map((a) => `<tr>
+    <td>${String(a.d).padStart(2, "0")}/10 · ${String(a.h).padStart(2, "0")}:${String(a.mi).padStart(2, "0")}</td>
+    <td class="num">${a.pico.toFixed(2)} A</td><td class="num">${a.fuerte ? `<span class="rojo">${a.x.toFixed(1)} ×</span>` : a.x.toFixed(1) + " ×"}</td>
+    <td class="num">${fmtP(a.parado)}</td><td>${a.antes}</td><td class="num">${a.carritos}</td><td>${a.otros}</td>
+    <td>${a.fuerte || filtro !== "todos" ? `<span class="c c-${a.causa}">${CAUSAS[a.causa][0]}</span>` : `<span class="nota">normal</span>`}</td><td class="nota">${a.fuerte ? porque(a) : ""}</td></tr>`).join("");
+  document.getElementById("pie").textContent = `Mostrando 12 de ${l.length} · los más recientes primero · picar un renglón abre la corriente de ese momento (±10 min) en Motores.`;
+}
+pintar();
+</script>
+</body></html>

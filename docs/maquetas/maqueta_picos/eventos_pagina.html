@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Maqueta · Bitácora y tendencia por eventos</title>
+<script src="lib/chart.umd.min.js"></script><script src="datos.js"></script><script src="stats.js"></script>
+<style>
+:root{--fondo:#f4f4f2;--sup:#fcfcfb;--borde:#e4e3df;--rej:#ebeae6;--tx:#0b0b0b;--tx2:#52514e;--tx3:#7a7974;--az:#2a78d6;--rojo:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:var(--tx)}
+.pant{width:1300px;margin:0 auto;padding:22px 26px 26px}
+.marca{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#8a8378;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+h2{font-size:15.5px;margin:0 0 2px}h3{font-size:13.5px;margin:0 0 2px}
+.nota{color:var(--tx2);font-size:12px;margin:0}.n3{color:var(--tx3);font-size:11.5px}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:14px 16px}
+.nuevo{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--az);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cambia{outline:2px dashed var(--az);outline-offset:3px;border-radius:6px}
+/* diálogo */
+.fila{display:flex;gap:22px;align-items:flex-start}
+.dlg{width:620px;background:#fff;border:1px solid var(--borde);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:18px 20px}
+.dlg h3{font-size:15px}.dlg label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 0}
+.campo{display:block;width:100%;margin-top:4px;border:1px solid #cfcdc7;border-radius:6px;padding:7px 9px;font:inherit;font-weight:400;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:1px solid var(--borde);border-radius:8px;margin:12px 0 0;padding:8px 12px 10px}legend{font-size:12.5px;font-weight:600;padding:0 4px}
+fieldset label{font-weight:400 !important;margin:5px 0 0 !important}
+.mots{display:grid;grid-template-columns:repeat(5,1fr);gap:2px 10px;margin-top:4px}
+.lista{width:330px;background:#fff;border:1px solid #cfcdc7;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.1);font-size:12.5px;padding:4px 0}
+.lista .g{font-weight:700;color:var(--tx2);padding:5px 12px 2px;font-size:11.5px}.lista .o{padding:3px 22px}.lista .sel{background:#2a78d6;color:#fff}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{font:inherit;font-weight:600;border-radius:6px;padding:7px 14px;border:1px solid var(--az);background:var(--az);color:#fff}.btn.sec{background:#fff;color:var(--tx)}
+.btn[disabled]{opacity:.45}
+.err{background:#fdecea;color:#9b2a1f;border-radius:6px;padding:6px 10px;font-size:12px;margin-top:10px}
+/* tendencia por eventos */
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#fff}
+.seg span{padding:5px 11px;font-size:12px;border-left:1px solid var(--borde)}.seg span:first-child{border-left:0}.seg .on{background:var(--az);color:#fff;font-weight:600}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lienzo{position:relative;height:300px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th{text-align:left;font-weight:600;color:var(--tx2);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:bottom}
+td{padding:6px 8px;border-bottom:1px solid var(--rej);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--tx3);font-size:11px}
+.z{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:#e8f1fc;color:#1d5aa6}.z.no{background:#f0efec;color:#52514e}
+.caja-r{border-left:3px solid var(--az);background:#f5f9fe;padding:8px 12px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:10px}
+.ejemplo{background:#fff6dc;border:1px solid #efd58c;color:#6b4c00;border-radius:6px;padding:6px 10px;font-size:12px;margin:8px 0 0}
+.dos{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:12px}
+.evsel{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.evsel span{border:1px solid var(--borde);border-radius:6px;padding:6px 10px;background:#fff;font-size:12px}.evsel span.on{border-color:var(--az);box-shadow:inset 0 0 0 1px var(--az);background:#f1f6fd}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tri .lienzo{height:210px}
+.rp-campo{margin:12px 0}.rp-campo b{display:block;margin-bottom:4px}.rp-op{display:block;margin:3px 0;font-size:12.5px}
+.rp-sub{margin-left:24px}
+</style></head><body>
+
+<!-- ======================================================= 1. BITÁCORA -->
+<section class="pant" id="e1">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Tendencias › Bitácora › «+ Registrar cambio»</span>
+  <div class="fila">
+    <div class="dlg">
+      <h3>Registrar un cambio a los motores</h3><p class="nota">Lo que tiene * es obligatorio.</p>
+      <div class="grid2">
+        <label>Fecha y hora del cambio *<span class="campo">24/10/2026 09:30</span></label>
+        <label class="cambia">Tipo de cambio *<span class="campo">Cambio de baleros en curvas ▾</span></label>
+      </div>
+      <fieldset><legend>Motor(es) *</legend>
+        <label><input type="checkbox"> Toda la línea (por ejemplo, cadena nueva)</label>
+        <div class="mots"><label><input type="checkbox"> Motor 1</label><label><input type="checkbox"> Motor 2</label><label><input type="checkbox"> Motor 3</label><label><input type="checkbox" checked> Motor 4</label><label><input type="checkbox"> Motor 5</label><label><input type="checkbox"> Motor 6</label><label><input type="checkbox"> Motor 7</label><label><input type="checkbox"> Motor 8</label><label><input type="checkbox"> Motor 9</label></div>
+      </fieldset>
+      <fieldset class="cambia"><legend>¿Reinicia la tendencia? * <span class="nuevo">CAMBIA</span></legend>
+        <label><input type="radio" name="r"> Sí — la predicción empieza de nuevo después de este cambio</label>
+        <label><input type="radio" name="r"> No — la predicción sigue igual (queda anotado)</label>
+        <p class="nota" style="margin-top:6px">Ya no viene escogido: tú decides cada vez. Reinicie o no, el cambio <b>siempre</b> aparece en «¿El cambio tuvo efecto?» para que veas el antes y el después.</p>
+      </fieldset>
+      <label>Qué se hizo *<span class="campo" style="height:52px">Cambio de baleros de las curvas 3 y 4 del tramo del horno</span></label>
+      <div class="grid2"><label>Quién lo hizo *<span class="campo">J. Pérez</span></label><label>Orden de trabajo / folio<span class="campo">OT-4630</span></label></div>
+      <div class="err">Falta escoger si reinicia la tendencia.</div>
+      <div class="btns"><button class="btn sec">Cancelar</button><button class="btn">Guardar cambio</button></div>
+    </div>
+    <div>
+      <h3>Lista «Tipo de cambio» <span class="nuevo">NUEVO</span></h3>
+      <p class="nota" style="margin-bottom:6px">Se agrega en «Conveyor y carritos».</p>
+      <div class="lista">
+        <div class="g">Transmisión</div><div class="o">Cadena nueva</div><div class="o">Lubricación de cadena</div><div class="o n3">…</div>
+        <div class="g">Motor y reductor</div><div class="o">Baleros del motor</div><div class="o">Baleros / chumaceras de flecha</div><div class="o n3">…</div>
+        <div class="g">Conveyor y carritos</div><div class="o">Guías / rieles</div><div class="o">Ruedas / trolleys</div><div class="o sel">Cambio de baleros en curvas</div><div class="o">Ganchos / carritos</div><div class="o">Tensor / take-up</div><div class="o">Rodillos / poleas locas</div><div class="o">Limpieza del conveyor</div>
+        <div class="g">Eléctrico y control</div><div class="o n3">…</div><div class="g">Operación</div><div class="o n3">…</div><div class="g">General</div><div class="o n3">…</div>
+      </div>
+      <div class="caja-r" style="width:330px">En la tabla de la bitácora sigue saliendo «↺ Reinicia» o «Solo anotado», y ahora además el efecto del cambio: corriente, variabilidad y picos antes → después.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 2. EFECTO DE UN CAMBIO -->
+<section class="pant" id="e2">
+  <span class="marca">Maqueta · detalle de un motor · datos reales del 1 al 29 oct · eventos de EJEMPLO</span>
+  <div class="panel">
+    <div class="cab">
+      <div><h2>Motor 4 · ¿el cambio tuvo efecto? <span class="nuevo">NUEVO</span></h2>
+        <p class="nota">Gráfica aparte, debajo de la de tendencia (esa queda igual, con la predicción de siempre). Escoge un cambio de la bitácora y se ven los días de antes y de después, alineados en el día del cambio.</p></div>
+    </div>
+    <div class="ejemplo">Los dos eventos son de ejemplo (no están en tu bitácora), puestos sobre los datos reales para que se vea cómo funcionaría.</div>
+    <div class="evsel" id="evsel"></div>
+    <div class="tri" id="tri"></div>
+    <div class="dos">
+      <div><h3>Antes contra después</h3><table><thead><tr><th>Medida</th><th class="n">Antes<span class="sub" id="na"></span></th><th class="n">Después<span class="sub" id="nd"></span></th><th class="n">Cambio</th><th class="n">Salto en la recta<span class="sub">quitando la tendencia · p</span></th><th>Resultado</th></tr></thead><tbody id="tab"></tbody></table></div>
+      <div><h3>Lectura</h3><div class="caja-r" id="lect"></div>
+        <p class="n3" style="margin-top:8px">«Antes» = hasta 14 días previos; «después» = hasta 14 días desde el día siguiente al cambio (el día del cambio no cuenta). Sin pasar del cambio anterior ni del siguiente de ese motor. Días con menos de 3 h en marcha no cuentan. Resultado: «Tuvo efecto» si el salto es real (p &lt; 0.05) y va en la misma dirección que el promedio; «Se debe a la tendencia» si solo cambió el promedio; «Preliminar» con menos de 7 días después.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 3. REPORTES: OPCIONES -->
+<section class="pant" id="e3">
+  <span class="marca">Maqueta · Mantenimiento › Phoenix › Reportes · opciones nuevas</span>
+  <div class="panel" style="width:860px">
+    <h2>Reporte de motores · Conveyor</h2>
+    <p class="nota">Un PDF con la evidencia estadística del comportamiento de la corriente de cada motor (Phoenix).</p>
+    <div class="rp-campo"><b>Periodo</b><span class="n3">igual que hoy: Última semana · Últimos 30 días · Mes pasado · Este mes · Rango</span></div>
+    <div class="rp-campo"><b>Motores</b><span class="n3">igual que hoy: Todos · Solo algunos</span></div>
+    <div class="rp-campo"><b>Incluir</b>
+      <label class="rp-op"><input type="checkbox" checked> Una página de evidencia por cada motor con tendencia significativa (gráfica y promedios por semana)</label>
+      <label class="rp-op cambia"><input type="checkbox" checked> Picos y variabilidad de la corriente (tabla de todos los motores y, en la página de cada motor, sus gráficas y eventos) <span class="nuevo">NUEVO</span></label>
+      <label class="rp-op cambia"><input type="checkbox" checked> Efecto de cada cambio de la bitácora: corriente, variabilidad y picos, antes contra después <span class="nuevo">CAMBIA</span>
+        <span class="sub">Antes decía «Efecto de los mantenimientos de la bitácora» y solo veía la corriente. Ahora entra cualquier cambio, reinicie o no.</span></label>
+      <label class="rp-op"><input type="checkbox" checked> Método (última página)</label>
+    </div>
+    <div class="caja-r" style="margin:0 0 12px"><b>Lo que ya trae el reporte se queda igual</b> (resumen con la predicción a amarillo/rojo, gráfica de barras, una página por motor con su proyección, otros motores, método). Solo se agrega:<br>
+      · una página «Picos y variabilidad» después de la gráfica de barras;<br>
+      · en la página de cada motor, abajo de su predicción: variabilidad, picos y días con eventos;<br>
+      · la página de la bitácora pasa a «Efecto de los cambios»: corriente, variabilidad y picos antes → después de cada cambio;<br>
+      · en el método, cómo se calculan la variabilidad, los picos y el efecto de los cambios.</div>
+    <button class="btn">Generar reporte</button>
+  </div>
+</section>
+
+<script>
+const d=MOT["4"], ev=EVENTOS, SEL=1;
+Chart.defaults.font.family='"Segoe UI",system-ui,Arial';Chart.defaults.font.size=11;Chart.defaults.color="#52514e";Chart.defaults.animation=false;
+const xd=(dia)=>(new Date(dia)-new Date("2026-10-01"))/864e5;
+function efecto(k){const e=ev[k],ini=k>0?ev[k-1].dia:"0000",fin=k<ev.length-1?ev[k+1].dia:"9999";
+  const a=d.filter(r=>r.dia<e.dia&&r.dia>=ini).slice(-14),b=d.filter(r=>r.dia>e.dia&&r.dia<fin).slice(0,14);return {e,a,b};}
+evsel.innerHTML='<span class="n3" style="border:0;background:none;padding:6px 0">Cambio:</span>'+ev.map((e,k)=>`<span class="${k===SEL?"on":""}">${dc(e.dia)} · ${e.tipo} · ${e.reinicia?"↺ reinicia":"solo anotado"}</span>`).join("");
+const {e,a,b}=efecto(SEL), x0=xd(e.dia)-0.5;
+const MED=[["Corriente","pr",(v)=>nf(v,2)+" A",1],["Variabilidad","de",(v)=>nf(v*1000,0)+" mA",1000],["Pico en marcha","pi",(v)=>nf(v,2)+" A",1]];
+tri.innerHTML=MED.map((m,i)=>`<div><h3>${m[0]}</h3><div class="lienzo"><canvas id="c${i}"></canvas></div></div>`).join("");
+const filas=[];
+MED.forEach((m,i)=>{const k=m[1],va=a.map(r=>r[k]),vb=b.map(r=>r[k]),w=welch(va,vb);
+  const it=its([...a,...b].map(r=>r.x),[...va,...vb],x0),salto=it.salto,ver=veredicto(w,it,b.length);
+  filas.push({m,w,salto,it,ver});
+  const col=ver.c==="sig"?(w.d<0?"#2e7d4f":"#c0392b"):"#7a7974";
+  new Chart(document.getElementById("c"+i),{data:{datasets:[
+    {type:"scatter",data:[...a,...b].map(r=>({x:r.x-x0,y:r[k]*m[3]})),backgroundColor:[...a.map(()=>"#9a9993"),...b.map(()=>"#2a78d6")],pointRadius:3.2},
+    {type:"line",data:[{x:a[0].x-x0,y:w.ma*m[3]},{x:0,y:w.ma*m[3]}],borderColor:"#9a9993",borderWidth:2,pointRadius:0},
+    {type:"line",data:[{x:0,y:w.mb*m[3]},{x:b[b.length-1].x-x0,y:w.mb*m[3]}],borderColor:col,borderWidth:2,pointRadius:0}]},
+    plugins:[{id:"v",afterDraw(c){const {ctx,chartArea:ar,scales:{x}}=c,px=x.getPixelForValue(0);ctx.save();ctx.strokeStyle="#c0392b";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,ar.top);ctx.lineTo(px,ar.bottom);ctx.stroke();ctx.restore();}}],
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{type:"linear",grid:{display:false},title:{display:true,text:"días respecto al cambio"},ticks:{callback:v=>v>0?"+"+v:v}},y:{grid:{color:"#ebeae6"},ticks:{callback:v=>m[3]>1?v+" mA":nf(v,1)+" A"}}}}});});
+na.textContent=`${a.length} días (${dc(a[0].dia)}–${dc(a[a.length-1].dia)})`; nd.textContent=`${b.length} días (${dc(b[0].dia)}–${dc(b[b.length-1].dia)})`;
+tab.innerHTML=filas.map(({m,w,salto,it,ver})=>`<tr><td><b>${m[0]}</b></td><td class="n">${m[2](w.ma)}</td><td class="n"><b>${m[2](w.mb)}</b><span class="sub">p = ${pf(w.p)}</span></td>
+  <td class="n">${w.d>=0?"+":""}${nf(w.d/w.ma*100,0)} %</td><td class="n">${salto>=0?"+":""}${m[2](salto).replace("-","−")}<span class="sub">p = ${pf(it.p)}</span></td>
+  <td><b>${ver.t}</b></td></tr>`).join("");
+const [fi,fv,fp]=filas;
+lect.innerHTML=`Después de «${e.tipo}» (${dc(e.dia)}) el promedio de la corriente bajó <b>${nf(Math.abs(fi.w.d),2)} A</b> y el salto en la recta es de ${nf(fi.salto,2)} A (p = ${pf(fi.it.p)}).
+  <br><b>Resultado: preliminar.</b> Solo hay ${b.length} días después; se puede concluir a partir de 7. Este cambio <b>reinicia</b>, así que la predicción dice «Recién intervenido» hasta juntar 7 días.`;
+</script>
+</body></html>

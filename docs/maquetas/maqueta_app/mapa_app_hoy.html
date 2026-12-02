@@ -1,0 +1,97 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>KpiConveyor · cómo está hoy</title>
+<style>
+:root{--t:#1d1d1b;--t2:#5f5e5a;--t3:#8a8984;--b:#e1e0db;--f:#f3f2ee;--ac:#2a78d6;--mor:#6b4fd8;--loc:#8a6d00}
+*{box-sizing:border-box}body{font:13.5px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--t);background:#f7f6f3;margin:0;padding:20px;width:1640px}
+h1{font-size:22px;margin:0}.nota{color:var(--t2);font-size:12.5px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.ley{display:flex;gap:16px;white-space:nowrap;flex-wrap:wrap;justify-content:flex-end;max-width:760px;font-size:12.5px;color:var(--t2)}.ley span{display:inline-flex;gap:6px;align-items:center}
+.n{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:var(--mor);color:#fff;font-weight:700;vertical-align:1px;margin-left:4px}
+.l{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#f4ead0;color:var(--loc);font-weight:700;vertical-align:1px;margin-left:4px}
+.p{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#e7f1fb;color:#2a5f9e;font-weight:700;vertical-align:1px;margin-left:4px}
+.barra{background:#fff;border:1px solid var(--b);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.barra b{font-size:15px}.chip{border:1px solid var(--b);border-radius:7px;padding:4px 10px;background:#fff;font-size:12.5px}
+.menu{display:grid;grid-template-columns:1.05fr 2.9fr 1fr 1fr;gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px 14px}
+.card.nuevo{border:2px solid var(--mor)}
+.card>h2{font-size:16px;margin:0 0 2px}.card>.nota{margin-bottom:8px}
+.grupo{border-top:1px solid var(--b);padding-top:8px;margin-top:8px}
+.gt{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.tabs{display:grid;gap:8px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tab{background:var(--f);border-radius:8px;padding:7px 10px}.tab.nuevo{background:#efedff;outline:1.5px solid var(--mor)}
+.tab b{font-size:13px}.tab ul{margin:3px 0 0;padding-left:16px}.tab li{font-size:12px;color:var(--t2);margin:1px 0}
+.tab li.nv{color:#4b34b8;font-weight:600}
+.h{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#e2f3e8;color:#1e6b3a;font-weight:700;vertical-align:1px;margin-left:4px}
+.f{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#eeedea;color:#55544f;font-weight:700;vertical-align:1px;margin-left:4px}
+.tab li.pe{color:#4b34b8;font-weight:600}.card.pend{border:2px dashed var(--mor)}
+.sub{border-left:3px solid var(--b);padding-left:8px;margin-top:6px}
+.acc{margin-top:14px;display:grid;grid-template-columns:1.1fr 1fr 1fr 1.1fr;gap:14px}
+.flecha{color:var(--t3);font-size:12px;margin:4px 0}
+</style></head><body>
+<div class="top"><div><h1>KpiConveyor · cómo está hoy</h1><span class="nota">La app que tengo (último zip: KpiConveyor_graficas_claras). Cada recuadro es una tarjeta del menú de máquinas; adentro, sus pestañas. En todas las gráficas: botón ⤢ para verlas en grande.</span></div>
+  <div class="ley"><span><span class="h">HECHO</span> en el último zip</span><span><span class="n">POR HACER</span> falta programar</span><span><span class="f">FUTURO</span> en pausa</span><span><span class="l">SOLO ESTA COMPU</span> se ve en la compu de la página; a otros se da en Accesos</span></div></div>
+
+<div class="barra"><span><b>Máquinas</b> <span class="nota">/ nombre de la máquina · lo que estás viendo</span></span>
+  <span style="display:flex;gap:8px;align-items:center"><span class="chip">Accesos… <span class="l">SOLO ESTA COMPU</span></span><span class="chip">● Estado de la línea · alarma si se para</span></span></div>
+
+<div class="menu">
+  <!-- RESUMEN -->
+  <div class="card"><h2>Resumen del turno <span class="h">HECHO</span></h2><div class="nota">Lo importante de todas las máquinas en una hoja</div>
+    <div class="tabs">
+      <div class="tab"><b>Turno 1 · 2 · 3 · Día completo</b><ul><li>1 = 07:00–16:30 · 2 = 16:30–01:00 · 3 = 01:00–07:00</li><li>«Para atender» arriba</li></ul></div>
+      <div class="tab"><b>Bloques</b><ul><li>Conveyor: disponibilidad, fallas, piezas, $/pieza, DJs</li><li>Estaciones: uso carga / descarga, inactiva, ciclo por carrito, carritos/h</li><li>Motores: amarillo/rojo, tendencia, próximo mantenimiento</li><li>Hornos: promedio vs set point, zonas fuera, gas, arranque</li><li>Groover 1: corriendo, fallas, lógica vs focos</li></ul></div>
+      <div class="tab"><b>Descargar PDF</b><ul><li>1 página · cada perfil ve solo sus máquinas</li><li>Mandarlo solo a Teams <span class="f">FUTURO</span></li></ul></div>
+    </div></div>
+
+  <!-- CONVEYOR -->
+  <div class="card"><h2>Conveyor</h2><div class="nota">Carga y descarga de carritos · Paint Line y GAT</div>
+    <div class="cols">
+      <div class="grupo"><div class="gt">Producción</div><div class="tabs">
+        <div class="tab"><b>Tablero</b><ul><li>En vivo, DJs del día y los 8 KPI del periodo</li><li>Costo por hora (Fijar)</li></ul></div>
+        <div class="tab"><b>Comparativo</b><ul><li>7 / 15 / 30 días contra los anteriores · Excel</li></ul></div>
+        <div class="tab"><b>Estaciones</b><ul><li>Carga y descarga: uso, inactiva, tiempo por carrito, vacíos</li></ul></div>
+        <div class="tab"><b>Ubicación</b><ul><li>Dónde va cada carrito · DJs del turno</li></ul></div>
+        <div class="tab"><b>Tendencias (producción)</b><ul><li>Un valor por día de cada indicador · señal ÷ ruido</li></ul></div>
+      </div></div>
+      <div class="grupo"><div class="gt">Mantenimiento</div>
+        <div class="tab"><b>Phoenix</b>
+          <div class="sub"><b>Paros</b><ul><li>Disponibilidad, fallas, horno parado, por turno</li></ul></div>
+          <div class="sub"><b>Motores</b><ul><li>Corriente de los 9 motores con umbrales</li></ul></div>
+          <div class="sub"><b>Tendencias (vista simple)</b><ul><li>Aviso, indicadores, tabla de motores, horas de marcha</li><li>Ficha: Corriente y predicción · Picos y variabilidad · Cambios · Planear <span class="l">SOLO ESTA COMPU</span></li><li>Bitácora: intervenciones con motivo · ¿por qué se interviene?</li><li>Picos: pico típico (P99), picos por hora y arranques fuertes, con «qué buscar» <span class="h">HECHO</span></li><li class="pe">Arranques fuertes uno por uno con causa probable (frío, falla, sin causa) <span class="n">POR HACER</span></li></ul></div>
+          <div class="sub"><b>Reportes</b><ul><li>PDF de motores con la evidencia estadística</li></ul></div>
+        </div>
+        <div class="tab" style="margin-top:8px"><b>GAT</b>
+          <div class="sub"><b>Secado · Curado</b><ul><li>Ahora: cada quemador, válvula y llama</li><li>Temperatura por zona y promedio del horno vs set point <span class="h">HECHO</span></li><li class="pe">Válvula como % cerrada en la gráfica <span class="n">POR HACER</span></li></ul></div>
+          <div class="sub"><b>Tendencias</b><ul><li>Salud de los quemadores: válvula, llama, encendidos</li><li class="pe">Salud con la válvula como % cerrada <span class="n">POR HACER</span></li><li>Arranques: tiempo en llegar al set point <span class="h">HECHO</span></li></ul></div>
+          <div class="sub"><b>Gas</b> <span class="l">SOLO ESTA COMPU</span><ul><li>Consumo y costo por quemador, día y turno</li><li>Válvula como % cerrada en el cálculo (scripts 11 y 11b) <span class="h">HECHO</span></li></ul></div>
+        </div>
+      </div>
+    </div></div>
+
+  <!-- GROOVER -->
+  <div class="card"><h2>Groover 1</h2><div class="nota">Estado por focos (andon)</div>
+    <div class="tabs"><div class="tab"><b>Estados</b><ul><li>Ahora, por turno, línea de tiempo, histórico por día</li><li>Corriendo · set up · falla · sin uso</li></ul></div></div></div>
+
+  <!-- GROOVER LOGICA -->
+  <div class="card"><h2>Groover 1 · por lógica <span class="l">SOLO ESTA COMPU</span></h2><div class="nota">Estado con los tags del PLC, sin focos (prueba)</div>
+    <div class="tabs">
+      <div class="tab"><b>Estados</b><ul><li>Opción 1 (BOOL) u opción 2 (paso)</li><li>«Por qué» de cada estado</li></ul></div>
+      <div class="tab"><b>Comparar con los focos</b><ul><li>% de coincidencia, en qué se confunde, diferencias</li></ul></div>
+      <div class="tab"><b>Tags</b><ul><li>Cuáles llegan · ajustes de la lógica</li><li>Tags 90–93 con su dirección real: script 20 listo para correr</li></ul></div>
+    </div></div>
+</div>
+
+<div class="acc">
+  <div class="card"><h2>Accesos… <span class="l">SOLO ESTA COMPU</span></h2><div class="nota">Perfiles y ligas: quién ve cada máquina y cada pestaña</div>
+    <div class="tabs"><div class="tab"><b>Perfiles</b><ul><li>Una columna por pestaña: Producción, Phoenix (con Planeación), GAT, Groover 1, Groover por lógica</li><li>Columna: Resumen del turno <span class="h">HECHO</span></li></ul></div>
+      <div class="tab"><b>Respaldo semanal <span class="f">FUTURO</span></b><ul><li>Un .zip cada semana en una carpeta (red u otro disco) · Futuro: a Teams</li></ul></div></div></div>
+  <div class="card"><h2>Ayuda</h2><div class="nota">Botón «?» en cada sección</div>
+    <div class="tabs"><div class="tab"><b>Manual de análisis</b><ul><li>Tendencia, predicción, picos (con pico típico), efecto, horas, quemadores, planeación</li><li>Arranques de hornos (cap. 14) y Resumen del turno (cap. 15) <span class="h">HECHO</span></li></ul></div>
+      <div class="tab"><b>Guía en PDF</b><ul><li>Guía para interpretar las Tendencias de mantenimiento</li></ul></div></div></div>
+  <div class="card"><h2>En la compu de la página</h2><div class="nota">Archivos .bat (sin terminal)</div>
+    <div class="tabs"><div class="tab"><b>Instalar y revisar</b><ul><li>instalar_pagina.bat · cambiar_configuracion.bat · diagnostico · revisar red</li><li>restaurar_respaldo.bat <span class="f">FUTURO</span></li></ul></div>
+      <div class="tab"><b>Datos que guarda</b><ul><li>bitácora, accesos, intervalos, plan, precios del gas, ajustes de la Groover</li></ul></div></div></div>
+  <div class="card"><h2>Base de datos «conveyor»</h2><div class="nota">Scripts SQL (DBeaver, Alt + X)</div>
+    <div class="tabs"><div class="tab"><b>Nuevo en la base</b><ul><li>16 Historial de arranques de motores <span class="h">HECHO</span></li><li>17 y 18 Pendientes de permisos y funciones <span class="h">HECHO</span></li><li>19 Tareas automáticas (gas, arranques)</li><li>20 Tags del Groover (dirección real)</li></ul></div>
+      <div class="tab"><b>Revisar</b><ul><li>Revisar_estado_base: OK / FALTA / AVISO de todo</li><li>Consulta del set point del secado por turno, día y semana</li></ul></div></div></div>
+</div>
+</body></html>

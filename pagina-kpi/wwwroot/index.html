@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPI Conveyor</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="motores.css">
+  <link rel="stylesheet" href="ubicacion.css">
+  <link rel="stylesheet" href="focos.css">
+  <link rel="stylesheet" href="logica.css">
+  <link rel="stylesheet" href="resumen.css">
+  <link rel="stylesheet" href="hornos.css">
+  <link rel="stylesheet" href="gas.css">
+  <link rel="stylesheet" href="tendencias.css">
+  <link rel="stylesheet" href="tiempos.css">
+  <link rel="stylesheet" href="planos.css">
+  <script src="lib/chart.umd.min.js"></script>
+  <script src="ampliar.js"></script>
+</head>
+<body>
+
+<header class="barra">
+  <div class="titulo">
+    <div class="maq-nav">
+      <button type="button" class="maq-btn solo-maq" id="btn-maq" title="Regresar al menú de máquinas">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.3"/></svg><span class="maq-btn-txt">Máquinas</span></button>
+      <span class="maq-sep solo-maq" aria-hidden="true">/</span>
+      <h1><span class="solo-maq" id="maq-nombre">Conveyor</span><span class="solo-menu">Máquinas</span></h1>
+    </div>
+    <span class="subtitulo solo-maq" id="maq-sub">Indicadores de carga y descarga de carritos</span>
+    <span class="subtitulo solo-menu">Indicadores de la planta</span>
+  </div>
+  <span class="perfil" id="perfil" hidden></span>
+  <button type="button" class="btn-sec acc-btn" id="pest-config" hidden title="Perfiles y ligas: quién ve cada máquina y cada pestaña (solo en esta compu)">Accesos…</button>
+  <div class="estado" id="estado" role="status">
+    <span class="punto" aria-hidden="true"></span>
+    <span id="estado-texto">Conectando…</span>
+  </div>
+</header>
+
+<!-- Perfiles y ligas: solo aparece en la compu donde está instalada la página -->
+<div class="fijar acc" id="acc" hidden>
+  <div class="acc-cab"><strong>Perfiles y ligas</strong>
+    <span class="nota">Cada perfil tiene su liga. Quien entra con una liga solo ve las máquinas y pestañas marcadas, y la página no le da los datos de las demás.</span></div>
+  <div class="acc-dir">
+    <label>Dirección de las ligas
+      <input type="text" id="acc-dir" list="acc-dirs" spellcheck="false" autocomplete="off">
+      <datalist id="acc-dirs"></datalist>
+    </label>
+    <span class="nota">Debe ser la que abre la página <b>desde otra compu</b> (la misma que ya usan, por ejemplo http://10.105.72.50:8080). Se guarda con “Guardar”.</span>
+  </div>
+  <div class="tabla-caja" style="max-height:none">
+    <table class="tabla acc-t">
+      <thead id="acc-cab"></thead>
+      <tbody id="acc-filas"></tbody>
+    </table>
+  </div>
+  <div class="acc-pie">
+    <button type="button" class="btn-sec" id="acc-agregar">+ Agregar perfil</button>
+    <span class="nota" style="flex:1">“Nueva clave” cambia la liga de ese perfil: la anterior deja de funcionar al guardar.
+      En esta compu (localhost) siempre se ve todo. La barra de telemetría la ven todos los perfiles.</span>
+    <label id="acc-clave-caja" hidden>Clave <input type="password" id="acc-clave" autocomplete="off"></label>
+    <button type="button" class="btn" id="acc-guardar">Guardar</button>
+    <button type="button" class="btn-sec" id="acc-cancelar">Cerrar</button>
+  </div>
+  <span class="nota" id="acc-msg" role="status"></span>
+</div>
+
+
+<!-- Menú de máquinas (pantalla de inicio) -->
+<section class="menu-maq" id="menu-maq" aria-label="Máquinas">
+  <h2>Elige una máquina</h2>
+  <p class="nota nota-cab">Cada máquina tiene sus pestañas de Producción y de Mantenimiento. Cuando se agreguen más máquinas aparecerán aquí.</p>
+  <div class="maq-grid" id="maq-grid">
+    <a class="maq-card" id="maq-conveyor" href="#">
+      <div class="maq-card-cab">
+        <div><h2>Conveyor</h2><div class="nota">Carga y descarga de carritos</div></div>
+        <span class="pill gris" id="mq-estado"><span class="d"></span><span>Cargando…</span></span>
+      </div>
+      <div class="maq-mini">
+        <div id="mq-c-carritos"><b id="mq-carritos">–</b><span>carritos en la línea</span></div>
+        <div id="mq-c-djs"><b id="mq-djs">–</b><span>DJs del día</span></div>
+        <div id="mq-c-falla"><b id="mq-falla">–</b><span>min en falla hoy</span></div>
+      </div>
+      <dl class="maq-secc">
+        <dt id="mq-t-prod">Producción</dt><dd id="mq-prod"></dd>
+        <dt id="mq-t-maq">Mantenimiento</dt><dd id="mq-maq"></dd>
+      </dl>
+      <span class="btn maq-entrar">Entrar →</span>
+    </a>
+  </div>
+</section>
+
+<nav class="pestanas" role="tablist" aria-label="Secciones">
+  <span class="grupo" id="g-prod">Producción</span>
+  <button type="button" role="tab" id="pest-tablero" aria-controls="tab-tablero" aria-selected="true">Tablero</button>
+  <button type="button" role="tab" id="pest-comparativo" aria-controls="tab-comparativo" aria-selected="false">Comparativo</button>
+  <button type="button" role="tab" id="pest-estaciones" aria-controls="tab-estaciones" aria-selected="false">Estaciones</button>
+  <button type="button" role="tab" id="pest-ubicacion" aria-controls="tab-ubicacion" aria-selected="false">Ubicación</button>
+  <button type="button" role="tab" id="pest-tendencias" aria-controls="tab-tendencias" aria-selected="false">Tendencias</button>
+  <button type="button" role="tab" id="pest-tiempos" aria-controls="tab-tiempos" aria-selected="false">Tiempos muertos</button>
+  <span class="sep" id="g-sep" aria-hidden="true"></span>
+  <button type="button" class="grupo grupo-btn" id="g-maq" title="Ver los apartados de Mantenimiento">Mantenimiento</button>
+  <button type="button" role="tab" id="pest-phoenix" aria-selected="false" title="Paros, Motores y Tendencias del conveyor">Phoenix</button>
+  <span id="nav-hornos" class="nav-hornos"></span>
+</nav>
+
+<!-- Mantenimiento: apartado (Phoenix, GAT, ...) y sus pestañas -->
+<div class="sub-nav" id="sub-mant" hidden>
+  <div class="seg-btn sub-seg" role="group" aria-label="Apartado de Mantenimiento" id="sub-seg">
+    <button type="button" id="seg-phoenix" aria-pressed="true">Phoenix</button>
+  </div>
+  <span class="sub-tabs" id="sub-pho" role="tablist" aria-label="Phoenix">
+    <button type="button" role="tab" id="pest-paros" aria-controls="tab-paros" aria-selected="false">Paros</button>
+    <button type="button" role="tab" id="pest-motores" aria-controls="tab-motores" aria-selected="false">Motores</button>
+    <button type="button" role="tab" id="pest-tendmaq" aria-controls="tab-tendmaq" aria-selected="false">Tendencias</button>
+    <button type="button" role="tab" id="pest-reportes" aria-controls="tab-reportes" aria-selected="false">Reportes</button>
+  </span>
+  <span class="sub-tabs" id="sub-ho" role="tablist" aria-label="Hornos" hidden></span>
+</div>
+
+<!-- Liga no válida o sin liga: no se muestra ningún dato -->
+<div class="panel liga-mala" id="liga-mala" hidden>
+  <h2 id="liga-mala-tit">Esta liga ya no es válida</h2>
+  <p id="liga-mala-txt"></p>
+  <p class="nota">Sin una liga válida no se muestra ningún dato.</p>
+</div>
+
+<!-- Estado de la telemetría (todas las pestañas) -->
+<div class="tele-barra" id="tele-barra" role="status">
+  <span class="pill gris" id="tb-colector"><span class="d"></span><span>Telemetría…</span></span>
+  <span id="tb-datos"></span>
+  <span class="pill" id="tb-linea" hidden><span class="d"></span><span></span></span>
+  <span class="pill" id="tb-motor4" hidden><span class="d"></span><span></span></span>
+</div>
+
+<div class="aviso" id="aviso" hidden role="alert"></div>
+
+<main>
+<!-- Mantenimiento: escoger apartado (Phoenix = lo del conveyor; GAT = hornos) -->
+<div id="tab-mantenimiento" class="mant-inicio" hidden>
+  <h2>Mantenimiento: elige un apartado</h2>
+  <p class="nota nota-cab">Phoenix: paros, motores y tendencias del conveyor (con la predicción y la bitácora). GAT: hornos de secado y de curado.</p>
+  <div class="maq-grid" id="mant-grid">
+    <a class="maq-card" id="mant-phoenix" href="#">
+      <div class="maq-card-cab">
+        <div><h2>Phoenix</h2><div class="nota">Paros, motores y tendencias del conveyor</div></div>
+        <span class="pill gris" id="mp-estado"><span class="d"></span><span>Cargando…</span></span>
+      </div>
+      <div class="maq-mini">
+        <div><b id="mp-falla">–</b><span>min en falla hoy</span></div>
+        <div><b id="mp-motores">–</b><span>motores encendidos</span></div>
+        <div><b id="mp-horno">–</b><span>min motor 4 parado hoy</span></div>
+      </div>
+      <dl class="maq-secc"><dt>Pestañas</dt><dd id="mp-pest">Paros · Motores · Tendencias</dd></dl>
+      <span class="btn maq-entrar">Entrar →</span>
+    </a>
+  </div>
+</div>
+
+<!-- Mantenimiento > Phoenix > Reportes: justificación de mantenimiento de los motores (PDF). Lo arma reportes.js -->
+<div id="tab-reportes" role="tabpanel" aria-labelledby="pest-reportes" hidden>
+  <section class="bloque">
+    <div class="bloque-cab"><div>
+      <h2>Reporte de motores · Conveyor <button type="button" class="ayuda" data-man="reporte" aria-label="Manual: pruebas del reporte" title="¿Cómo se calcula? (manual)">?</button></h2>
+      <p class="nota">Un PDF con la evidencia estadística del comportamiento de la corriente de cada motor (Phoenix).
+        Usa los mismos cálculos, días y umbrales que la pestaña Tendencias.</p>
+    </div></div>
+    <div class="rp-form">
+      <div class="rp-campo"><b>Periodo</b>
+        <div class="cm-btns rp-per" id="rp-per" role="group" aria-label="Periodo">
+          <button type="button" class="btn-sec" data-p="7">Última semana</button>
+          <button type="button" class="btn-sec" data-p="30">Últimos 30 días</button>
+          <button type="button" class="btn-sec" data-p="mes-pasado">Mes pasado</button>
+          <button type="button" class="btn-sec" data-p="este-mes">Este mes</button>
+          <button type="button" class="btn-sec" data-p="rango">Rango</button>
+        </div>
+        <div class="rp-fila">
+          <label>Desde <input type="date" id="rp-desde"></label>
+          <label>Hasta <input type="date" id="rp-hasta"></label>
+          <span class="nota" id="rp-dias"></span>
+        </div>
+      </div>
+      <div class="rp-campo"><b>Motores</b>
+        <label class="rp-op"><input type="radio" name="rp-mot" value="todos" checked> Todos (los que tienen tendencia significativa con su página de evidencia; los demás en una tabla)</label>
+        <label class="rp-op"><input type="radio" name="rp-mot" value="escoger"> Solo algunos (para un motor en particular)</label>
+        <div class="rp-lista" id="rp-lista" hidden></div>
+      </div>
+      <div class="rp-campo"><b>Incluir</b>
+        <label class="rp-op"><input type="checkbox" id="rp-fichas" checked> Una página de evidencia por cada motor con tendencia significativa (gráfica y promedios por semana)</label>
+        <label class="rp-op"><input type="checkbox" id="rp-picos" checked> Picos y variabilidad de la corriente (tabla de todos los motores y una hoja por motor con sus gráficas y eventos)</label>
+        <label class="rp-op"><input type="checkbox" id="rp-bit" checked> Efecto de cada cambio de la bitácora: corriente, variabilidad y picos, antes contra después (reinicie o no)</label>
+        <label class="rp-op"><input type="checkbox" id="rp-dcambio"> Tendencia desde un cambio: en cada motor con un cambio en el periodo, una página con el ritmo antes y después del cambio y cuándo llegaría a rojo con cada uno (la predicción oficial no cambia)</label>
+        <div class="rp-desde" id="rp-desde-opc" hidden>
+          <label class="rp-op"><input type="radio" name="rp-desde-m" value="ultimo" checked> El último cambio de cada motor</label>
+          <label class="rp-op"><input type="radio" name="rp-desde-m" value="escoger"> Escoger por motor</label>
+          <div class="rp-desde-lista" id="rp-desde-lista" hidden></div>
+        </div>
+        <label class="rp-op"><input type="checkbox" id="rp-metodo" checked> Método (última página)</label>
+      </div>
+      <div class="rp-campo rp-fila">
+        <button type="button" class="btn rp-generar" id="rp-generar">Generar reporte</button>
+        <span class="nota" id="rp-msg">Se abre en una pestaña nueva, listo para guardarlo como PDF o imprimirlo.</span>
+      </div>
+      <div class="error-seccion" id="rp-error" hidden></div>
+    </div>
+  </section>
+</div>
+
+<div id="tab-tablero" role="tabpanel" aria-labelledby="pest-tablero">
+
+  <!-- ============================================================ EN VIVO -->
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>En vivo</h2>
+        <p class="nota" id="vivo-nota">Día de producción actual · se actualiza cada 30 s</p>
+      </div>
+    </div>
+
+    <div class="tiles tiles-8" id="vivo-tiles">
+      <div class="tile"><span class="t-label">Estado de la línea</span><span class="t-valor gris" id="v-linea">–</span><span class="t-sub" id="v-linea-sub">telemetría</span></div>
+      <div class="tile"><span class="t-label">Carritos activos</span><span class="t-valor" id="v-activos">–</span><span class="t-sub">en el conveyor ahora</span></div>
+      <div class="tile"><span class="t-label">Cargados sin descargar</span><span class="t-valor" id="v-abiertos">–</span><span class="t-sub" id="v-abiertos-sub">eventos abiertos</span></div>
+      <div class="tile"><span class="t-label">Cargas del día</span><span class="t-valor" id="v-cargas">–</span><span class="t-sub" id="v-cargas-sub">desde las 7:00 am</span></div>
+      <div class="tile"><span class="t-label">Vacíos del día</span><span class="t-valor" id="v-vacios">–</span><span class="t-sub" id="v-vacios-sub">job PASS</span></div>
+      <div class="tile"><span class="t-label">Sin job del día</span><span class="t-valor" id="v-sinjob">–</span><span class="t-sub" id="v-sinjob-sub">job vacío o NULL</span></div>
+      <div class="tile"><span class="t-label">Piezas descargadas</span><span class="t-valor" id="v-piezas">–</span><span class="t-sub" id="v-piezas-sub">en el día</span></div>
+      <div class="tile"><span class="t-label">Último cambio hace</span><span class="t-valor" id="v-cambio">–</span><span class="t-sub" id="v-cambio-sub">lectura del monitor</span></div>
+    </div>
+
+    <div class="dos-col">
+      <!-- DJs del día -->
+      <div class="panel">
+        <div class="panel-cab">
+          <div>
+            <h3>DJs del día</h3>
+            <p class="nota" id="djs-nota">De las 7:00 am a las 7:00 am del día siguiente</p>
+          </div>
+          <div class="selector-dia">
+            <button type="button" class="btn-icono" id="djs-ant" aria-label="Día anterior">‹</button>
+            <input type="date" id="djs-dia" aria-label="Día de producción">
+            <button type="button" class="btn-icono" id="djs-sig" aria-label="Día siguiente">›</button>
+            <button type="button" class="btn-sec" id="djs-hoy">Hoy</button>
+            <button type="button" class="btn-sec" id="djs-excel" title="Descargar los DJs de este día en Excel">Excel</button>
+          </div>
+        </div>
+        <div class="tabla-caja">
+          <table class="tabla" id="djs-tabla">
+            <thead>
+              <tr>
+                <th>DJ</th><th>Item</th>
+                <th class="num">Carritos</th><th class="num">Piezas</th>
+                <th class="num">Descargados</th>
+                <th class="num">Primera carga</th><th class="num">Última carga</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Carritos cargados ahora -->
+      <div class="panel">
+        <div class="panel-cab">
+          <div>
+            <h3>Cargados ahora</h3>
+            <p class="nota" id="cargados-nota">Carritos con carga que todavía no se descargan</p>
+          </div>
+        </div>
+        <div class="tabla-caja alta">
+          <table class="tabla" id="cargados-tabla">
+            <thead>
+              <tr><th class="num">Carrito</th><th>DJ</th><th>Item</th><th class="num">Piezas</th><th class="num">Cargado</th><th class="num">Hace</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DJs sin plano: sistema de Planos HICH (planos.js) -->
+    <div class="panel sp-panel" id="sp-panel">
+      <div class="panel-cab">
+        <div>
+          <h3>DJs sin plano (sistema de Planos HICH)</h3>
+          <p class="nota" id="sp-nota">Mismo día de producción que «DJs del día» (07:00 a 07:00) · cada DJ cuenta una sola vez aunque se repita en el registro · carritos = los que se cargaron con esa DJ en la base conveyor</p>
+        </div>
+        <div class="sp-est" id="sp-est"></div>
+      </div>
+      <div class="aviso" id="sp-error" hidden></div>
+      <div id="sp-cuerpo">
+        <div class="sp-res" id="sp-res"></div>
+        <div class="sp-cats" id="sp-cats"></div>
+        <div class="tabla-caja">
+          <table class="tabla" id="sp-tabla">
+            <thead><tr><th>DJ</th><th>Motivo (el más reciente)</th><th class="num">Carritos cargados</th><th class="num">Veces en el registro</th>
+              <th class="num">Primera</th><th class="num">Última</th><th>Mensaje del portal</th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+          </table>
+        </div>
+        <p class="nota" style="margin:8px 0 0">Clic en una DJ para ver sus renglones del registro (hora, carrito, carro, detalle).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PERIODO -->
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Periodo</h2>
+        <p class="nota">Días calendario (00:00 a 24:00). Los días marcados como “ignorar” no cuentan.</p>
+      </div>
+    </div>
+
+    <form class="filtros" id="filtros">
+      <label>Desde <input type="date" id="f-desde" required></label>
+      <label>Hasta <input type="date" id="f-hasta" required></label>
+      <label>Costo por hora ($)
+        <span class="costo-fila">
+          <input type="number" id="f-costo" min="0" step="0.01" required>
+          <button type="button" class="btn-sec" id="fijar-abrir" hidden title="Guardar este costo para todos">Fijar</button>
+        </span>
+      </label>
+      <button type="submit" class="btn">Actualizar</button>
+      <button type="button" class="btn-sec" id="excel-periodo" title="Descargar el periodo en Excel">Descargar Excel</button>
+      <button type="button" class="btn-sec" id="fd-abrir" hidden title="Filtros de datos (solo en esta compu)">Filtros de datos</button>
+      <span class="atajos">
+        <button type="button" class="btn-sec" data-atajo="7">Últimos 7 días</button>
+        <button type="button" class="btn-sec" data-atajo="mes">Este mes</button>
+        <button type="button" class="btn-sec" data-atajo="mesant">Mes anterior</button>
+      </span>
+      <span class="chip" id="chip-ignorados" hidden>
+        <span id="chip-texto"></span>
+        <button type="button" id="chip-quitar" aria-label="Volver a incluir todos los días">✕</button>
+      </span>
+      <span class="nota costo-nota" id="costo-nota"></span>
+    </form>
+
+    <p class="nota fd-activos" id="fd-nota" hidden></p>
+
+    <!-- Filtros de datos: solo aparece en la compu donde está instalada la página -->
+    <div class="fijar fd" id="fd" hidden>
+      <div class="fd-cab">
+        <strong>Filtros de datos</strong>
+        <span class="nota">Dejar vacío = sin filtro. Aplican para todos los que abren la página (Tablero, Comparativo y Excel).
+          No se filtran: vacíos, DJs del día y En vivo.</span>
+      </div>
+      <div class="fd-grid">
+        <span class="fd-nombre">Dwell</span>
+        <span>contar solo de <input type="number" class="corto" id="fd-dmin" min="0" step="0.1"> a <input type="number" class="corto" id="fd-dmax" min="0" step="0.1"> min</span>
+        <span class="fd-nombre">Piezas por carrito</span>
+        <span>contar solo carritos de <input type="number" class="corto" id="fd-qmin" min="0" step="1"> a <input type="number" class="corto" id="fd-qmax" min="0" step="1"> piezas</span>
+        <span class="fd-nombre">Ciclo carga → descarga</span>
+        <span>contar solo de <input type="number" class="corto" id="fd-cmin" min="0" step="1"> min a <input type="number" class="corto" id="fd-cmax" min="0" step="1"> h <span class="nota" id="fd-cmax-nota"></span></span>
+        <span class="fd-nombre">Primera carga del día</span>
+        <span>no contar cargas antes de las <input type="time" id="fd-hora"></span>
+      </div>
+      <div class="fd-botones">
+        <label id="fd-clave-caja" hidden>Clave <input type="password" id="fd-clave" autocomplete="off"></label>
+        <button type="button" class="btn" id="fd-guardar">Guardar</button>
+        <button type="button" class="btn-sec" id="fd-quitar">Quitar todos</button>
+        <button type="button" class="btn-sec" id="fd-cancelar">Cancelar</button>
+        <span class="nota" id="fd-msg" role="status"></span>
+      </div>
+    </div>
+
+    <div class="fijar" id="fijar" hidden>
+      <span id="fijar-texto"></span>
+      <label id="fijar-clave-caja" hidden>Clave <input type="password" id="fijar-clave" autocomplete="off"></label>
+      <button type="button" class="btn" id="fijar-guardar">Guardar</button>
+      <button type="button" class="btn-sec" id="fijar-cancelar">Cancelar</button>
+      <span class="nota" id="fijar-msg" role="status"></span>
+    </div>
+
+    <div class="tiles" id="kpi-tiles">
+      <div class="tile"><span class="t-label">Costo por pieza</span><span class="t-valor" id="k-costo">–</span><span class="t-sub" id="k-costo-sub"></span></div>
+      <div class="tile"><span class="t-label">Piezas por hora</span><span class="t-valor" id="k-pzh">–</span><span class="t-sub" id="k-pzh-sub"></span></div>
+      <div class="tile"><span class="t-label">Carritos vacíos (PASS)</span><span class="t-valor" id="k-vacios">–</span><span class="t-sub" id="k-vacios-sub"></span></div>
+      <div class="tile"><span class="t-label">Carritos sin job</span><span class="t-valor" id="k-sinjob">–</span><span class="t-sub" id="k-sinjob-sub"></span></div>
+      <div class="tile"><span class="t-label">Dwell promedio</span><span class="t-valor" id="k-dwell">–</span><span class="t-sub" id="k-dwell-sub"></span></div>
+      <div class="tile"><span class="t-label">Primera carga del día</span><span class="t-valor" id="k-primera">–</span><span class="t-sub" id="k-primera-sub"></span></div>
+    </div>
+
+    <div class="graficas">
+      <figure class="panel grafica">
+        <figcaption><h3>Costo por pieza, por hora del día</h3><p class="nota">Según la hora de descarga</p></figcaption>
+        <div class="lienzo"><canvas id="g-costo" role="img" aria-label="Costo por pieza por hora del día"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="t-costo"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Carritos vacíos y sin job, por hora del día</h3><p class="nota">Promedio por día, según la hora de carga · apilados</p></figcaption>
+        <div class="lienzo"><canvas id="g-vhora" role="img" aria-label="Carritos vacíos por hora del día"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="t-vhora"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Carritos vacíos y sin job, por día de la semana</h3><p class="nota">Promedio por día · apilados</p></figcaption>
+        <div class="lienzo"><canvas id="g-vsem" role="img" aria-label="Carritos vacíos por día de la semana"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="t-vsem"></table></div></details>
+      </figure>
+      <div class="panel">
+        <div class="panel-cab">
+          <div>
+            <h3>Detalle por día</h3>
+            <p class="nota">Marca “Ignorar” para sacar un día de los indicadores (paro, día festivo, prueba…)</p>
+          </div>
+        </div>
+        <div class="tabla-caja alta">
+          <table class="tabla" id="dias-tabla">
+            <thead>
+              <tr><th>Ignorar</th><th>Día</th><th class="num">Piezas</th><th class="num">Cargas</th><th class="num">Vacíos</th><th class="num">Sin job</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ciclos largos (script 11) -->
+    <div class="panel largos" id="largos-panel">
+      <div class="panel-cab">
+        <div>
+          <h3 id="largos-titulo">Ciclos de carga a descarga de más de 2 h</h3>
+          <p class="nota" id="largos-nota">Eventos completos del periodo, según el día de descarga · se respetan los días ignorados</p>
+        </div>
+        <label class="umbral">Más de
+          <select id="largos-umbral">
+            <option value="90">90 min</option>
+            <option value="120">2 h</option>
+            <option value="180">3 h</option>
+            <option value="240">4 h</option>
+          </select>
+        </label>
+      </div>
+      <div class="tiles tiles-5">
+        <div class="tile"><span class="t-label" id="l-total-label">Ciclos largos</span><span class="t-valor" id="l-total">–</span><span class="t-sub" id="l-total-sub"></span></div>
+        <div class="tile"><span class="t-label">Porcentaje de los ciclos</span><span class="t-valor" id="l-pct">–</span><span class="t-sub" id="l-pct-sub"></span></div>
+        <div class="tile"><span class="t-label">Duración promedio de los largos</span><span class="t-valor" id="l-prom">–</span><span class="t-sub" id="l-prom-sub"></span></div>
+        <div class="tile"><span class="t-label">Largos con carrito vacío (PASS)</span><span class="t-valor" id="l-vacios">–</span><span class="t-sub" id="l-vacios-sub">job PASS</span></div>
+        <div class="tile"><span class="t-label">Largos con falla durante el ciclo</span><span class="t-valor gris" id="l-falla">–</span><span class="t-sub" id="l-falla-sub">telemetría</span></div>
+      </div>
+      <div class="dos-col">
+        <figure class="grafica" style="margin:0">
+          <figcaption><h3>Ciclos largos por día</h3><p class="nota">Con DJ, vacíos (PASS) y sin job, apilados</p></figcaption>
+          <div class="lienzo"><canvas id="g-largos" role="img" aria-label="Ciclos largos por día"></canvas></div>
+          <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="t-largos"></table></div></details>
+        </figure>
+        <div>
+          <h3>Cuáles fueron</h3>
+          <p class="nota" id="largos-det-nota">Del más largo al más corto</p>
+          <div class="tabla-caja alta">
+            <table class="tabla" id="largos-tabla">
+              <thead><tr><th class="num">Carrito</th><th>DJ</th><th>Item</th><th class="num">Carga</th><th class="num">Descarga</th><th class="num">Duración</th><th class="num">Falla en el ciclo</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ============================================================ PAROS (telemetría) -->
+<div id="tab-paros" role="tabpanel" aria-labelledby="pest-paros" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Paros y disponibilidad</h2>
+        <p class="nota">La línea está siempre en un estado: operando, no operando (motores parados, es tiempo disponible), falla, apagado (planeado) o sin dato · el motor 4 (horno) se cuenta aparte</p>
+      </div>
+    </div>
+    <form class="filtros tele-filtros" data-tab="paros">
+      <label>Día de producción desde <input type="date" class="tf-desde" required></label>
+      <label>hasta <input type="date" class="tf-hasta" required></label>
+      <button type="submit" class="btn">Actualizar</button>
+      <button type="button" class="btn-sec" data-tatajo="7">Últimos 7 días</button>
+      <button type="button" class="btn-sec" data-tatajo="15">Últimos 15 días</button>
+      <button type="button" class="btn-sec" data-tatajo="mes">Este mes</button>
+      <label class="chk"><input type="checkbox" class="tf-comparar" checked> Comparar con los días anteriores</label>
+      <button type="button" class="btn-sec tf-excel">Descargar Excel</button>
+      <span class="nota costo-nota tf-nota"></span>
+    </form>
+    <div class="error-seccion" id="p-error" hidden></div>
+
+    <div class="tiles tiles-7" id="p-tiles"></div>
+
+    <div class="graficas">
+      <figure class="panel grafica ancha">
+        <figcaption><h3>En qué se fue el tiempo, por día de producción</h3><p class="nota">Horas de cada estado; suman las 24 h del día (el día en curso, hasta el último dato)</p></figcaption>
+        <div class="lienzo" style="height:300px"><canvas id="gp-estados" role="img" aria-label="Estados de la línea por día"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tp-estados"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Minutos en falla por hora de turno</h3><p class="nota" id="gp-turnos-nota">Por cada hora que la línea debía trabajar (sin apagado ni sin dato), para comparar turnos de distinta duración</p></figcaption>
+        <div class="lienzo"><canvas id="gp-turnos" role="img" aria-label="Minutos en falla por hora de turno"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tp-turnos"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Duración de las fallas</h3><p class="nota">Cuántas fallas hubo de cada duración (solo cerradas, sin cierres recuperados)</p></figcaption>
+        <div class="lienzo"><canvas id="gp-duracion" role="img" aria-label="Duración de las fallas"></canvas></div>
+      </figure>
+      <div class="panel grafica ancha">
+        <h3>Mapa de calor: minutos en falla por día y hora</h3>
+        <p class="nota">Más oscuro = más minutos de falla del conveyor · el día de producción empieza a las 07:00 · clic en un día para ver su línea de tiempo</p>
+        <div class="tabla-caja" style="max-height:none;margin-top:8px"><table class="calor" id="calor"></table></div>
+        <div class="calor-clave" id="calor-clave"></div>
+      </div>
+      <div class="panel grafica ancha">
+        <div class="panel-cab">
+          <div><h3>Línea de tiempo del día</h3><p class="nota" id="gantt-nota">Un renglón por estado</p></div>
+          <label class="nota">Día <select id="gantt-dia"></select></label>
+        </div>
+        <div class="gantt" id="gantt"></div>
+      </div>
+      <div class="panel ancha" style="grid-column:1/-1">
+        <h3>Las fallas y paros del motor 4 más largos</h3>
+        <p class="nota">Del periodo · ◐ = cierre recuperado (la duración es la mínima conocida)</p>
+        <div class="tabla-caja" style="margin-top:8px">
+          <table class="tabla" id="p-top">
+            <thead><tr><th>Tipo</th><th class="num">Inicio</th><th class="num">Fin</th><th class="num">Duración</th><th class="num">Turno</th><th>Notas</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <details class="panel" style="margin-top:12px" id="p-calidad"><summary><b>Calidad de los datos</b> <span id="p-calidad-res"></span></summary>
+      <div class="nota" id="p-calidad-det" style="margin-top:8px"></div>
+    </details>
+  </section>
+</div>
+
+<!-- ============================================================ ESTACIONES (telemetría) -->
+<div id="tab-estaciones" role="tabpanel" aria-labelledby="pest-estaciones" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Estaciones de carga y descarga</h2>
+        <p class="nota">Activa = trabajando · inactiva (stand / stand by) = sin trabajar · cruzado con los carritos de cargas_carrier</p>
+      </div>
+    </div>
+    <form class="filtros tele-filtros" data-tab="estaciones">
+      <label>Día de producción desde <input type="date" class="tf-desde" required></label>
+      <label>hasta <input type="date" class="tf-hasta" required></label>
+      <button type="submit" class="btn">Actualizar</button>
+      <button type="button" class="btn-sec" data-tatajo="7">Últimos 7 días</button>
+      <button type="button" class="btn-sec" data-tatajo="15">Últimos 15 días</button>
+      <button type="button" class="btn-sec" data-tatajo="mes">Este mes</button>
+      <label class="chk"><input type="checkbox" class="tf-comparar" checked> Comparar con los días anteriores</label>
+      <button type="button" class="btn-sec tf-excel">Descargar Excel</button>
+      <span class="nota costo-nota tf-nota"></span>
+    </form>
+    <div class="error-seccion" id="e-error" hidden></div>
+
+    <!-- Carga y descarga, lado a lado y con la misma estructura (las arma app.js) -->
+    <div class="estaciones">
+      <div class="panel estacion" id="est-c" data-est="c"></div>
+      <div class="panel estacion" id="est-d" data-est="d"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ MOTORES (corriente, script 15) -->
+<div id="tab-motores" role="tabpanel" aria-labelledby="pest-motores" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2 id="mo-titulo">Corriente de motores</h2>
+        <p class="nota">El colector manda los datos cada 10 minutos: cada aguja marca el último valor recibido, no el instante actual.</p>
+      </div>
+      <span class="nota" id="mo-datos" style="text-align:right"></span>
+    </div>
+    <div class="error-seccion" id="mo-error" hidden></div>
+    <div id="mo-aviso" class="aviso-amarillo" hidden role="status"></div>
+
+    <div class="cm-res" id="mo-res"></div>
+    <div class="cm-grid" id="mo-grid"><div class="panel cm-vacio">Cargando motores…</div></div>
+
+    <div class="panel" id="mo-det-panel" style="margin-top:12px">
+      <div class="panel-cab">
+        <div><h3 id="mo-det-tit">Detalle</h3><p class="nota" id="mo-det-sub">Da clic en un velocímetro o en un motor de la lista</p></div>
+        <div class="cm-btns" id="mo-rangos" role="group" aria-label="Rango de la gráfica">
+          <button type="button" class="btn-sec" data-h="8">8 h</button>
+          <button type="button" class="btn-sec on" data-h="24">24 h</button>
+          <button type="button" class="btn-sec" data-h="168">7 días</button>
+        </div>
+      </div>
+      <div class="cm-motores" id="mo-motores" role="group" aria-label="Motor de la gráfica"></div>
+      <div class="lienzo" style="height:320px"><canvas id="mo-det" role="img" aria-label="Corriente del motor seleccionado"></canvas></div>
+    </div>
+
+    <div class="glosario">
+      <h3>¿Cómo decide la página el color?</h3>
+      <ul>
+        <li><b>Parado</b>: la corriente es igual o menor que la de marcha del motor (arco deslavado, sin aguja).</li>
+        <li><b>Arrancando</b>: los primeros segundos después de arrancar no se evalúan, porque la rampa de arranque pasa por la zona baja. Se cuenta con los Normal.</li>
+        <li><b>Peligro</b>: la corriente está arriba del umbral rojo o abajo del umbral bajo. <b>Observación</b>: arriba del amarillo.</li>
+        <li>Peligro y Observación solo se muestran si se <b>sostienen</b> el tiempo de retardo del motor: un pico corto no cambia el color.</li>
+        <li><b>Sin umbral</b>: el motor todavía está aprendiendo (por ejemplo, 2 de 28 días). Provisional = ya hay umbrales, pero aún se ajustan. Manual = puestos a mano.</li>
+        <li>En la gráfica, cada intervalo usa el <b>máximo</b> para lo alto y el <b>mínimo</b> (en marcha) para lo bajo. Lo gris es tiempo parado y los cortes de la línea son huecos sin datos.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ TIEMPOS MUERTOS (tiempos.js) -->
+<div id="tab-tiempos" role="tabpanel" aria-labelledby="pest-tiempos" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Tiempos muertos <button type="button" class="ayuda" data-man="tiempos" aria-label="Manual: tiempos muertos" title="¿Cómo funciona? (manual)">?</button></h2>
+        <p class="nota" id="tm-nota">Justificar los paros de la línea con el gafete.</p>
+      </div>
+      <div class="tm-dia">
+        <label class="nota" for="tm-fecha">Día de producción</label>
+        <input type="date" id="tm-fecha">
+        <button type="button" class="btn-sec" id="tm-hoy">Hoy</button>
+      </div>
+    </div>
+    <div class="aviso error-texto" id="tm-error" hidden></div>
+    <div class="tiles tiles-4" id="tm-tiles"></div>
+    <div class="tm-grid">
+      <div class="panel">
+        <div class="tm-scan" id="tm-scan">
+          <div class="ic" aria-hidden="true">▌▍▌▌▍▌▍▌</div>
+          <b id="tm-scan-t">Escanea tu gafete</b>
+          <div class="nota">Escanea el gafete: se valida solo. También se puede escribir el EID y dar Enter o «Validar».</div>
+          <div class="tm-eid-fila">
+            <input id="tm-eid" autocomplete="off" inputmode="numeric" maxlength="30" placeholder="EID" aria-label="EID del gafete">
+            <button type="button" class="tm-prim" id="tm-validar">Validar</button>
+          </div>
+          <div class="tm-msg" id="tm-msg" role="status" hidden></div>
+        </div>
+        <div id="tm-actual"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-cab"><div><h3 style="margin:0">Por motivo</h3><p class="nota" style="margin:2px 0 0" id="tm-mot-nota">Minutos del día</p></div></div>
+        <div id="tm-motivos"></div>
+      </div>
+    </div>
+    <div class="panel tm-tickets">
+        <div class="panel-cab"><div><h3 style="margin:0">Tickets</h3><p class="nota" style="margin:2px 0 0">Los del día de producción y el que esté abierto · no se corrigen ni se borran</p></div></div>
+        <div class="tabla-caja"><table class="tabla tm-tabla">
+          <thead><tr><th class="num">#</th><th>Estado</th><th>Inicio → fin</th><th class="num">Duración</th><th>Motivo · área</th><th>Abrió / cerró</th><th>Comentario → qué se hizo</th></tr></thead>
+          <tbody id="tm-filas"></tbody>
+        </table></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ COMPARATIVO -->
+<div id="tab-ubicacion" role="tabpanel" aria-labelledby="pest-ubicacion" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Ubicación de carritos</h2>
+        <p class="nota" id="ub-nota">Dónde está cada carrito ahora mismo · solo carritos ACTIVO con locación.</p>
+      </div>
+      <button type="button" class="btn-sec" id="ub-nombres-abrir" hidden title="Solo en esta compu: se guarda para todos">Nombres de locaciones…</button>
+    </div>
+
+    <!-- Nombres de locaciones: solo en la compu de la página -->
+    <div class="fijar ub-nombres" id="ub-nombres" hidden>
+      <div class="acc-cab"><strong>Nombres de locaciones</strong>
+        <span class="nota">Se guardan para todos. “De carga” solo pone la etiqueta en la tarjeta. Las locaciones de esta lista se muestran aunque estén vacías.</span></div>
+      <div class="tabla-caja" style="max-height:420px">
+        <table class="tabla ub-nt">
+          <thead><tr><th>Locación</th><th>Nombre</th><th class="c">De carga</th><th></th></tr></thead>
+          <tbody id="ub-nt-filas"></tbody>
+        </table>
+      </div>
+      <div class="acc-pie">
+        <button type="button" class="btn-sec" id="ub-nt-agregar">+ Agregar locación</button>
+        <span style="flex:1"></span>
+        <label id="ub-nt-clave-caja" hidden>Clave <input type="password" id="ub-nt-clave" autocomplete="off"></label>
+        <button type="button" class="btn" id="ub-nt-guardar">Guardar</button>
+        <button type="button" class="btn-sec" id="ub-nt-cerrar">Cerrar</button>
+      </div>
+      <span class="nota" id="ub-nt-msg" role="status"></span>
+    </div>
+
+    <div class="error-seccion" id="ub-error" hidden></div>
+
+    <div class="tiles">
+      <div class="tile"><span class="t-label">Carritos en la línea</span><span class="t-valor" id="ub-total">–</span><span class="t-sub" id="ub-total-sub"></span></div>
+      <div class="tile"><span class="t-label">Con material</span><span class="t-valor" id="ub-mat">–</span><span class="t-sub" id="ub-mat-sub"></span></div>
+      <div class="tile"><span class="t-label">Vacíos (PASS)</span><span class="t-valor" id="ub-pass">–</span><span class="t-sub">de paso, sin material</span></div>
+      <div class="tile"><span class="t-label">Sin job</span><span class="t-valor" id="ub-sinjob">–</span><span class="t-sub">sin dato de job</span></div>
+      <div class="tile" title="Cada job + item cargado en el turno, sin vacíos. Es el mismo conteo de la tabla de DJs del Tablero."><span class="t-label">DJs del turno</span><span class="t-valor" id="ub-djs">–</span><span class="t-sub" id="ub-djs-sub"></span></div>
+      <div class="tile"><span class="t-label">Última lectura</span><span class="t-valor" id="ub-ult">–</span><span class="t-sub" id="ub-ult-sub"></span></div>
+    </div>
+
+    <div class="ub-busca">
+      <div class="ub-in"><label for="ub-buscar-dj">DJ / orden</label><input id="ub-buscar-dj" type="search" placeholder="DJ, dibujo u orden de trabajo…" autocomplete="off"><span class="cnt" id="ub-cnt-dj"></span></div>
+      <div class="ub-in"><label for="ub-buscar-car">Carrito</label><input id="ub-buscar-car" type="search" inputmode="numeric" placeholder="Número de carrito…" autocomplete="off"><span class="cnt" id="ub-cnt-car"></span></div>
+      <label class="ub-chk"><input type="checkbox" id="ub-vacias" checked> Mostrar locaciones vacías</label>
+    </div>
+    <div class="ub-ley" aria-hidden="true">
+      <span><span class="chip mat">123</span> con material</span>
+      <span><span class="chip">123</span> PASS</span>
+      <span><span class="chip sinjob">123</span> sin job</span>
+      <span><span class="chip hit">123</span> coincide con la búsqueda</span>
+      <span class="nota">· clic en un carrito para ver su DJ, dibujo y piezas</span>
+    </div>
+
+    <div class="ub-grid" id="ub-grid"><div class="panel ub-vacio">Cargando…</div></div>
+  </section>
+</div>
+
+<!-- ============================================================ TENDENCIAS DE PRODUCCIÓN -->
+<div id="tab-tendencias" role="tabpanel" aria-labelledby="pest-tendencias" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Tendencias de producción · Paint Line</h2>
+        <p class="nota">¿Qué viene subiendo o bajando? Cada indicador de producción, día por día, contra su línea de tendencia. Los días sin datos no cuentan.</p>
+      </div>
+      <span class="nota" id="tp-datos" style="text-align:right"></span>
+    </div>
+
+    <div class="filtros te-filtros">
+      <div class="te-controles">
+        <div class="cm-btns te-dias" id="tp-dias" role="group" aria-label="Días">
+          <button type="button" class="btn-sec" data-dias="15">15 días</button>
+          <button type="button" class="btn-sec" data-dias="30">30 días</button>
+          <button type="button" class="btn-sec" data-dias="60">60 días</button>
+          <button type="button" class="btn-sec" data-dias="90">90 días</button>
+          <button type="button" class="btn-sec" data-dias="rango" title="Escoger el primer y el último día a analizar (máximo 92 días)">Rango</button>
+        </div>
+        <label class="te-desde-l" hidden>Desde <input type="date" class="te-desde" id="tp-desde"></label>
+        <label>Hasta <input type="date" class="te-hasta" id="tp-hasta"></label>
+        <span class="nota te-rango-msg" hidden></span>
+      </div>
+    </div>
+    <div class="error-seccion" id="tp-error" hidden></div>
+    <p class="nota" id="tp-filtros-nota" hidden></p>
+
+    <div class="te-res" id="tp-res"></div>
+
+    <div class="error-seccion" id="tp-grid-error" hidden></div>
+    <div class="te-grid" id="tp-grid"><div class="panel te-vacio">Cargando…</div></div>
+
+    <div class="panel te-det" id="tp-det" hidden>
+      <div class="panel-cab">
+        <div><h3 id="tp-det-tit">Detalle</h3><p class="nota" id="tp-det-sub"></p></div>
+        <span class="z z-sin" id="tp-det-estado"></span>
+      </div>
+      <p class="te-linea" id="tp-det-res"></p>
+      <div class="te-leyenda" id="tp-det-ley"></div>
+      <div class="lienzo"><canvas id="tp-det-graf" role="img" aria-label="Valor de cada día con su tendencia"></canvas></div>
+      <details><summary>Ver datos</summary>
+        <div class="tabla-caja"><table class="tabla" id="tp-det-tabla">
+          <thead><tr><th>Día</th><th class="num" id="tp-det-ucol">Valor</th><th class="num">Tendencia</th><th class="num">Diferencia</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </div>
+
+    <div class="glosario">
+      <h3>¿Cómo se lee?</h3>
+      <ul>
+        <li><b>Tendencia</b>: la recta que mejor pasa por los valores de los días con datos. «+1.5 min/día» = cada día con datos sube 1.5 min.</li>
+        <li><b>Ruido</b> (banda azul): cuánto se separan los días de la recta en un día normal (±1 desviación).</li>
+        <li><b>Señal ÷ ruido</b>: la pendiente dividida entre lo que podría salir solo por el sube y baja normal. Con <b>2× o más</b> la tendencia es real (~95 % de confianza); con menos sale <b>Estable</b>. Con menos de 7 días con datos sale <b>Pocos días</b>.</li>
+        <li><b>Atención</b> (rojo) o <b>mejora</b> (verde) dependen del indicador: que suba el ciclo es malo; que suban las piezas es bueno. El dwell y la corriente que baja no se califican.</li>
+        <li><b>Último día fuera de lo normal</b>: el último día se separó de la recta más de 3 veces el ruido. Vale la pena revisar qué pasó ese día.</li>
+        <li><b>Días que no cuentan</b>: con menos de 5 carritos o ciclos; en las estaciones, con menos de 60 min con la máquina encendida.</li>
+        <li>Cada indicador usa el mismo cálculo que su pestaña (Tablero, Ciclos largos, Estaciones) y el mismo día: calendario para los carritos, de producción (07:00 a 07:00) para las estaciones.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ TENDENCIAS DE MANTENIMIENTO -->
+<div id="tab-tendmaq" role="tabpanel" aria-labelledby="pest-tendmaq" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Tendencias de mantenimiento · Paint Line <button type="button" class="ayuda" data-man="tendencia" aria-label="Manual: tendencia y señal ÷ ruido" title="¿Cómo se calcula? (manual)">?</button></h2>
+        <p class="nota">¿Qué viene subiendo o bajando en la máquina y en los motores? Cada indicador, día por día, contra su línea de tendencia, y en cuántos días llegaría cada motor a sus umbrales.</p>
+      </div>
+      <span class="nota" id="tm-datos" style="text-align:right"></span>
+    </div>
+
+    <div class="filtros te-filtros">
+      <div class="te-controles">
+        <div class="cm-btns te-dias" id="tm-dias" role="group" aria-label="Días">
+          <button type="button" class="btn-sec" data-dias="15">15 días</button>
+          <button type="button" class="btn-sec" data-dias="30">30 días</button>
+          <button type="button" class="btn-sec" data-dias="60">60 días</button>
+          <button type="button" class="btn-sec" data-dias="90">90 días</button>
+          <button type="button" class="btn-sec" data-dias="rango" title="Escoger el primer y el último día a analizar (máximo 92 días)">Rango</button>
+        </div>
+        <label class="te-desde-l" hidden>Desde <input type="date" class="te-desde" id="tm-desde"></label>
+        <label>Hasta <input type="date" class="te-hasta" id="tm-hasta"></label>
+        <span class="nota te-rango-msg" hidden></span>
+      </div>
+    </div>
+    <div class="error-seccion" id="tm-error" hidden></div>
+    <p class="nota" id="tm-filtros-nota" hidden></p>
+
+    <!-- VISTA SIMPLE (simple.js): la que se ve siempre. Reacomoda los paneles de abajo; no cambia ningún cálculo. -->
+    <div class="ts" id="ts">
+      <div class="ts-barra">
+        <button type="button" class="btn-sec" id="ts-bit-btn" aria-expanded="false">Bitácora</button>
+        <button type="button" class="btn" id="ts-nuevo" hidden>+ Registrar cambio</button>
+      </div>
+      <div class="ts-aviso" id="ts-aviso" role="status"></div>
+      <div class="ts-linea" id="ts-linea"></div>
+      <div class="panel ts-motivos" id="ts-motivos" hidden>
+        <div class="panel-cab"><div><h3>¿Por qué se interviene? <button type="button" class="ayuda" data-man="planear" aria-label="Manual: planear y clasificar intervenciones" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Intervenciones por mes según su motivo (las de varios trabajos cuentan una vez). Si el correctivo baja con los meses, el plan va adelante de las fallas.</p></div></div>
+        <div class="ts-mot-dos"><div class="lienzo ts-mot-lienzo"><canvas id="ts-mot-g" role="img" aria-label="Intervenciones por mes según su motivo"></canvas></div>
+          <div class="tabla-caja"><table class="tabla"><thead><tr><th>Mes</th><th class="num">Intervenciones</th><th class="num">Correctivo</th><th class="num">Por condición</th><th class="num">Sin clasificar</th></tr></thead><tbody id="ts-mot-tb"></tbody></table></div></div>
+        <div class="te-leyenda" id="ts-mot-ley"></div>
+      </div>
+      <div class="ts-bit" id="ts-bit" hidden></div>
+      <div class="panel ts-panel">
+        <div class="panel-cab"><div><h3>Motores: ¿cuál necesita atención y cuándo? <button type="button" class="ayuda" data-man="prediccion" aria-label="Manual: predicción a amarillo y rojo" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Del más urgente al menos urgente. Da clic en un motor para ver su ficha abajo.</p></div></div>
+        <div class="pr-scroll">
+          <table class="tabla ts-t">
+            <thead><tr><th>Motor</th><th class="num">Hoy<span class="pv-sub">promedio en marcha</span></th><th>En el periodo</th><th>¿Cómo va la corriente?</th>
+              <th>Llega a amarillo</th><th>Llega a rojo</th><th>Variabilidad<span class="pv-sub">últimos días</span></th><th>Próximo mantenimiento<span class="pv-sub">horas en marcha desde el último</span></th></tr></thead>
+            <tbody id="ts-tb"><tr><td colspan="8" class="vacio">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="nota ts-ley"><span class="ts-sem r"></span>ya en rojo o llega a rojo en 30 días o menos · <span class="ts-sem a"></span>ya en amarillo, llega a un umbral en 90 días o menos, o la corriente sube de verdad · <span class="ts-sem v"></span>sin tendencia en contra · <span class="ts-sem g"></span>recién intervenido o pocos días.
+          «Sube» / «Baja» = tendencia real (~95 %); «Estable» = no se distingue del sube y baja normal. La guía completa está en el botón «?».</p>
+      </div>
+
+      <div class="panel ts-hm" id="ts-hm">
+        <div class="panel-cab"><div><h3>Mantenimiento por horas de marcha <button type="button" class="ayuda" data-man="horas" aria-label="Manual: mantenimiento por horas de marcha" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Horas que ha trabajado cada motor desde el último cambio de cada tipo (bitácora), contra su intervalo. Un cambio de «toda la línea» cuenta para todos los motores.</p></div>
+          <button type="button" class="btn-sec" id="ts-iv-btn">Intervalos…</button></div>
+        <p class="nota" id="ts-hm-nota"></p>
+        <div class="pr-scroll"><table class="tabla ts-hm-t"><thead id="ts-hm-th"></thead><tbody id="ts-hm-tb"></tbody></table></div>
+        <p class="nota ts-ley">Barra = horas en marcha desde el día siguiente al último cambio ÷ intervalo (la raya es el 100 %). Rojo = ya pasó su intervalo · ámbar = le falta menos del 10 %. «Sin registro» = ese tipo nunca se ha registrado para el motor. La fecha estimada usa las horas por día de las últimas 4 semanas.</p>
+      </div>
+      <dialog class="bi-dlg ts-iv-dlg" id="ts-iv-dlg">
+        <form method="dialog" id="ts-iv-form" novalidate>
+          <h3>Intervalos de mantenimiento por horas de marcha</h3>
+          <p class="nota">Cada cuántas horas en marcha toca cada tipo de cambio. Vacío = ese tipo no lleva intervalo (solo se anota). Aplica a todos los motores. «Observado» = promedio de horas entre cambios del mismo tipo en la bitácora.</p>
+          <div class="ts-iv-caja"><table class="tabla"><thead><tr><th>Tipo de cambio</th><th class="num">Intervalo (h)</th><th class="num">Observado en la bitácora</th></tr></thead><tbody id="ts-iv-tb"></tbody></table></div>
+          <p class="nota" id="ts-iv-solo" hidden>Para cambiar los intervalos, abre la página en la compu donde está instalada (http://localhost:8080).</p>
+          <label id="ts-iv-clave-l" hidden>Clave *<input type="password" id="ts-iv-clave" autocomplete="off"></label>
+          <div class="error-seccion" id="ts-iv-error" hidden></div>
+          <div class="bi-botones"><button type="button" class="btn-sec" id="ts-iv-cancelar">Cerrar</button><button type="submit" class="btn" id="ts-iv-guardar">Guardar</button></div>
+        </form>
+      </dialog>
+
+      <dialog class="bi-dlg ts-iv-dlg" id="ts-pl-dlg">
+        <form method="dialog" id="ts-pl-form" novalidate>
+          <h3>Señales y preparación</h3>
+          <p class="nota">Para cada tipo de trabajo: qué señal del motor dice que ya toca y cuántos días se necesitan para prepararlo (piezas y paro). Aplica a todos los motores.</p>
+          <div class="ts-iv-caja"><table class="tabla"><thead><tr><th>Tipo de trabajo</th><th>Señal</th><th class="num">Preparación (días)</th></tr></thead><tbody id="ts-pl-dtb"></tbody></table></div>
+          <p class="nota">Señales: <b>amarillo</b> = la corriente llega a amarillo · <b>variabilidad</b> = regresa al nivel que tenía antes del último cambio de ese tipo · <b>ritmo</b> = el ritmo de subida regresa al de antes (solo avisa, no da fecha) · <b>ninguna</b> = solo por horas.</p>
+          <p class="nota" id="ts-pl-solo" hidden>Para cambiarlos, abre la página en la compu donde está instalada (http://localhost:8080).</p>
+          <label id="ts-pl-clave-l" hidden>Clave *<input type="password" id="ts-pl-clave" autocomplete="off"></label>
+          <div class="error-seccion" id="ts-pl-error" hidden></div>
+          <div class="bi-botones"><button type="button" class="btn-sec" id="ts-pl-cancelar">Cerrar</button><button type="submit" class="btn" id="ts-pl-guardar">Guardar</button></div>
+        </form>
+      </dialog>
+
+      <div class="panel ts-ficha" id="ts-ficha" hidden>
+        <div class="panel-cab"><div><h3 id="ts-f-tit">Motor</h3><p class="nota" id="ts-f-sub"></p></div><span class="z z-sin" id="ts-f-est"></span></div>
+        <div class="ts-kpis" id="ts-kpis"></div>
+        <nav class="ts-tabs" id="ts-tabs" role="tablist" aria-label="Ficha del motor">
+          <button type="button" role="tab" data-f="corr">Corriente y predicción</button>
+          <button type="button" role="tab" data-f="picos">Picos y variabilidad</button>
+          <button type="button" role="tab" data-f="camb">Cambios</button>
+          <button type="button" role="tab" data-f="plan" hidden>Planear</button>
+        </nav>
+        <div class="ts-pane" id="ts-p-corr">
+          <div class="ts-ctl" id="ts-ctl">
+            <b>Calcular la tendencia con:</b>
+            <div class="cm-btns ts-modo" role="group" aria-label="Tendencia">
+              <button type="button" class="btn-sec" data-desde="0">Todo el periodo (oficial)</button>
+              <button type="button" class="btn-sec" data-desde="1">Desde un cambio</button>
+            </div>
+            <select id="ts-cambio" aria-label="Cambio de la bitácora"></select>
+            <span class="nota" id="ts-ctl-nota"></span>
+          </div>
+          <div id="ts-det-caja"></div>
+          <div class="ts-comp" id="ts-comp" hidden>
+            <div><h4>Antes y desde el cambio</h4>
+              <div class="tabla-caja"><table class="tabla"><thead><tr><th></th><th class="num">Antes<span class="pv-sub" id="ts-c-na"></span></th><th class="num">Desde el cambio<span class="pv-sub" id="ts-c-nd"></span></th></tr></thead><tbody id="ts-c-tb"></tbody></table></div></div>
+            <div><h4>Lectura</h4><div class="ef-lect" id="ts-c-lect"></div>
+              <p class="nota">Vista para analizar: no cambia la predicción oficial, la bitácora ni el reporte (en Reportes se puede agregar «Tendencia desde un cambio»).</p></div>
+          </div>
+        </div>
+        <div class="ts-pane" id="ts-p-picos" hidden><p class="nota" id="ts-picos-nota"></p><div id="ts-picos-caja"></div></div>
+        <div class="ts-pane" id="ts-p-plan" hidden>
+          <div class="panel-cab"><div><h4>Planear la próxima intervención <button type="button" class="ayuda" data-man="planear" aria-label="Manual: planear la próxima intervención" title="¿Cómo se calcula? (manual)">?</button></h4>
+            <p class="nota">Por cada trabajo: cuándo toca según la condición del motor, según su intervalo y según lo que ha durado antes. El sugerido es el más temprano; «empieza a planear» le resta el tiempo de preparación (piezas y paro).</p></div>
+            <button type="button" class="btn-sec" id="ts-pl-btn">Señales y preparación…</button></div>
+          <p class="nota" id="ts-pl-nota"></p>
+          <div class="pr-scroll"><table class="tabla ts-pl-t"><thead><tr><th>Trabajo</th><th>Señal</th><th>Por condición<span class="pv-sub">con la tendencia desde el último cambio</span></th><th>Por horas<span class="pv-sub">intervalo</span></th><th>Observado<span class="pv-sub">horas entre cambios</span></th><th>Sugerido</th><th>Empieza a planear<span class="pv-sub">preparación</span></th></tr></thead><tbody id="ts-pl-tb"></tbody></table></div>
+          <div class="ts-pl-det" id="ts-pl-det" hidden>
+            <h4 id="ts-pl-gtit"></h4>
+            <div class="lienzo ts-pl-lienzo"><canvas id="ts-pl-g" role="img" aria-label="Señal del trabajo escogido desde su último cambio y su proyección"></canvas></div>
+            <div class="te-leyenda" id="ts-pl-ley"></div>
+            <p class="nota" id="ts-pl-como"></p>
+          </div>
+          <p class="nota ts-ley">Las fechas por condición son una extrapolación de la recta: con pocos días después del cambio el rango es ancho; se recalculan solas cada día. Con 3 cambios o más del mismo tipo, «observado» usa el mínimo para que no se pase ninguno.</p>
+        </div>
+        <div class="ts-pane" id="ts-p-camb" hidden>
+          <div class="tabla-caja"><table class="tabla ts-camb"><thead id="ts-camb-th"><tr><th>Fecha</th><th>Tipo</th><th>Qué se hizo</th><th>Quién</th><th>Tendencia</th><th>Efecto (corriente)</th><th></th></tr></thead><tbody id="ts-camb-tb"></tbody></table></div>
+          <p class="ts-firma" id="ts-firma" hidden></p>
+          <div id="ts-efecto-caja"></div>
+        </div>
+      </div>
+      <p class="ts-cola"><span class="nota">Vista simple. La de antes sigue disponible por un tiempo:</span> <button type="button" class="btn-link" id="ts-completa">Vista completa (la de antes) ›</button></p>
+    </div>
+    <p class="ts-volver" id="ts-volver" hidden><button type="button" class="btn-sec" id="ts-simple">‹ Volver a la vista simple</button> <span class="nota">Vista completa: así se veía la página antes.</span></p>
+
+    <div class="te-res" id="tm-res"></div>
+
+    <div class="error-seccion" id="tm-grid-error" hidden></div>
+    <div class="te-grid" id="tm-grid"><div class="panel te-vacio">Cargando…</div></div>
+
+    <div class="panel pr-panel" id="tm-pred" hidden>
+      <div class="panel-cab"><div><h3>Motores: ¿en cuántos días llega a amarillo y a rojo? <button type="button" class="ayuda" data-man="prediccion" aria-label="Manual: predicción a amarillo y rojo" title="¿Cómo se calcula? (manual)">?</button></h3>
+        <p class="nota" id="tm-pred-sub">Con la misma tendencia de la corriente de cada motor (promedio en marcha de cada día)</p></div></div>
+      <div class="pr-res" id="tm-pred-res"></div>
+      <div class="pr-scroll">
+        <table class="tabla pr-t">
+          <thead><tr><th>Motor</th><th class="num">Último día</th><th>Tendencia</th><th>Llega a amarillo</th><th>Llega a rojo</th><th>Señal ÷ ruido</th></tr></thead>
+          <tbody id="tm-pred-tb"></tbody>
+        </table>
+      </div>
+      <p class="nota" style="margin:6px 0 0">Da clic en un motor para ver su gráfica con la predicción.</p>
+    </div>
+
+    <div class="panel bi-panel" id="tm-bit">
+      <div class="panel-cab">
+        <div><h3>Bitácora de cambios a los motores <button type="button" class="ayuda" data-man="efecto" aria-label="Manual: efecto de los cambios" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Cadena nueva, baleros, lubricación… Si el cambio <b>reinicia la tendencia</b>, la recta de ese motor empieza el día siguiente al cambio (lo de antes se ve en gris). Los registros no se borran: se anulan.</p></div>
+        <div class="bi-ctl">
+          <label class="bi-filtro">Motor <select id="bi-filtro"><option value="">Todos</option></select></label>
+          <a class="btn-sec" id="bi-excel" href="/api/excel/bitacora">Descargar Excel</a>
+          <button type="button" class="btn" id="bi-nuevo" hidden>+ Registrar cambio</button>
+        </div>
+      </div>
+      <div class="error-seccion" id="bi-error" hidden></div>
+      <p class="nota" id="bi-solo-local" hidden>Para registrar o anular un cambio, abre la página en la compu donde está instalada (http://localhost:8080).</p>
+      <div class="pr-scroll">
+        <table class="tabla bi-t">
+          <thead><tr><th>Fecha del cambio</th><th>Motor(es)</th><th>Tipo</th><th>Qué se hizo</th><th>Quién</th><th>Orden</th><th>Tendencia</th><th class="num">Corriente antes → después</th><th>Efecto (corriente)</th><th></th></tr></thead>
+          <tbody id="bi-tb"><tr><td colspan="10" class="nota">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <dialog class="bi-dlg" id="bi-dlg">
+      <form method="dialog" id="bi-form" novalidate>
+        <h3 id="bi-dlg-tit">Registrar un cambio a los motores</h3>
+        <p class="nota" id="bi-dlg-nota">Lo que tiene * es obligatorio.</p>
+        <div class="bi-grid">
+          <label>Fecha y hora del cambio *<input type="datetime-local" id="bi-fecha" required></label>
+          <label id="bi-tipo-l">Tipo de cambio *<select id="bi-tipo" required></select></label>
+        </div>
+        <fieldset class="bi-plan" id="bi-motivo" hidden><legend>¿Por qué se hizo? *</legend>
+          <label><input type="radio" name="bi-mot" value="preventivo"> Preventivo <span class="nota">(tocaba por tiempo u horas)</span></label>
+          <label><input type="radio" name="bi-mot" value="condicion"> Por condición <span class="nota">(lo pidió una señal: corriente, variabilidad, ruido…)</span></label>
+          <label><input type="radio" name="bi-mot" value="correctivo"> Correctivo <span class="nota">(después de una falla)</span></label>
+          <label><input type="radio" name="bi-mot" value="mejora"> Mejora <span class="nota">(cambio de diseño o de pieza)</span></label>
+        </fieldset>
+        <fieldset class="bi-plan" id="bi-trabajos" hidden><legend>Trabajos que se hicieron * (uno o varios: todo lo del mismo paro)</legend>
+          <div id="bi-lista-tipos"></div>
+          <p class="nota" id="bi-trab-nota"></p>
+        </fieldset>
+        <fieldset class="bi-motores"><legend>Motor(es) *</legend>
+          <label class="bi-linea"><input type="checkbox" id="bi-todos"> Toda la línea (por ejemplo, cadena nueva)</label>
+          <div id="bi-lista-mot"></div>
+        </fieldset>
+        <fieldset class="bi-reinicia"><legend>¿Reinicia la tendencia? *</legend>
+          <label><input type="radio" name="bi-rei" value="si"> Sí — la predicción empieza de nuevo después de este cambio</label>
+          <label><input type="radio" name="bi-rei" value="no"> No — la predicción sigue igual (queda anotado)</label>
+          <p class="nota" id="bi-rei-nota"></p>
+        </fieldset>
+        <label>Qué se hizo *<textarea id="bi-desc" rows="3" maxlength="200" placeholder="Ej. Cambio de baleros del lado tensor; se revisó la alineación"></textarea></label>
+        <div class="bi-grid">
+          <label>Quién lo hizo *<input type="text" id="bi-quien" maxlength="60" placeholder="Nombre del técnico"></label>
+          <label>Orden de trabajo / folio<input type="text" id="bi-orden" maxlength="30" placeholder="Opcional"></label>
+        </div>
+        <label id="bi-clave-l" hidden>Clave *<input type="password" id="bi-clave" autocomplete="off"></label>
+        <div class="error-seccion" id="bi-form-error" hidden></div>
+        <div class="bi-botones"><button type="button" class="btn-sec" id="bi-cancelar">Cancelar</button><button type="submit" class="btn" id="bi-guardar">Guardar cambio</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="bi-dlg" id="bi-anular">
+      <form method="dialog" id="bi-anular-form" novalidate>
+        <h3>Anular registro</h3>
+        <p class="nota" id="bi-anular-que"></p>
+        <label>¿Por qué se anula? *<input type="text" id="bi-motivo" maxlength="120" placeholder="Ej. Se capturó en el motor equivocado"></label>
+        <label id="bi-clave2-l" hidden>Clave *<input type="password" id="bi-clave2" autocomplete="off"></label>
+        <div class="error-seccion" id="bi-anular-error" hidden></div>
+        <div class="bi-botones"><button type="button" class="btn-sec" id="bi-anular-cancelar">Cancelar</button><button type="submit" class="btn" id="bi-anular-ok">Anular</button></div>
+      </form>
+    </dialog>
+
+    <div class="te-sub" id="tm-mot-cab" hidden><h3>Corriente de motores <button type="button" class="ayuda" data-man="datos" aria-label="Manual: los datos de la corriente" title="¿Cómo se calcula? (manual)">?</button></h3>
+      <span class="nota">Promedio en marcha de cada día. Una corriente que sube poco a poco puede ser desgaste, falta de lubricación o más carga.</span></div>
+    <div class="te-grid te-motores" id="tm-mot-grid"></div>
+
+    <div class="panel te-det" id="tm-det" hidden>
+      <div class="panel-cab">
+        <div><h3 id="tm-det-tit">Detalle</h3><p class="nota" id="tm-det-sub"></p></div>
+        <span class="z z-sin" id="tm-det-estado"></span>
+      </div>
+      <p class="te-linea" id="tm-det-res"></p>
+      <div class="te-leyenda" id="tm-det-ley"></div>
+      <div class="lienzo"><canvas id="tm-det-graf" role="img" aria-label="Valor de cada día con su tendencia"></canvas></div>
+      <details><summary>Ver datos</summary>
+        <div class="tabla-caja"><table class="tabla" id="tm-det-tabla">
+          <thead><tr><th>Día</th><th class="num" id="tm-det-ucol">Valor</th><th class="num">Tendencia</th><th class="num">Diferencia</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </div>
+
+    <div class="panel pv-panel" id="tm-picos">
+      <div class="panel-cab">
+        <div><h3>Picos y variabilidad de los motores <button type="button" class="ayuda" data-man="picos" aria-label="Manual: picos y variabilidad" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Lo que el promedio del día no deja ver: qué tan pareja corre la corriente, sus picos y los arranques. Lecturas de cada segundo, solo en marcha. La predicción de arriba no cambia.</p></div>
+        <span class="nota" id="pv-estado"></span>
+      </div>
+      <div class="error-seccion" id="pv-error" hidden></div>
+      <div class="te-res pv-tiles" id="pv-tiles"></div>
+      <div class="pr-scroll">
+        <table class="tabla pv-t">
+          <thead><tr><th rowspan="2">Motor</th><th rowspan="2" class="num">Variabilidad<span class="pv-sub">desv. en marcha · últimos 7 días</span></th><th rowspan="2">Tendencia de la variabilidad</th>
+            <th colspan="3" class="pv-grupo pv-g1">En marcha</th><th colspan="3" class="pv-grupo pv-g1">Arranques</th>
+            <th rowspan="2" class="num pv-g1">Min. arriba<span class="pv-sub">del amarillo</span></th><th rowspan="2" class="num">Arranques<span class="pv-sub">por hora en marcha</span></th><th rowspan="2">Eventos</th><th rowspan="2">¿Avisó antes que el promedio?</th></tr>
+            <tr><th class="num pv-g1">Pico típico<span class="pv-sub">P99 · 7 días</span></th><th class="num">Picos por hora<span class="pv-sub">≥ 1.4 × prom. · 7 días</span></th><th class="num">Pico más alto<span class="pv-sub">máximo</span></th>
+            <th class="num pv-g1">Pico típico<span class="pv-sub">mediana · 7 días</span></th><th class="num">Fuertes<span class="pv-sub">≥ 1.8 × prom.</span></th><th class="num">Pico más alto<span class="pv-sub">máximo · × prom.</span></th></tr></thead>
+          <tbody id="pv-tb"><tr><td colspan="13" class="vacio">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="nota" style="margin:6px 0 0">Da clic en un motor para ver sus gráficas. <b>Pico típico (P99)</b> = el valor que la corriente solo supera el 1 % del tiempo en marcha: no lo mueve una sola lectura, por eso es el que se usa para ver si los picos vienen subiendo. <b>Picos por hora</b> = veces que pasa de 1.4 × el promedio del día ÷ horas en marcha. <b>Evento</b> = día con minutos arriba del amarillo, un pico en marcha ≥ 1.4 × el promedio del día o un arranque ≥ 1.8 × el promedio. <b>¿Avisó antes?</b> = el pico o la variabilidad salieron de su rango normal (promedio + 3 desviaciones de la primera semana) antes que el promedio.</p>
+      <div class="pv-det" id="pv-det" hidden>
+        <div class="panel-cab"><div><h3 id="pv-det-tit">Motor</h3><p class="nota" id="pv-det-sub"></p></div></div>
+        <div class="pv-dos pv-tres">
+          <div class="pv-carta"><h4>Variabilidad por día</h4>
+            <div class="g-veredicto" id="pv-v-var"></div>
+            <div class="lienzo pv-lienzo"><canvas id="pv-g-var" role="img" aria-label="Variabilidad por día"></canvas></div>
+            <p class="g-busca"><b>Cómo leerla:</b> azul = qué tanto sube y baja la corriente en marcha cada día · punteada = su tendencia.
+              <b>Qué buscar:</b> la punteada subiendo = la corriente corre cada vez menos pareja (punto duro en la cadena, balero, alineación); muchas veces avisa antes que el promedio. Un día suelto alto es un evento: míralo en «Días con eventos».</p></div>
+          <div class="pv-carta"><h4>Picos en marcha por día</h4>
+            <div class="g-veredicto" id="pv-v-pic"></div>
+            <div class="lienzo pv-lienzo"><canvas id="pv-g-pic" role="img" aria-label="Picos en marcha por día"></canvas></div>
+            <h5 class="pv-mini-tit">Picos por hora en marcha</h5>
+            <div class="lienzo pv-mini"><canvas id="pv-g-pich" role="img" aria-label="Picos por hora en marcha"></canvas></div>
+            <p class="g-busca"><b>Cómo leerla:</b> azul = pico típico (P99) · punteada = su tendencia · ✕ = el pico más alto del día, <b>roja</b> si pasó del amarillo o de 1.4 × el promedio · barras = cuántas veces por hora pasó de 1.4 × el promedio.
+              <b>Qué buscar:</b> la azul subiendo semanas seguidas o las barras creciendo = desgaste (cadena, lubricación, baleros). ✕ rojas sueltas con la azul plana = golpes aislados (atorón, carga): revisa qué pasó ese día.</p></div>
+          <div class="pv-carta"><h4>Arranques por día</h4>
+            <div class="g-veredicto" id="pv-v-arr"></div>
+            <div class="lienzo pv-lienzo"><canvas id="pv-g-arr" role="img" aria-label="Picos de arranque por día"></canvas></div>
+            <h5 class="pv-mini-tit">Arranques fuertes (% de los arranques del día)</h5>
+            <div class="lienzo pv-mini"><canvas id="pv-g-arrf" role="img" aria-label="Arranques fuertes por día"></canvas></div>
+            <p class="g-busca"><b>Cómo leerla:</b> azul = pico típico de arranque (mediana de los arranques del día) · punteada = su tendencia · ✕ = el arranque más alto, <b>roja</b> si llegó a 1.8 × el promedio · barras = % de arranques que llegaron a ese límite.
+              <b>Qué buscar:</b> la azul subiendo o las barras creciendo = cada vez cuesta más arrancar (cadena frenada o con carga, tensión, rampa del variador). Un día suelto alto = un arranque con carga, no es tendencia.</p></div>
+        </div>
+        <p class="nota">Pica ⤢ en cualquier gráfica para verla más grande.</p>
+        <h4>Días con eventos</h4>
+        <div class="tabla-caja"><table class="tabla"><thead><tr><th>Día</th><th class="num">Promedio</th><th class="num">Pico en marcha</th><th class="num">Pico de arranque</th><th class="num">Min. arriba del amarillo</th><th>Qué pasó</th></tr></thead><tbody id="pv-ev"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="panel ef-panel" id="tm-efecto">
+      <div class="panel-cab">
+        <div><h3><span id="ef-tit">¿El cambio tuvo efecto?</span> <button type="button" class="ayuda" data-man="efecto" aria-label="Manual: efecto de los cambios" title="¿Cómo se calcula? (manual)">?</button></h3>
+          <p class="nota">Escoge un cambio de la bitácora: se ven hasta 14 días antes y 14 después, alineados en el día del cambio (ese día no cuenta). Reinicie o no la tendencia, aquí siempre sale.</p></div>
+        <label class="bi-filtro">Motor <select id="ef-motor"></select></label>
+      </div>
+      <p class="nota ef-vacio" id="ef-vacio">Cargando…</p>
+      <div id="ef-cuerpo" hidden>
+        <div class="ef-sel" id="ef-sel"></div>
+        <div class="ef-tri">
+          <div><h4 id="ef-n0">Corriente</h4><div class="lienzo ef-lienzo"><canvas id="ef-g0"></canvas></div></div>
+          <div><h4 id="ef-n1">Variabilidad</h4><div class="lienzo ef-lienzo"><canvas id="ef-g1"></canvas></div></div>
+          <div><h4 id="ef-n2">Pico en marcha</h4><div class="lienzo ef-lienzo"><canvas id="ef-g2"></canvas></div></div>
+        </div>
+        <div class="ef-dos">
+          <div><div class="tabla-caja"><table class="tabla"><thead><tr><th>Medida</th><th class="num">Antes<span class="pv-sub" id="ef-na"></span></th><th class="num">Después<span class="pv-sub" id="ef-nd"></span></th>
+            <th class="num">Cambio</th><th class="num">Salto en la recta<span class="pv-sub">quitando la tendencia</span></th><th>Resultado</th><th>Ritmo<span class="pv-sub">qué tan rápido sube, por semana: antes → después</span></th></tr></thead><tbody id="ef-tb"></tbody></table></div></div>
+          <div><div class="ef-lect" id="ef-lect"></div>
+            <p class="nota">«Tuvo efecto» = el salto es real (p &lt; 0.05) y va en la misma dirección que el promedio · «Se debe a la tendencia» = solo cambió el promedio · «Preliminar» = menos de 7 días después · «Ritmo» = si cambió qué tan rápido sube (necesita 5 días después; no cambia el resultado). Gris = antes, azul = después.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glosario" id="tm-glos">
+      <h3>¿Cómo se lee?</h3>
+      <ul>
+        <li><b>Tendencia</b>: la recta que mejor pasa por los valores de los días con datos. «+1.5 min/día» = cada día con datos sube 1.5 min.</li>
+        <li><b>Ruido</b> (banda azul): cuánto se separan los días de la recta en un día normal (±1 desviación).</li>
+        <li><b>Señal ÷ ruido</b>: la pendiente dividida entre lo que podría salir solo por el sube y baja normal. Con <b>2× o más</b> la tendencia es real (~95 % de confianza); con menos sale <b>Estable</b>. Con menos de 7 días con datos sale <b>Pocos días</b>.</li>
+        <li><b>Atención</b> (rojo) o <b>mejora</b> (verde) dependen del indicador: que suba el ciclo es malo; que suban las piezas es bueno. El dwell y la corriente que baja no se califican.</li>
+        <li><b>Último día fuera de lo normal</b>: el último día se separó de la recta más de 3 veces el ruido. Vale la pena revisar qué pasó ese día.</li>
+        <li><b>Días a amarillo / rojo</b>: lo que le falta a la tendencia (en el último día) para llegar al umbral ÷ lo que sube por día de trabajo; se pasa a días de calendario con los días que trabajó la línea. Solo se calcula si la subida es real (señal ÷ ruido de 2× o más). El rango «entre X y Y días» usa la pendiente ± 2 veces su error.</li>
+        <li>Si la corriente <b>baja</b> de forma real, se dice en cuántos días llegaría al <b>umbral bajo</b> (en los velocímetros también es peligro). Más de 365 días = «más de 1 año».</li>
+        <li><b>Días que no cuentan</b>: en telemetría, con menos de 60 min disponibles (línea apagada); en motores, con menos de 3 h en marcha. En motores, un día que se separa de la recta más de 3 ruidos se deja fuera de la recta (se dice cuál).</li>
+        <li><b>Bitácora</b>: si a un motor se le hizo un cambio que reinicia la tendencia, la recta usa solo los días después del cambio (necesita 7). Antes de eso sale «Recién intervenido».</li>
+        <li>Cada indicador usa el mismo cálculo que su pestaña (Paros, Motores) y el día de producción (07:00 a 07:00). Es un pronóstico con la tendencia de ahora: si cambia la carga o se le da mantenimiento al motor, la fecha cambia.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div id="tab-comparativo" role="tabpanel" aria-labelledby="pest-comparativo" hidden>
+  <section class="bloque">
+    <div class="bloque-cab">
+      <div>
+        <h2>Comparativo</h2>
+        <p class="nota" id="cmp-nota">Últimos días contra los mismos días anteriores · días calendario (00:00 a 24:00)</p>
+      </div>
+    </div>
+
+    <form class="filtros" id="cmp-filtros">
+      <label>Días a comparar
+        <select id="cmp-dias">
+          <option value="7">7 días</option>
+          <option value="15" selected>15 días</option>
+          <option value="30">30 días</option>
+        </select>
+      </label>
+      <label>Hasta (incluido) <input type="date" id="cmp-hasta" required></label>
+      <label>Costo por hora ($) <input type="number" id="cmp-costo" min="0" step="0.01" required></label>
+      <button type="submit" class="btn">Comparar</button>
+      <button type="button" class="btn-sec" id="cmp-hoy">Hasta hoy</button>
+      <button type="button" class="btn-sec" id="cmp-ayer" title="Compara solo días completos">Hasta ayer</button>
+      <button type="button" class="btn-sec" id="cmp-excel">Descargar Excel</button>
+      <span class="nota costo-nota" id="cmp-periodos"></span>
+    </form>
+
+    <div class="tiles tiles-7" id="cmp-tiles"></div>
+
+    <div class="panel">
+      <div class="panel-cab">
+        <div>
+          <h3>Indicadores</h3>
+          <p class="nota">▲▼ indica si el cambio es mejor o peor; “–” si no se califica</p>
+        </div>
+      </div>
+      <div class="tabla-caja alta">
+        <table class="tabla" id="cmp-tabla">
+          <thead><tr><th>Indicador</th><th class="num" id="cmp-th-ant">Anterior</th><th class="num" id="cmp-th-act">Actual</th><th class="num">Cambio</th><th class="num">Cambio %</th><th>Resultado</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="graficas">
+      <figure class="panel grafica ancha">
+        <figcaption><h3>Piezas por día</h3><p class="nota">Día 1 = primer día de cada periodo</p></figcaption>
+        <div class="lienzo"><canvas id="gc-dias" role="img" aria-label="Piezas por día, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-dias"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Costo por pieza, por hora del día</h3><p class="nota">Según la hora de descarga</p></figcaption>
+        <div class="lienzo"><canvas id="gc-costo" role="img" aria-label="Costo por pieza por hora, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-costo"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Carritos vacíos (PASS) por hora del día</h3><p class="nota">Promedio por día, según la hora de carga</p></figcaption>
+        <div class="lienzo"><canvas id="gc-vacios" role="img" aria-label="Vacíos por hora, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-vacios"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Carritos sin job por hora del día</h3><p class="nota">Promedio por día, según la hora de carga · job vacío o NULL</p></figcaption>
+        <div class="lienzo"><canvas id="gc-sinjob" role="img" aria-label="Sin job por hora, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-sinjob"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Minutos en falla por día</h3><p class="nota">Día 1 = primer día de cada periodo · días de producción (07:00 a 07:00) · telemetría</p></figcaption>
+        <div class="lienzo"><canvas id="gc-falla" role="img" aria-label="Minutos en falla por día, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-falla"></table></div></details>
+      </figure>
+      <figure class="panel grafica">
+        <figcaption><h3>Disponibilidad por día</h3><p class="nota">Operando / (24 h − apagado − sin dato) · los días apagados no tienen valor</p></figcaption>
+        <div class="lienzo"><canvas id="gc-disp" role="img" aria-label="Disponibilidad por día, anterior contra actual"></canvas></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="tc-disp"></table></div></details>
+      </figure>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- Máquinas de focos (Groover 1, ...): se llena con focos.js -->
+<div id="vista-focos" class="vista-focos">
+  <nav class="pestanas" role="tablist" aria-label="Secciones de la máquina">
+    <span class="grupo">Máquina</span>
+    <button type="button" role="tab" aria-selected="true" id="fo-pest">Estados</button>
+  </nav>
+  <div class="tele-barra" role="status">
+    <span class="pill gris" id="fo-colector"><span class="d"></span><span>Colector…</span></span>
+    <span id="fo-datos"></span>
+  </div>
+  <main>
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2 id="fo-titulo">Estados</h2>
+          <p class="nota">Verde = corriendo · amarillo = set up · rojo = falla o paro de emergencia · los tres apagados = encendida sin uso</p>
+        </div>
+      </div>
+      <div class="filtros fo-ctl">
+        <div class="seg-btn" role="group" aria-label="Periodo">
+          <button type="button" data-modo="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-modo="turno" aria-pressed="false">Turno actual</button>
+          <button type="button" data-modo="rango" aria-pressed="false">Rango</button>
+        </div>
+        <label>Día de producción desde <input type="date" id="fo-desde"></label>
+        <label>hasta <input type="date" id="fo-hasta"></label>
+        <button type="button" class="btn" id="fo-ver">Ver</button>
+        <button type="button" class="btn-sec" id="fo-7">Últimos 7 días</button>
+        <span class="nota" id="fo-periodo"></span>
+      </div>
+      <div class="error-seccion" id="fo-error" hidden></div>
+
+      <div class="fo-ahora" id="fo-ahora"></div>
+      <div class="tiles tiles-6 fo-tiles" id="fo-tiles"></div>
+
+      <div class="fo-dos">
+        <figure class="panel grafica">
+          <figcaption><h3>¿En qué se fue el tiempo?</h3><p class="nota" id="fo-pastel-nota"></p></figcaption>
+          <div class="dona-fila" id="fo-pastel"></div>
+        </figure>
+        <figure class="panel grafica">
+          <figcaption><h3>Por turno</h3><p class="nota" id="fo-turnos-nota">Turnos 1 = 07:00–16:30 · 2 = 16:30–01:00 · 3 = 01:00–07:00</p></figcaption>
+          <div class="fo-turnos" id="fo-turnos"></div>
+        </figure>
+      </div>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption><h3>Línea de tiempo del día</h3><p class="nota">Cada franja es el estado en ese momento · pasa el mouse para ver la hora y la duración</p></figcaption>
+        <div class="fo-gantt" id="fo-gantt"></div>
+        <div class="fo-ley" id="fo-ley-g"></div>
+      </figure>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption><h3>Histórico por día</h3><p class="nota">Horas de cada estado por día de producción (07:00 a 07:00) · el día en curso, hasta el último dato</p></figcaption>
+        <div class="fo-hist" id="fo-hist"></div>
+        <div class="fo-ley" id="fo-ley-h"></div>
+        <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="fo-tabla"></table></div></details>
+      </figure>
+    </section>
+  </main>
+</div>
+<div class="fo-tip" id="fo-tip" hidden></div>
+
+
+<!-- RESUMEN DEL TURNO (tarjeta del menú de máquinas): se llena con resumen.js -->
+<div id="vista-resumen" class="vista-resumen">
+  <main>
+    <section class="bloque">
+      <div class="filtros rs-ctl">
+        <div class="seg-btn" role="group" aria-label="Turno" id="rs-turnos">
+          <button type="button" data-t="1" aria-pressed="false">Turno 1</button>
+          <button type="button" data-t="2" aria-pressed="false">Turno 2</button>
+          <button type="button" data-t="3" aria-pressed="false">Turno 3</button>
+          <button type="button" data-t="0" aria-pressed="false">Día completo</button>
+        </div>
+        <button type="button" class="btn-sec" id="rs-prev" aria-label="Turno anterior">‹</button>
+        <label>Día de producción <input type="date" id="rs-dia"></label>
+        <button type="button" class="btn-sec" id="rs-next" aria-label="Turno siguiente">›</button>
+        <button type="button" class="btn-sec" id="rs-ahora">Ahora</button>
+        <button type="button" class="btn" id="rs-pdf">Descargar PDF</button>
+        <button type="button" class="ayuda" data-man="resumen" aria-label="Manual: resumen del turno" title="¿Cómo se calcula? (manual)">?</button>
+        <span class="nota" id="rs-estado"></span> <span class="nota" id="rs-msg"></span>
+      </div>
+      <div class="rs-hoja" id="rs-hoja">
+        <div class="rs-cab"><div><h2 id="rs-tit">Resumen del turno</h2><span class="nota" id="rs-sub"></span></div><span class="nota" id="rs-gen"></span></div>
+        <div class="rs-atn" id="rs-atn">Leyendo…</div>
+        <div class="rs-blqs" id="rs-blqs"></div>
+        <p class="nota rs-pie" id="rs-pie"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<!-- Máquinas por lógica (copia de la Groover 1 sin focos): se llena con logica.js -->
+<div id="vista-logica" class="vista-logica">
+  <nav class="pestanas" role="tablist" aria-label="Secciones de la máquina">
+    <span class="grupo">Máquina</span>
+    <button type="button" role="tab" aria-selected="true" data-lo="est">Estados</button>
+    <button type="button" role="tab" aria-selected="false" data-lo="cmp">Comparar con los focos</button>
+    <button type="button" role="tab" aria-selected="false" data-lo="tags">Tags</button>
+  </nav>
+  <div class="tele-barra" role="status">
+    <span class="pill gris" id="lo-colector"><span class="d"></span><span>Colector…</span></span>
+    <span id="lo-datos"></span>
+  </div>
+  <main>
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2 id="lo-titulo">Estados</h2>
+          <p class="nota">Gana la primera regla que se cumpla: sin latido o sin comunicación = apagada · falla = en falla · bomba apagada = apagada ·
+            en ciclo sin esperar pieza ni salida llena (opción 2: un paso que no es de espera) = corriendo · lo demás = encendida sin uso.</p>
+        </div>
+      </div>
+      <div class="filtros lo-ctl">
+        <span class="nota lo-ctl-l"><b>Lógica</b></span>
+        <div class="seg-btn" role="group" aria-label="Lógica" id="lo-op">
+          <button type="button" data-op="op1" aria-pressed="true">Opción 1 · BOOL</button>
+          <button type="button" data-op="op2" aria-pressed="false">Opción 2 · paso</button>
+        </div>
+        <div class="seg-btn" role="group" aria-label="Periodo">
+          <button type="button" data-modo="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-modo="turno" aria-pressed="false">Turno actual</button>
+          <button type="button" data-modo="rango" aria-pressed="false">Rango</button>
+        </div>
+        <label>Día de producción desde <input type="date" id="lo-desde"></label>
+        <label>hasta <input type="date" id="lo-hasta"></label>
+        <button type="button" class="btn" id="lo-ver">Ver</button>
+        <button type="button" class="btn-sec" id="lo-7">Últimos 7 días</button>
+        <span class="nota" id="lo-periodo"></span>
+      </div>
+      <div class="error-seccion" id="lo-error" hidden></div>
+      <div class="lo-aviso" id="lo-aviso" hidden></div>
+
+      <div id="lo-p-est">
+        <div class="fo-ahora" id="lo-ahora"></div>
+        <div class="tiles tiles-6 fo-tiles" id="lo-tiles"></div>
+        <div class="fo-dos">
+          <figure class="panel grafica">
+            <figcaption><h3>¿En qué se fue el tiempo?</h3><p class="nota" id="lo-pastel-nota"></p></figcaption>
+            <div class="dona-fila" id="lo-pastel"></div>
+          </figure>
+          <figure class="panel grafica">
+            <figcaption><h3>Por turno</h3><p class="nota" id="lo-turnos-nota">Turnos 1 = 07:00–16:30 · 2 = 16:30–01:00 · 3 = 01:00–07:00</p></figcaption>
+            <div class="fo-turnos" id="lo-turnos"></div>
+          </figure>
+        </div>
+        <figure class="panel grafica" style="margin-top:12px">
+          <figcaption><h3>Línea de tiempo del día</h3><p class="nota">Cada franja es el estado en ese momento · pasa el mouse para ver la hora y la duración</p></figcaption>
+          <div class="fo-gantt" id="lo-gantt"></div>
+          <div class="fo-ley" id="lo-ley-g"></div>
+        </figure>
+        <figure class="panel grafica" style="margin-top:12px">
+          <figcaption><h3>Histórico por día</h3><p class="nota">Horas de cada estado por día de producción (07:00 a 07:00) · el día en curso, hasta el último dato</p></figcaption>
+          <div class="fo-hist" id="lo-hist"></div>
+          <div class="fo-ley" id="lo-ley-h"></div>
+          <details><summary>Ver datos</summary><div class="tabla-caja"><table class="tabla" id="lo-tabla"></table></div></details>
+        </figure>
+      </div>
+
+      <div id="lo-p-cmp" hidden>
+        <div id="lo-cmp">
+          <figure class="panel grafica">
+            <figcaption><h3>Focos contra la lógica</h3><p class="nota">Mismo tiempo, tres renglones. Donde los colores no coinciden, alguien se equivoca: pasa el mouse para ver cada franja.</p></figcaption>
+            <div class="fo-gantt lo-cmp-gantt" id="lo-cmp-gantt"></div>
+            <div class="fo-ley" id="lo-cmp-ley"></div>
+            <p class="nota lo-mal" id="lo-cmp-aviso"></p>
+          </figure>
+          <div class="fo-dos">
+            <figure class="panel grafica">
+              <figcaption><h3>Coincidencia por día</h3><p class="nota">% del tiempo comparable en que la lógica dice lo mismo que los focos. «Apagada» cuenta igual que los focos apagados (los focos no distinguen apagada de sin uso); el amarillo no tiene equivalente y no cuenta.</p></figcaption>
+              <div class="tabla-caja"><table class="tabla"><thead><tr><th>Día</th><th class="num">Opción 1</th><th class="num">Opción 2</th><th class="num">Tiempo comparado</th><th class="num">Set up<span class="pv-sub">no se compara</span></th></tr></thead><tbody id="lo-cmp-tb"></tbody></table></div>
+            </figure>
+            <figure class="panel grafica">
+              <figcaption><h3 id="lo-cmp-mx-tit">¿En qué se confunde?</h3><p class="nota">Renglón = lo que decían los focos · columna = lo que dice la lógica. Verde = coinciden · rojo = no coinciden · ámbar = no se puede comparar.</p></figcaption>
+              <div class="tabla-caja"><table class="tabla lo-mx" id="lo-cmp-mx"></table></div>
+            </figure>
+          </div>
+          <figure class="panel grafica" style="margin-top:12px">
+            <figcaption><h3>Diferencias más largas</h3><p class="nota">Dicen qué ajustar: un paso de espera que falta, una falla que el tag general no ve, un nombre de tag mal escrito…</p></figcaption>
+            <div class="tabla-caja alta"><table class="tabla"><thead><tr><th>Cuándo</th><th>Focos</th><th>Opción 1</th><th>Opción 2</th><th>Tags en ese momento</th></tr></thead><tbody id="lo-cmp-dif"></tbody></table></div>
+          </figure>
+        </div>
+      </div>
+
+      <div id="lo-p-tags" hidden>
+        <figure class="panel grafica">
+          <figcaption><h3>Tags de la lógica</h3><p class="nota">Se buscan por su CÓDIGO en telemetria.tags (misma máquina). Los datos llegan por lotes (~10 min).</p></figcaption>
+          <div class="tabla-caja alta"><table class="tabla"><thead><tr><th>Código</th><th>Tag en el PLC</th><th>Para qué</th><th>Opción</th><th>Último valor</th><th class="num">Lecturas última hora</th></tr></thead><tbody id="lo-tags-tb"></tbody></table></div>
+          <p class="nota lo-mal" id="lo-tags-nota"></p>
+        </figure>
+        <figure class="panel grafica" style="margin-top:12px">
+          <figcaption><h3>Ajustes de la lógica</h3><p class="nota">Se guardan junto a la página (groover_logica.json); no tocan el código ni la base.</p></figcaption>
+          <form id="lo-a-form" class="lo-ajustes" novalidate>
+            <label>Latido sin cambiar = apagada después de <span><input type="number" id="lo-a-lat" min="1" max="600" step="1"> s</span></label>
+            <label>Duración máxima de una fila <span><input type="number" id="lo-a-max" min="1" max="600" step="1"> s</span><small class="nota">lo que sobra de un hueco sale como «sin registro»</small></label>
+            <label>Pasos de «esperando pieza» (opción 2) <span><input type="text" id="lo-a-pasos" placeholder="ej. 20, 35" inputmode="numeric"></span><small class="nota">los números de Studio 5000; el paso 0 siempre es sin uso</small></label>
+            <label class="lo-chk"><input type="checkbox" id="lo-a-resp"> La falla también cuenta seguridad_ok = 0 y las alm_* (aunque exista falla_general)</label>
+            <label class="lo-chk"><input type="checkbox" id="lo-a-sal"> Salida llena = encendida sin uso</label>
+            <p class="nota" id="lo-a-solo" hidden>Para cambiarlos, abre la página en la compu donde está instalada (http://localhost:8080).</p>
+            <label id="lo-a-clave-l" hidden>Clave <input type="password" id="lo-a-clave" autocomplete="off"></label>
+            <div class="error-seccion" id="lo-a-error" hidden></div>
+            <div><button type="submit" class="btn" id="lo-a-guardar">Guardar ajustes</button> <span class="nota" id="lo-a-ok" hidden>Guardado.</span></div>
+          </form>
+        </figure>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Máquinas de hornos (curado, secado, ...): se llena con hornos.js -->
+<div id="vista-hornos" class="vista-hornos">
+  <nav class="pestanas" role="tablist" aria-label="Hornos" id="ho-pestanas"></nav>
+  <div class="tele-barra" role="status" id="ho-tele">
+    <span class="pill gris" id="ho-colector"><span class="d"></span><span>Colector…</span></span>
+    <span id="ho-datos"></span>
+  </div>
+  <main id="ho-main">
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2 id="ho-titulo">Quemadores</h2>
+          <p class="nota">Activo = gas principal abierto · válvula y llamas en % de su rango (4 mA = 0 %, 20 mA = 100 %) · clic en un quemador para ver su gráfica</p>
+        </div>
+      </div>
+      <div class="error-seccion" id="ho-error" hidden></div>
+      <p class="nota ho-faltan" id="ho-faltan" hidden></p>
+      <h3 class="ho-sub">Ahora</h3>
+      <div class="tiles tiles-5 ho-tiles" id="ho-tiles"></div>
+      <div class="ho-grid" id="ho-ahora"></div>
+    </section>
+
+    <section class="bloque" id="ho-temp-bloque" hidden>
+      <div class="bloque-cab">
+        <div>
+          <h2>Temperatura por zona</h2>
+          <p class="nota" id="ho-temp-nota">Temperatura medida (PV) y set point (SP) de cada zona del horno · en rojo si se separa del set point más que la tolerancia · clic en una zona para ver su gráfica</p>
+        </div>
+      </div>
+      <div class="error-seccion" id="ho-temp-error" hidden></div>
+      <div class="ho-zgrid" id="ho-zonas"></div>
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption class="ho-cab-fig">
+          <div><h3 id="ho-tgraf-tit">Temperatura en el tiempo</h3><p class="nota" id="ho-tgraf-sub"></p></div>
+          <div class="ho-cab-fig">
+            <div class="ho-qs" id="ho-zsel" role="group" aria-label="Zona"></div>
+            <div class="ho-rangos" id="ho-trangos" role="group" aria-label="Rango">
+              <button type="button" class="btn-sec" data-h="8">8 h</button>
+              <button type="button" class="btn-sec on" data-h="24">24 h</button>
+              <button type="button" class="btn-sec" data-h="168">7 días</button>
+            </div>
+          </div>
+        </figcaption>
+        <div class="lienzo ho-lienzo"><canvas id="ho-tgraf" role="img" aria-label="Temperatura de las zonas en el tiempo"></canvas></div>
+      </figure>
+    </section>
+
+    <section class="bloque">
+      <div class="filtros ho-ctl">
+        <div class="seg-btn" role="group" aria-label="Periodo">
+          <button type="button" data-modo="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-modo="turno" aria-pressed="false">Turno actual</button>
+          <button type="button" data-modo="rango" aria-pressed="false">Rango</button>
+        </div>
+        <label>Día de producción desde <input type="date" id="ho-desde"></label>
+        <label>hasta <input type="date" id="ho-hasta"></label>
+        <button type="button" class="btn" id="ho-ver">Ver</button>
+        <button type="button" class="btn-sec" id="ho-7">Últimos 7 días</button>
+        <span class="nota" id="ho-periodo"></span>
+      </div>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption><h3>Resumen por quemador</h3><p class="nota" id="ho-res-nota"></p></figcaption>
+        <div class="tabla-caja" style="max-height:none"><table class="tabla" id="ho-tabla"></table></div>
+      </figure>
+
+      <figure class="panel grafica" style="margin-top:12px" id="ho-graf-caja">
+        <figcaption class="ho-cab-fig">
+          <div><h3 id="ho-graf-tit">Señales en el tiempo</h3><p class="nota" id="ho-graf-sub"></p></div>
+          <div class="ho-cab-fig">
+            <div class="ho-qs" id="ho-qs" role="group" aria-label="Quemador"></div>
+            <div class="ho-rangos" id="ho-rangos" role="group" aria-label="Rango">
+              <button type="button" class="btn-sec" data-h="8">8 h</button>
+              <button type="button" class="btn-sec on" data-h="24">24 h</button>
+              <button type="button" class="btn-sec" data-h="168">7 días</button>
+            </div>
+          </div>
+        </figcaption>
+        <div class="error-seccion" id="ho-graf-error" hidden></div>
+        <div class="lienzo ho-lienzo"><canvas id="ho-graf" role="img" aria-label="Válvula y llamas del quemador en el tiempo"></canvas></div>
+      </figure>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption class="ho-cab-fig">
+          <div><h3>Línea de tiempo del día</h3><p class="nota">Un renglón por quemador · pasa el mouse para ver la hora y la duración</p></div>
+          <label class="nota">Día <select id="ho-dia"></select></label>
+        </figcaption>
+        <div class="fo-gantt" id="ho-gantt"></div>
+        <div class="fo-ley" id="ho-ley"></div>
+      </figure>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption class="ho-cab-fig">
+          <div><h3>Histórico por día</h3><p class="nota">Cada celda es un día de producción (07:00 a 07:00) · el día en curso, hasta el último dato</p></div>
+          <label class="nota">Ver <select id="ho-met"></select></label>
+        </figcaption>
+        <div class="tabla-caja" style="max-height:none"><table class="tabla ho-calor" id="ho-calor"></table></div>
+      </figure>
+    </section>
+  </main>
+
+  <!-- TENDENCIAS DE LOS HORNOS (GAT > Tendencias): salud de los quemadores, se llena con hornos_tend.js -->
+  <main id="hs-main" hidden>
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2 id="hs-titulo">Tendencias de los quemadores <button type="button" class="ayuda" data-man="quemadores" aria-label="Manual: salud de los quemadores" title="¿Cómo se calcula? (manual)">?</button></h2>
+          <p class="nota">Por día, solo con el quemador activo: cuánto tiene que abrir la válvula para sostener la temperatura, qué tan fuerte es la llama y cómo encienden. «Sube» / «Baja» = tendencia real (~95 %), con la misma prueba de Tendencias.</p>
+        </div>
+        <span class="nota" id="hs-estado" style="text-align:right"></span>
+      </div>
+      <div class="seg-btn hs-vista" id="hs-vista" role="group" aria-label="Qué ver">
+        <button type="button" data-v="salud" aria-pressed="true">Salud de los quemadores</button>
+        <button type="button" data-v="arr" aria-pressed="false">Arranques: tiempo en llegar al set point</button>
+      </div>
+      <div class="filtros hs-ctl">
+        <div class="cm-btns" id="hs-maq" role="group" aria-label="Hornos"></div>
+        <div class="cm-btns" id="hs-dias" role="group" aria-label="Días">
+          <button type="button" class="btn-sec" data-dias="15">15 días</button>
+          <button type="button" class="btn-sec" data-dias="30">30 días</button>
+          <button type="button" class="btn-sec" data-dias="60">60 días</button>
+          <button type="button" class="btn-sec" data-dias="90">90 días</button>
+        </div>
+      </div>
+      <div class="error-seccion" id="hs-error" hidden></div>
+      <div id="hs-salud">
+      <div class="hs-aviso" id="hs-aviso" role="status"></div>
+      <div class="panel">
+        <div class="pr-scroll">
+          <table class="tabla hs-t">
+            <thead id="hs-th"></thead>
+            <tbody id="hs-tb"><tr><td class="vacio">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="nota hs-ley" id="hs-ley"></p>
+      </div>
+      <div class="panel hs-det" id="hs-det" hidden>
+        <div class="panel-cab"><div><h3 id="hs-det-tit">Quemador</h3><p class="nota" id="hs-det-sub"></p></div><span class="z z-sin" id="hs-det-est"></span></div>
+        <div class="hs-dos">
+          <div><h4 id="hs-g1-tit">Válvula para sostener la temperatura (% en régimen)</h4><div class="lienzo hs-lienzo"><canvas id="hs-g1" role="img" aria-label="Válvula en régimen por día"></canvas></div><div class="te-leyenda" id="hs-l1"></div></div>
+          <div><h4>Intensidad de la llama (% con el quemador activo)</h4><div class="lienzo hs-lienzo"><canvas id="hs-g2" role="img" aria-label="Intensidad de la llama por día"></canvas></div><div class="te-leyenda" id="hs-l2"></div></div>
+          <div><h4>Encendidos por día</h4><div class="lienzo hs-lienzo"><canvas id="hs-g3" role="img" aria-label="Encendidos por día"></canvas></div><div class="te-leyenda" id="hs-l3"></div></div>
+          <div><h4>Lectura</h4><div class="ef-lect" id="hs-lect"></div><dl class="hs-kv" id="hs-kv"></dl></div>
+        </div>
+      </div>
+      </div>
+      <!-- ARRANQUES: tiempo en llegar al set point (hornos_tend.js) -->
+      <div id="ha" hidden>
+        <p class="nota" id="ha-nota"></p>
+        <div class="tiles tiles-5 ha-tiles" id="ha-tiles"></div>
+        <div class="hs-dos ha-dos">
+          <div class="panel"><h4 id="ha-g1-tit">Arranque</h4><p class="nota" id="ha-g1-sub"></p><div class="lienzo hs-lienzo"><canvas id="ha-g1" role="img" aria-label="Temperatura del horno desde que arrancó"></canvas></div><div class="te-leyenda" id="ha-l1"></div></div>
+          <div class="panel"><h4>Velocidad de cada arranque</h4><p class="nota">Cada punto = un arranque que llegó al set point. Si la recta baja, el horno calienta cada vez más lento.</p><div class="lienzo hs-lienzo"><canvas id="ha-g2" role="img" aria-label="Velocidad de calentamiento de cada arranque"></canvas></div><div class="te-leyenda" id="ha-l2"></div></div>
+        </div>
+        <div class="panel">
+          <h4>Arranques <span class="nota" id="ha-n"></span></h4>
+          <div class="tabla-caja alta"><table class="tabla ha-t"><thead><tr><th>Arranque</th><th class="num">Temp. inicial</th><th class="num">Set point</th><th class="num">Tiempo a tolerancia</th><th class="num">Velocidad</th><th>Zona más lenta</th><th>Quemadores</th></tr></thead><tbody id="ha-tb"></tbody></table></div>
+          <p class="nota hs-ley" id="ha-ley"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GAS (GAT > Gas): se llena con gas.js. Por ahora solo en la compu de la página. -->
+  <div class="tele-barra" role="status" id="gas-tele" hidden>
+    <span class="pill gris" id="gas-colector"><span class="d"></span><span>Colectores…</span></span>
+    <span id="gas-datos"></span>
+  </div>
+  <main id="gas-main" hidden>
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2>Gas natural · hornos de secado y curado</h2>
+          <p class="nota gas-nota-sub" id="gas-sub">Flujo calculado con la señal de cada válvula y la curva de la válvula mariposa · gas principal cerrado = 0</p>
+        </div>
+      </div>
+      <div class="error-seccion" id="gas-error" hidden></div>
+      <p class="gas-aviso" id="gas-aviso" hidden></p>
+      <div class="tiles tiles-5" id="gas-tiles"></div>
+      <div id="gas-ahora"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="filtros gas-ctl">
+        <div class="seg-btn" role="group" aria-label="Periodo">
+          <button type="button" data-gmodo="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-gmodo="turno" aria-pressed="false">Turno actual</button>
+          <button type="button" data-gmodo="rango" aria-pressed="false">Rango</button>
+        </div>
+        <label>Día de producción desde <input type="date" id="gas-desde"></label>
+        <label>hasta <input type="date" id="gas-hasta"></label>
+        <button type="button" class="btn" id="gas-ver">Ver</button>
+        <span class="nota" id="gas-periodo"></span>
+      </div>
+      <figure class="panel grafica">
+        <figcaption><h3>Consumo y costo por quemador</h3><p class="nota" id="gas-res-nota"></p></figcaption>
+        <div class="tabla-caja" style="max-height:none"><table class="tabla" id="gas-tabla"></table></div>
+      </figure>
+
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption class="gas-cab-fig">
+          <div><h3>Flujo de gas en el tiempo</h3><p class="nota" id="gas-graf-sub"></p></div>
+          <div class="gas-rangos" id="gas-rangos" role="group" aria-label="Rango">
+            <button type="button" class="btn-sec" data-h="8">8 h</button>
+            <button type="button" class="btn-sec on" data-h="24">24 h</button>
+            <button type="button" class="btn-sec" data-h="168">7 días</button>
+          </div>
+        </figcaption>
+        <div class="error-seccion" id="gas-graf-error" hidden></div>
+        <div class="lienzo gas-lienzo"><canvas id="gas-graf" role="img" aria-label="Flujo de gas de secado y curado en el tiempo"></canvas></div>
+      </figure>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <div>
+          <h2>Histórico de consumo</h2>
+          <p class="nota">Días de producción de 07:00 a 07:00 · semanas de lunes a domingo · cada día usa su precio vigente · piezas = descargadas, sin carritos vacíos</p>
+        </div>
+      </div>
+      <div class="filtros gas-ctl">
+        <div class="seg-btn" role="group" aria-label="Agrupar por" id="gh-agrupar">
+          <button type="button" data-a="dia" aria-pressed="false">Día</button>
+          <button type="button" data-a="semana" aria-pressed="true">Semana</button>
+          <button type="button" data-a="mes" aria-pressed="false">Mes</button>
+          <button type="button" data-a="anio" aria-pressed="false">Año</button>
+        </div>
+        <label>Desde <input type="date" id="gh-desde"></label>
+        <label>Hasta <input type="date" id="gh-hasta"></label>
+        <button type="button" class="btn" id="gh-ver">Ver</button>
+        <span class="nota" id="gh-nota"></span>
+      </div>
+      <div class="error-seccion" id="gh-error" hidden></div>
+      <div class="tiles tiles-4" id="gh-tiles"></div>
+      <figure class="panel grafica">
+        <figcaption class="gas-cab-fig">
+          <div><h3 id="gh-graf-tit">Consumo por periodo</h3><p class="nota">m³ por horno · pasa el mouse para ver el costo · el periodo en curso va más claro</p></div>
+          <div class="gas-ley" id="gh-ley"></div>
+        </figcaption>
+        <div class="lienzo gas-lienzo"><canvas id="gh-graf" role="img" aria-label="Consumo de gas por periodo"></canvas></div>
+      </figure>
+      <figure class="panel grafica" style="margin-top:12px">
+        <figcaption class="gas-cab-fig">
+          <div><h3 id="gh-tabla-tit">Por periodo</h3><p class="nota">Lo mismo que se descarga</p></div>
+          <div class="gas-descargas">
+            <label class="nota">Detalle
+              <select id="gh-detalle">
+                <option value="total">Total por periodo</option>
+                <option value="horno">Por horno (secado / curado)</option>
+                <option value="quemador">Por quemador (9 columnas)</option>
+              </select>
+            </label>
+            <a class="btn-sec" id="gh-xlsx" href="#" download>Excel (.xlsx)</a>
+            <a class="btn-sec" id="gh-csv" href="#" download>CSV</a>
+          </div>
+        </figcaption>
+        <div class="tabla-caja" style="max-height:none"><table class="tabla" id="gh-tabla"></table></div>
+        <p class="nota">El consumo de cada media hora se guarda en la base para siempre (tarea de las :25); las lecturas crudas solo duran 91 días.</p>
+      </figure>
+    </section>
+
+    <section class="gas-ajustes">
+      <div class="panel">
+        <div class="gas-cab-fig">
+          <div><h3>Precio del gas</h3><p class="nota">Precio completo del recibo (gas, distribución, cargos e IVA) ÷ m³ facturados</p></div>
+          <span class="gas-candado"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>Solo se cambia desde esta compu</span>
+        </div>
+        <form class="gas-form" id="gp-form">
+          <label>Vigente desde (día de producción) <input type="date" id="gp-desde" required></label>
+          <label>Precio por m³ (MXN) <input type="text" class="num" inputmode="decimal" id="gp-precio" autocomplete="off" required></label>
+          <label>Nota <input type="text" id="gp-nota" maxlength="120" placeholder="Recibo Ecogas octubre"></label>
+          <label class="gp-clave" hidden>Clave <input type="password" id="gp-clave" autocomplete="off"></label>
+          <button type="submit" class="btn">Guardar precio</button>
+        </form>
+        <p class="nota gas-msg" id="gp-msg"></p>
+        <div class="tabla-caja" style="max-height:260px"><table class="tabla" id="gp-tabla"></table></div>
+        <p class="nota">Un precio nuevo vale desde su fecha en adelante; los días anteriores conservan el suyo. Sin precio, la página muestra m³ y deja el costo en «–». Un precio mal capturado se anula (no se borra).</p>
+      </div>
+      <div class="panel chico">
+        <div><h3>Ajuste contra el recibo</h3><p class="nota">Para que el cálculo cuadre con lo facturado. 1 = sin ajuste.</p></div>
+        <form class="gas-form" id="gf-form">
+          <label>Periodo del recibo: desde <input type="date" id="gf-desde"></label>
+          <label>hasta <input type="date" id="gf-hasta"></label>
+          <label>m³ facturados <input type="text" class="num" inputmode="decimal" id="gf-m3" autocomplete="off"></label>
+          <button type="button" class="btn-sec" id="gf-calc">Calcular</button>
+        </form>
+        <div class="gas-kv"><span>Calculado por la página (sin ajuste)</span><b id="gf-calculado">–</b></div>
+        <div class="gas-kv"><span>Factor sugerido (recibo ÷ calculado)</span><b id="gf-sugerido">–</b></div>
+        <div class="gas-kv"><span>Factor vigente</span><b id="gf-actual">–</b></div>
+        <form class="gas-form" id="gf-fijar">
+          <label>Factor <input type="text" class="num" inputmode="decimal" id="gf-factor" autocomplete="off"></label>
+          <label class="gp-clave" hidden>Clave <input type="password" id="gf-clave" autocomplete="off"></label>
+          <button type="submit" class="btn-sec">Aplicar factor</button>
+          <button type="button" class="btn-sec" id="gf-quitar">Quitar ajuste (1)</button>
+        </form>
+        <p class="nota gas-msg" id="gf-msg"></p>
+        <p class="nota">Si el medidor también mide otros equipos (lavadora, precalentador, cafetería), el factor no aplica: compara solo contra lo que mide los hornos.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="pie" id="pie"></footer>
+
+<script src="app.js"></script>
+<script src="motores.js"></script>
+<script src="ubicacion.js"></script>
+<script src="focos.js"></script>
+<script src="logica.js"></script>
+<script src="resumen.js"></script>
+<script src="hornos.js"></script>
+<script src="gas.js"></script>
+<script src="hornos_tend.js"></script>
+<script src="tendencias.js"></script>
+<script src="picos.js"></script>
+<script src="simple.js"></script>
+<script src="ayuda.js"></script>
+<script src="reportes.js"></script>
+<script src="tiempos.js"></script>
+<script src="planos.js"></script>
+</body>
+</html>
